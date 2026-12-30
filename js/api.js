@@ -182,14 +182,18 @@
     return Number.isNaN(parsed.getTime()) ? stamp() : parsed.toISOString();
   };
 
-  function slugify(value) {
-    const base = String(value || '').toLowerCase()
+  /* Slug diambil persis dari kolom Slug di dashboard, tidak pernah diturunkan dari judul.
+     Input dibersihkan seadanya (huruf kecil, spasi jadi "-"), lalu dianggap salah kalau sisa pendek. */
+  function requiredSlug(value) {
+    const base = String(value || '').trim().toLowerCase()
       .normalize('NFKD')
       .replace(/[^\w\s-]/g, '')
       .trim()
       .replace(/[\s_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    return base.slice(0, 80) || 'program';
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 80);
+    if (base.length < 3) fail('invalid_input', 400);
+    return base;
   }
 
   async function uniqueSlug(base, excludeId) {
@@ -424,7 +428,7 @@
 
   async function createCampaign(body) {
     const fields = campaignFields(body);
-    const slug = await uniqueSlug(slugify(body?.slug || fields.title));
+    const slug = await uniqueSlug(requiredSlug(body?.slug));
     const rows = await rest('campaigns', [['select', 'id,slug,title']], {
       method: 'POST',
       prefer: 'return=representation',
@@ -438,7 +442,7 @@
     const fields = campaignFields(body);
     const rows = await rest('campaigns', [['select', 'id,slug'], ['id', `eq.${id}`], ['limit', '1']]);
     if (!rows || !rows.length) fail('not_found', 404);
-    const wanted = slugify(body?.slug || fields.title);
+    const wanted = requiredSlug(body?.slug);
     const slug = wanted !== rows[0].slug ? await uniqueSlug(wanted, id) : rows[0].slug;
     const updated = await rest('campaigns', [['id', `eq.${id}`], ['select', 'id,slug,title,status']], {
       method: 'PATCH',

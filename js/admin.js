@@ -752,13 +752,15 @@
     clearError(programError);
     const title = $('#fTitle').value.trim();
     if (title.length < 3) return showError(programError, 'Judul program minimal 3 karakter.');
+    const slug = $('#fSlug').value.trim();
+    if (slug.length < 3) return showError(programError, 'Isi Slug URL manual, minimal 3 karakter. Contoh: peternakan-lele');
     const button = $('#programSubmit');
     button.disabled = true;
     button.textContent = 'Menyimpan…';
 
     const payload = {
       title,
-      slug: $('#fSlug').value.trim(),
+      slug,
       category: $('#fCategory').value,
       location: $('#fLocation').value.trim(),
       status: $('#fStatus').value,
