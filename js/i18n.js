@@ -537,7 +537,6 @@
     'Lihat program': 'View programs',
     'Lihat laporan': 'View reports',
     'Salurkan sesuai kepedulianmu': 'Give to what you care about',
-    'Enam bidang, satu laporan yang sama terbukanya.': 'Six fields, one equally open set of reports.',
     'Semua': 'All',
     'Air Bersih': 'Clean Water',
     'Butuh segera': 'Needed now',
@@ -649,6 +648,14 @@
     urgentFlag: ['Mendesak', 'Urgent'],
     categoryShowing: ['Menampilkan program {cat}', 'Showing {cat} programs'],
     clearCategory: ['lihat semua kategori', 'view all categories'],
+    searchFixed: [
+      'Mungkin maksudmu “{word}”. Ini program yang paling dekat dengan kata itu.',
+      'Did you mean “{word}”? These are the closest programs.',
+    ],
+    searchFallback: [
+      'Kata itu belum cocok dengan program mana pun. Ini program yang sedang diprioritaskan.',
+      'That word does not match any program yet. Here are the ones being prioritized.',
+    ],
   };
 
   const CATEGORY_EN = {

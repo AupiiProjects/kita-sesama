@@ -7,7 +7,7 @@
   'use strict';
 
   const DK = window.DK;
-  const t = (key) => (window.DKI18n ? window.DKI18n.t(key) : key);
+  const t = (key, vars) => (window.DKI18n ? window.DKI18n.t(key, vars) : key);
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
 
   const ICONS = `
@@ -67,7 +67,7 @@
     frame.insertAdjacentHTML('afterbegin', `
       <header class="app-top">
         <div class="app-top-row">
-          <a class="app-brand" href="./" aria-label="DariKitaUntukSesama">
+          <a class="app-brand" href="./" aria-label="${t('DariKitaUntukSesama — kembali ke beranda')}">
             <span class="app-brand-mark" aria-hidden="true">DK</span>
           </a>
           <div class="app-top-actions">
@@ -230,16 +230,80 @@
       </article>`;
   }
 
+  /* Salah ketik tetap diarahkan ke program terdekat: tiap kata dibandingkan
+     satu per satu, dan kalau terlalu jauh yang tampil program prioritas. */
+  const clean = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+  /* Satu huruf cukup untuk kata pendek; dua-tiga hanya untuk kata panjang. */
+  const tolerance = (word) => (word.length <= 6 ? 1 : word.length <= 9 ? 2 : 3);
+
+  function editDistance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return limit + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i += 1) {
+      const row = [i];
+      let best = i;
+      for (let j = 1; j <= b.length; j += 1) {
+        row[j] = Math.min(row[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (row[j] < best) best = row[j];
+      }
+      if (best > limit) return limit + 1;
+      prev = row;
+    }
+    return prev[b.length];
+  }
+
+  function closestWord(term, words) {
+    let found = null;
+    let foundScore = Infinity;
+    words.forEach((word) => {
+      if (word.length < 3) return;
+      const score = word.startsWith(term) || term.startsWith(word)
+        ? 0
+        : editDistance(term, word, tolerance(term));
+      if (score <= tolerance(term) && score < foundScore) {
+        foundScore = score;
+        found = word;
+      }
+    });
+    return found;
+  }
+
+  function searchItems(query, items) {
+    const rows = items.map((item) => ({
+      item,
+      text: clean(`${item.title} ${item.location} ${item.excerpt} ${DK.categoryLabel(item.category)}`),
+    }));
+    rows.forEach((row) => { row.words = row.text.split(' '); });
+
+    const direct = rows.filter((row) => row.text.includes(query));
+    if (direct.length) return { list: direct.map((row) => row.item) };
+
+    const terms = query.split(' ').filter(Boolean);
+    const fixes = new Set();
+    const fuzzy = rows.filter((row) => terms.every((term) => {
+      const hit = closestWord(term, row.words);
+      if (!hit) return false;
+      if (hit !== term) fixes.add(hit);
+      return true;
+    })).map((row) => row.item);
+    if (fuzzy.length) return { list: fuzzy, fixed: Array.from(fixes).join(', ') };
+
+    const priority = items.filter((item) => item.urgent || Number(item.featured_order) > 0);
+    return priority.length ? { list: priority.slice(0, 4), fallback: true } : { list: [] };
+  }
+
   async function runSearch(term) {
     const box = $('#appSearchResults');
     if (!box) return;
     const items = await campaigns();
-    const query = term.trim().toLowerCase();
-    const found = query
-      ? items.filter((item) => `${item.title} ${item.location} ${item.excerpt} ${DK.categoryLabel(item.category)}`.toLowerCase().includes(query))
-      : items.slice(0, 4);
-    box.innerHTML = found.length
-      ? found.map(resultCard).join('')
+    const query = clean(term);
+    const result = query ? searchItems(query, items) : { list: items.slice(0, 4) };
+    const note = result.fixed ? t('searchFixed', { word: DK.escapeHtml(result.fixed) })
+      : result.fallback ? t('searchFallback') : '';
+    const cards = result.list.map(resultCard).join('');
+    box.innerHTML = cards
+      ? `${note ? `<p class="m-hint">${note}</p>` : ''}${cards}`
       : `<p class="m-card-meta">${t('Program tidak ketemu. Coba kata lain, misalnya “air” atau “beasiswa”.')}</p>`;
   }
 
@@ -250,6 +314,8 @@
     if (!pop) return;
     closeSheet();
     pop.hidden = false;
+    document.body.classList.add('search-open');
+    window.requestAnimationFrame(() => pop.classList.add('is-open'));
     const btn = $('#appSearchBtn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
     runSearch($('#appSearchInput')?.value || '');
@@ -259,9 +325,11 @@
   function searchClose() {
     const pop = $('#appSearchPop');
     if (!pop || pop.hidden) return;
-    pop.hidden = true;
+    pop.classList.remove('is-open');
+    document.body.classList.remove('search-open');
     const btn = $('#appSearchBtn');
     if (btn) btn.setAttribute('aria-expanded', 'false');
+    window.setTimeout(() => { if (!pop.classList.contains('is-open')) pop.hidden = true; }, 220);
   }
 
   /* ---------- Akun ---------- */
@@ -323,7 +391,19 @@
   document.addEventListener('dks:langchange', () => {
     syncLangButtons();
     if (openName === 'account') renderAccount();
+    const pop = $('#appSearchPop');
+    if (pop && !pop.hidden) runSearch($('#appSearchInput')?.value || '');
   });
+
+  /* Bilah atas ditandai "melayang" begitu halaman digulir supaya logo tetap
+     terbaca sebagai jalan pintas ke beranda. */
+  function watchTopBar() {
+    const top = $('.app-top');
+    if (!top) return;
+    const sync = () => top.classList.toggle('is-float', window.scrollY > 6);
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+  }
 
   /* ---------- Dokumen FAQ / privasi / syarat ---------- */
 
@@ -343,6 +423,7 @@
     build(frame);
     syncLangButtons();
     openFromHash();
+    watchTopBar();
     window.DKShell = { openSheet, closeSheet, renderAccount };
   }
 
