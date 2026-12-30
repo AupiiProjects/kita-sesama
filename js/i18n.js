@@ -184,6 +184,7 @@
     'Pilih nominal donasi': 'Choose a donation amount',
     'Nominal lain': 'Other amount',
     'Nama donatur': 'Donor name',
+    'Pesan atau doa': 'Message or prayer',
     '(boleh dikosongkan)': '(optional)',
     'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
     'Lanjutkan ke Pembayaran': 'Continue to Payment',
@@ -583,6 +584,7 @@
   const PLACEHOLDERS = {
     'Nominal lain': 'Other amount',
     'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
+    'Tulis pesan atau doa baik untuk program ini': 'Write a kind message or prayer for this program',
     'Ketik nama program, bidang, atau kota': 'Type a program name, field, or city',
   };
 

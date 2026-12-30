@@ -18,6 +18,7 @@
   const errorBox = $('#formError');
   const customInput = $('#customAmount');
   const nameInput = $('#donorName');
+  const messageInput = $('#donorMessage');
   const successText = $('#successText');
   const confirmWa = $('#confirmWa');
   const copyGopay = $('[data-copy-gopay]', modal);
@@ -43,6 +44,7 @@
     clearAmountSelection();
     customInput.value = '';
     nameInput.value = accountName();
+    messageInput.value = '';
     errorBox.hidden = true;
     errorBox.textContent = '';
     formStep.classList.remove('is-hidden');
@@ -140,6 +142,7 @@
     }
 
     const name = nameInput.value.trim();
+    const message = messageInput.value.trim();
     if (isEn()) {
       const donor = name ? ` on behalf of <strong>${escapeHtml(name)}</strong>` : '';
       successText.innerHTML =
@@ -154,11 +157,14 @@
         'Silakan transfer sesuai nominal, lalu kirim bukti melalui WhatsApp.';
     }
 
+    const blessing = message
+      ? (isEn() ? `\nMy message or prayer: ${message}` : `\nPesan atau doa: ${message}`)
+      : '';
     const waText = isEn()
       ? `Hello, my name is ${name || 'a donor'} and I would like to confirm a donation ` +
-        `of Rp ${rupiah.format(amount)} for the program ${activeCampaign}. Here is my transfer proof:`
+        `of Rp ${rupiah.format(amount)} for the program ${activeCampaign}.${blessing}\nHere is my transfer proof:`
       : `Halo, saya ${name || 'donatur'} ingin konfirmasi donasi ` +
-        `Rp ${rupiah.format(amount)} untuk program ${activeCampaign}. Berikut bukti transfer saya:`;
+        `Rp ${rupiah.format(amount)} untuk program ${activeCampaign}.${blessing}\nBerikut bukti transfer saya:`;
     confirmWa.href = `https://wa.me/${gopayWa}?text=${encodeURIComponent(waText)}`;
 
     formStep.classList.add('is-hidden');
