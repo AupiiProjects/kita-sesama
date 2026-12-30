@@ -611,6 +611,11 @@
     'Akun donatur': 'Donor account',
     'Menu navigasi samping': 'Side navigation menu',
     'Hasil pencarian program': 'Program search results',
+    'Daftar program donasi': 'Donation program list',
+    'Filter bidang program': 'Filter programs by field',
+    'Bentuk tampilan': 'Layout style',
+    'Tampilan daftar': 'List view',
+    'Tampilan kotak': 'Grid view',
   };
 
   const DYN = {

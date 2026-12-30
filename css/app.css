@@ -1050,9 +1050,34 @@ body.app-mobile .value-card p { grid-column: 2; margin: 2px 0 0; font-size: .78r
 
 /* ---------- Halaman daftar program ---------- */
 
-body.app-mobile .pl-wrap h1 { font-size: 1.26rem; line-height: 1.24; letter-spacing: -.02em; }
-body.app-mobile .pl-lead { margin: 8px 0 16px; font-size: .8rem; line-height: 1.6; color: var(--ink-500); }
+body.app-mobile .pl-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+body.app-mobile .pl-bar .m-chips { flex: 1 1 auto; min-width: 0; padding-inline: 0; }
+body.app-mobile .pl-views { display: flex; gap: 6px; flex: 0 0 auto; }
+body.app-mobile .pl-view {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink-500);
+  font-size: 17px;
+}
+body.app-mobile .pl-view.is-on { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
 body.app-mobile .pl-wrap .campaign-empty { margin-top: 18px; padding: 18px; font-size: .8rem; }
+
+/* Mode kotak: dua kolom, foto di atas, tanpa garis bawah */
+body.app-mobile .m-list.is-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+body.app-mobile .m-list.is-grid .m-card { flex-direction: column; gap: 7px; padding: 0; border-bottom: 0; }
+body.app-mobile .m-list.is-grid .m-card-media { flex: none; width: 100%; aspect-ratio: 4 / 3; }
+body.app-mobile .m-list.is-grid .m-card-flag { top: 6px; }
+body.app-mobile .m-list.is-grid .m-card-body { gap: 3px; }
+body.app-mobile .m-list.is-grid .m-card-body h3 { font-size: .84rem; }
 
 /* ---------- Judul yang masih ikut ukuran desktop ---------- */
 /* Ukuran clamp() di style.css memakai vw layar asli, bukan lebar bingkai HP. */
