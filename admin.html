@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#0A6CFF">
+  <title>Dashboard — DariKitaUntukSesama</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/img/brand/favicon-16.png">
+  <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/><path d="M16 5.5a3 3 0 0 1 0 5.6M17.5 14.8c2 .5 3.5 2.1 3.5 4.4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.5a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.5h4.4l.4-2.5a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M5 8v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9L17.5 7"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2.6l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.9 6.2 20.2l1.5-6.5-5-4.4 6.6-.6L12 2.6Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.8-9.2C.8 8.7 2.7 5 6.4 5c2.2 0 3.7 1.3 4.6 2.6.9-1.3 2.4-2.6 4.6-2.6 3.7 0 5.6 3.7 4.2 6.8C19.5 16.3 12 21 12 21z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-9.5 18-2.2-7.3L3 11.5 21 3Z"/><path d="M21 3 9.3 13.7"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v14"/><path d="M14 10h4a1 1 0 0 1 1 1v9"/><path d="M7 9h4M7 13h4M7 17h4M2.5 20h19"/></symbol>
+  </svg>
+
+  <!-- Login / aktivasi -->
+  <div class="auth-screen" id="authScreen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img class="auth-logo" src="assets/img/brand/logo-wordmark.png" width="288" height="167" alt="DariKitaUntukSesama">
+        <small>Dashboard</small>
+      </div>
+
+      <h1 id="authTitle">Masuk ke dashboard</h1>
+      <p class="auth-lead" id="authLead">Kelola program donasi, catat donasi masuk, dan pantau statistik.</p>
+
+      <form class="auth-form" id="loginForm" name="loginForm" method="post" hidden>
+        <label>Email<input type="email" id="loginEmail" name="email" autocomplete="username" required></label>
+        <label>Kata sandi<input type="password" id="loginPassword" name="password" autocomplete="current-password" required></label>
+        <p class="form-error" id="loginError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">Masuk</button>
+      </form>
+
+      <form class="auth-form" id="setupForm" name="setupForm" method="post" hidden>
+        <label>Nama admin<input type="text" id="setupName" name="name" autocomplete="name" placeholder="Nama kamu" required></label>
+        <label>Email<input type="email" id="setupEmail" name="email" autocomplete="username" placeholder="nama@email.com" required></label>
+        <label>Kata sandi<input type="password" id="setupPassword" name="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" required></label>
+        <p class="form-error" id="setupError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" id="setupSubmit">Aktifkan dashboard</button>
+        <p class="auth-note">Akun admin hanya bisa dibuat satu kali. Setelah itu, masuk menggunakan email dan kata sandi ini. Data contoh program dimuat otomatis agar situs langsung berisi.</p>
+      </form>
+
+      <div class="auth-notice" id="mirrorNotice" hidden>
+        <p>Salinan situs tanpa server (mis. hosting statis) tidak bisa memuat data donasi maupun memverifikasi akun admin.</p>
+        <a id="mirrorNoticeLink" href="index.html" rel="noopener">Buka dashboard di situs resmi →</a>
+      </div>
+
+      <p class="auth-foot"><a href="index.html">← Kembali ke situs</a></p>
+    </div>
+  </div>
+
+  <!-- Aplikasi dashboard -->
+  <div class="admin-shell" id="adminShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img class="auth-logo" src="assets/img/brand/logo-wordmark.png" width="288" height="167" alt="DariKitaUntukSesama">
+      </div>
+
+      <nav class="side-nav" aria-label="Navigasi dashboard">
+        <div class="side-group">
+          <a class="side-link is-active" href="#dashboard" data-view="dashboard">
+            <svg class="icon"><use href="#i-grid"/></svg>Dashboard
+          </a>
+        </div>
+        <div class="side-group">
+          <span class="side-label">Galang Dana</span>
+          <a class="side-link" href="#programs" data-view="programs">
+            <svg class="icon"><use href="#i-folder"/></svg>Program
+          </a>
+          <a class="side-link" href="#donations" data-view="donations">
+            <svg class="icon"><use href="#i-wallet"/></svg>Donasi
+          </a>
+          <a class="side-link" href="#payouts" data-view="payouts">
+            <svg class="icon"><use href="#i-send"/></svg>Penyaluran
+          </a>
+          <a class="side-link" href="#donors" data-view="donors">
+            <svg class="icon"><use href="#i-users"/></svg>Donatur
+          </a>
+        </div>
+        <div class="side-group">
+          <span class="side-label">Konten Situs</span>
+          <a class="side-link" href="#voices" data-view="voices">
+            <svg class="icon"><use href="#i-quote"/></svg>Kutipan &amp; Mitra
+          </a>
+        </div>
+        <div class="side-group">
+          <span class="side-label">Akun</span>
+          <a class="side-link" href="#settings" data-view="settings">
+            <svg class="icon"><use href="#i-settings"/></svg>Pengaturan
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="avatar" id="sideAvatar">AD</span>
+        <div class="sidebar-user">
+          <strong id="sideName">Admin</strong>
+          <span id="sideEmail">-</span>
+        </div>
+        <button type="button" class="icon-btn" id="logoutBtn" aria-label="Keluar dari dashboard" title="Keluar">
+          <svg class="icon"><use href="#i-logout"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="sidebarToggle" aria-label="Buka menu">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub">Ringkasan aktivitas galang dana</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-outline btn-sm" href="index.html" target="_blank" rel="noopener">Lihat situs</a>
+          <button type="button" class="btn btn-primary btn-sm" id="newProgramBtn">
+            <svg class="icon"><use href="#i-plus"/></svg>Buat Program Baru
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- Dashboard -->
+        <section class="panel" data-panel="dashboard">
+          <div class="stat-grid">
+            <article class="dash-stat is-primary">
+              <span>Dana terkumpul</span>
+              <strong id="statRaised">Rp 0</strong>
+              <small>Total seluruh program</small>
+            </article>
+            <article class="dash-stat is-orange">
+              <span>Dana disalurkan</span>
+              <strong id="statDisbursed">Rp 0</strong>
+              <small>Pencairan tercatat</small>
+            </article>
+            <article class="dash-stat">
+              <span>Saldo belum disalurkan</span>
+              <strong id="statBalance">Rp 0</strong>
+              <small>Terkumpul minus disalurkan</small>
+            </article>
+            <article class="dash-stat">
+              <span>Program berjalan</span>
+              <strong id="statActive">0</strong>
+              <small>Status dipublikasi</small>
+            </article>
+            <article class="dash-stat">
+              <span>Program selesai</span>
+              <strong id="statCompleted">0</strong>
+              <small>Target tercapai</small>
+            </article>
+            <article class="dash-stat">
+              <span>Belum dipublikasi</span>
+              <strong id="statDrafts">0</strong>
+              <small>Draft tersimpan</small>
+            </article>
+            <article class="dash-stat">
+              <span>Jumlah program</span>
+              <strong id="statPrograms">0</strong>
+              <small>Semua status</small>
+            </article>
+            <article class="dash-stat">
+              <span>Donasi hari ini</span>
+              <strong id="statDonationsToday">0</strong>
+              <small>Transaksi tercatat</small>
+            </article>
+            <article class="dash-stat">
+              <span>Donatur hari ini</span>
+              <strong id="statDonorsToday">0</strong>
+              <small>Nama unik</small>
+            </article>
+            <article class="dash-stat">
+              <span>Donasi bulan ini</span>
+              <strong id="statMonth">Rp 0</strong>
+              <small>Total nominal</small>
+            </article>
+          </div>
+
+          <div class="panel-card chart-card">
+            <div class="card-head">
+              <div>
+                <h2>Statistik donasi</h2>
+                <p>Nominal donasi yang dicatat dalam 7 hari terakhir.</p>
+              </div>
+              <span class="range-chip">7 hari terakhir</span>
+            </div>
+            <div class="chart" id="donationChart" role="img" aria-label="Grafik donasi 7 hari terakhir"></div>
+          </div>
+
+          <div class="dash-columns">
+            <div class="panel-card">
+              <div class="card-head">
+                <div><h2>Program teratas</h2><p>Berdasarkan dana terkumpul.</p></div>
+              </div>
+              <ul class="rank-list" id="topPrograms"></ul>
+            </div>
+            <div class="panel-card">
+              <div class="card-head">
+                <div><h2>Donasi terbaru</h2><p>Transaksi yang baru dicatat.</p></div>
+                <button type="button" class="text-btn" data-goto="donations">Lihat semua</button>
+              </div>
+              <ul class="recent-list" id="recentDonations"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Program -->
+        <section class="panel" data-panel="programs" hidden>
+          <div class="list-toolbar">
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input type="search" id="programSearch" placeholder="Cari nama program atau slug…" aria-label="Cari program">
+            </label>
+            <select id="programStatus" aria-label="Filter status program">
+              <option value="all">Semua status</option>
+              <option value="published">Dipublikasi</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Diarsipkan</option>
+            </select>
+            <span class="toolbar-count" id="programCount">0 program</span>
+          </div>
+
+          <div class="panel-card pin-card">
+            <div class="pin-head">
+              <div class="toolbar-info">
+                <strong>3 campaign teratas</strong>
+                <span>Campaign yang disematkan tampil paling awal di beranda, sesuai urutan ini.</span>
+              </div>
+              <span class="pin-count" id="pinCount">0 dari 3</span>
+            </div>
+            <ol class="pin-list" id="pinList"></ol>
+            <div class="pin-empty" id="pinEmpty">
+              Belum ada campaign yang disematkan. Klik ikon <svg class="icon icon-inline"><use href="#i-pin"/></svg> di baris program untuk memilih.
+            </div>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Program</th>
+                  <th>Slug</th>
+                  <th>Raihan</th>
+                  <th>Donatur</th>
+                  <th>Dibuat</th>
+                  <th>Status</th>
+                  <th class="th-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="programRows"></tbody>
+            </table>
+            <div class="table-empty" id="programEmpty" hidden>
+              Belum ada program. Klik <strong>Buat Program Baru</strong> untuk memulai.
+            </div>
+          </div>
+        </section>
+
+        <!-- Donasi -->
+        <section class="panel" data-panel="donations" hidden>
+          <div class="list-toolbar">
+            <div class="toolbar-info">
+              <strong>Catatan donasi manual</strong>
+              <span>Donasi dari GoPay/WhatsApp yang sudah kamu verifikasi.</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="newDonationBtn">
+              <svg class="icon"><use href="#i-plus"/></svg>Catat Donasi
+            </button>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Donatur</th>
+                  <th>Program</th>
+                  <th>Metode</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="donationRows"></tbody>
+            </table>
+            <div class="table-empty" id="donationEmpty" hidden>
+              Belum ada donasi tercatat. Klik <strong>Catat Donasi</strong> setelah kamu menerima transfer.
+            </div>
+          </div>
+        </section>
+
+        <!-- Penyaluran -->
+        <section class="panel" data-panel="payouts" hidden>
+          <div class="list-toolbar">
+            <div class="toolbar-info">
+              <strong>Catatan penyaluran dana</strong>
+              <span>Pencairan per program yang sudah diverifikasi dan tampil publik di halaman laporan.</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="newPayoutBtn">
+              <svg class="icon"><use href="#i-plus"/></svg>Catat Penyaluran
+            </button>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Program</th>
+                  <th>Tujuan</th>
+                  <th>Penerima</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th class="th-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="payoutRows"></tbody>
+            </table>
+            <div class="table-empty" id="payoutEmpty" hidden>
+              Belum ada penyaluran tercatat. Klik <strong>Catat Penyaluran</strong> setelah dana dicairkan.
+            </div>
+          </div>
+        </section>
+
+        <!-- Donatur -->
+        <section class="panel" data-panel="donors" hidden>
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Donatur</th>
+                  <th>Total donasi</th>
+                  <th>Transaksi</th>
+                  <th>Donasi terakhir</th>
+                </tr>
+              </thead>
+              <tbody id="donorRows"></tbody>
+            </table>
+            <div class="table-empty" id="donorEmpty" hidden>
+              Data donatur muncul otomatis setelah donasi dicatat.
+            </div>
+          </div>
+        </section>
+
+        <!-- Kutipan & mitra -->
+        <section class="panel" data-panel="voices" hidden>
+          <div class="list-toolbar">
+            <div class="toolbar-info">
+              <strong>Kutipan orang</strong>
+              <span>Testimoni yang tampil di beranda. Unggah foto supaya wajah narasumber ikut tampil. Selama daftar ini kosong, bagian Suara Kebaikan otomatis tersembunyi di beranda.</span>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="newQuoteBtn">
+                <svg class="icon"><use href="#i-plus"/></svg>Tambah Kutipan
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Foto</th>
+                  <th>Nama &amp; peran</th>
+                  <th>Kutipan</th>
+                  <th>Urutan</th>
+                  <th>Status</th>
+                  <th class="th-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="quoteRows"></tbody>
+            </table>
+            <div class="table-empty" id="quoteEmpty" hidden>
+              Belum ada kutipan. Klik <strong>Tambah Kutipan</strong> untuk menampilkan testimoni sendiri; kutipan contoh di beranda otomatis tergantikan.
+            </div>
+          </div>
+
+          <div class="list-toolbar is-spaced">
+            <div class="toolbar-info">
+              <strong>Logo mitra</strong>
+              <span>Perusahaan, komunitas, atau lembaga yang benar-benar berkolaborasi. Logo tampil di bawah kutipan pada beranda.</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="newPartnerBtn">
+              <svg class="icon"><use href="#i-plus"/></svg>Tambah Mitra
+            </button>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Logo</th>
+                  <th>Nama mitra</th>
+                  <th>Keterangan</th>
+                  <th>Situs</th>
+                  <th>Urutan</th>
+                  <th>Status</th>
+                  <th class="th-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="partnerRows"></tbody>
+            </table>
+            <div class="table-empty" id="partnerEmpty" hidden>
+              Belum ada mitra. Tambahkan logo mitra yang benar-benar bekerja sama agar tidak menyesatkan donatur.
+            </div>
+          </div>
+        </section>
+
+        <!-- Pengaturan -->
+        <section class="panel" data-panel="settings" hidden>
+          <div class="settings-grid">
+            <form class="panel-card settings-card" id="profileForm">
+              <div class="card-head">
+                <div><h2>Profil admin</h2><p>Nama dan email yang dipakai untuk masuk.</p></div>
+              </div>
+              <label>Nama<input type="text" id="profileName" required></label>
+              <label>Email<input type="email" id="profileEmail" required></label>
+              <p class="form-error" id="profileError" role="alert" hidden></p>
+              <button type="submit" class="btn btn-primary">Simpan profil</button>
+            </form>
+
+            <form class="panel-card settings-card" id="passwordForm">
+              <div class="card-head">
+                <div><h2>Ganti kata sandi</h2><p>Minimal 8 karakter. Sesi lain akan dikeluarkan.</p></div>
+              </div>
+              <label>Kata sandi saat ini<input type="password" id="passwordCurrent" name="current-password" autocomplete="current-password" required></label>
+              <label>Kata sandi baru<input type="password" id="passwordNext" name="new-password" autocomplete="new-password" minlength="8" required></label>
+              <p class="form-error" id="passwordError" role="alert" hidden></p>
+              <button type="submit" class="btn btn-primary">Perbarui kata sandi</button>
+            </form>
+
+            <div class="panel-card settings-card is-wide">
+              <div class="card-head">
+                <div><h2>Keamanan sesi</h2><p>Keluar dari semua perangkat lain yang masih masuk ke dashboard.</p></div>
+              </div>
+              <p class="field-hint">Sesi di perangkat ini tetap aktif. Gunakan jika kamu pernah masuk dari perangkat atau jaringan yang tidak dikenal.</p>
+              <button type="button" class="btn btn-outline" id="revokeSessionsBtn">Keluarkan semua perangkat lain</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Editor program -->
+  <div class="admin-modal" id="programModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-program></div>
+    <div class="admin-modal-panel" role="dialog" aria-modal="true" aria-labelledby="programModalTitle">
+      <div class="admin-modal-head">
+        <div>
+          <h2 id="programModalTitle">Buat program baru</h2>
+          <p id="programModalSub">Lengkapi cerita dan ajakan agar donatur tergerak.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-program aria-label="Tutup editor">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <form id="programForm" class="admin-modal-body">
+        <input type="hidden" id="programId">
+
+        <div class="form-grid">
+          <label class="span-2">Judul program<input type="text" id="fTitle" maxlength="160" required placeholder="Contoh: Beasiswa untuk 120 Anak Yatim"></label>
+          <label>Slug URL<input type="text" id="fSlug" maxlength="80" placeholder="otomatis dari judul"></label>
+          <label>Kategori
+            <select id="fCategory">
+              <option value="pendidikan">Pendidikan</option>
+              <option value="kesehatan">Kesehatan</option>
+              <option value="lingkungan">Lingkungan</option>
+              <option value="air">Air Bersih</option>
+              <option value="sembako">Sembako</option>
+              <option value="kemanusiaan">Kemanusiaan</option>
+            </select>
+          </label>
+          <label>Lokasi<input type="text" id="fLocation" maxlength="120" placeholder="Kota, provinsi"></label>
+          <label>Status
+            <select id="fStatus">
+              <option value="draft">Draft</option>
+              <option value="published">Dipublikasi</option>
+              <option value="archived">Diarsipkan</option>
+            </select>
+          </label>
+          <label>Target dana (Rp)<input type="number" id="fTarget" min="0" step="1" value="0"></label>
+          <label>Dana terkumpul (Rp)<input type="number" id="fRaised" min="0" step="1" value="0"></label>
+          <label>Jumlah donatur<input type="number" id="fDonors" min="0" step="1" value="0"></label>
+          <label>Batas waktu<input type="date" id="fDeadline"></label>
+        </div>
+
+        <label class="span-2">Ringkasan singkat<textarea id="fExcerpt" rows="2" maxlength="300" placeholder="Satu-dua kalimat yang tampil di kartu program."></textarea></label>
+        <label>Cerita program<textarea id="fStory" rows="9" maxlength="8000" placeholder="Ceritakan latar belakang, siapa yang dibantu, dan bagaimana dana digunakan. Pisahkan paragraf dengan baris kosong."></textarea></label>
+        <label>Ajakan galang dana<textarea id="fAppeal" rows="5" maxlength="600" placeholder="Ajakan singkat yang tampil di akhir cerita program."></textarea></label>
+
+        <div class="image-field span-2">
+          <div class="image-preview" id="imagePreview">
+            <span>Belum ada gambar</span>
+          </div>
+          <div class="image-controls">
+            <label class="btn btn-outline btn-sm upload-btn">
+              <svg class="icon"><use href="#i-upload"/></svg>Unggah gambar
+              <input type="file" id="fImageFile" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <label class="image-url">atau tempel URL gambar
+              <input type="url" id="fImageUrl" placeholder="https://… atau /assets/img/…">
+            </label>
+            <p class="field-hint">Gambar diunggah diperkecil otomatis agar situs tetap cepat.</p>
+          </div>
+        </div>
+
+        <p class="form-error span-2" id="programError" role="alert" hidden></p>
+
+        <div class="admin-modal-foot span-2">
+          <button type="button" class="btn btn-outline" data-close-program>Batal</button>
+          <button type="submit" class="btn btn-primary" id="programSubmit">Simpan program</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Catat donasi -->
+  <div class="admin-modal" id="donationModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-donation></div>
+    <div class="admin-modal-panel is-small" role="dialog" aria-modal="true" aria-labelledby="donationModalTitle">
+      <div class="admin-modal-head">
+        <div>
+          <h2 id="donationModalTitle">Catat donasi</h2>
+          <p>Masukkan donasi yang sudah kamu terima dan verifikasi.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-donation aria-label="Tutup form donasi">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <form id="donationForm" class="admin-modal-body">
+        <label>Program
+          <select id="dCampaign" required></select>
+        </label>
+        <div class="form-grid">
+          <label>Nama donatur<input type="text" id="dName" maxlength="120" placeholder="Hamba Allah"></label>
+          <label>Nominal (Rp)<input type="number" id="dAmount" min="1" step="1" required placeholder="100000"></label>
+          <label>Tanggal<input type="date" id="dDate" required></label>
+          <label>Metode
+            <select id="dMethod">
+              <option value="gopay">GoPay</option>
+              <option value="transfer">Transfer bank</option>
+              <option value="tunai">Tunai</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </label>
+        </div>
+        <label>Catatan (opsional)<input type="text" id="dNote" maxlength="300" placeholder="Contoh: bukti transfer 12 Des"></label>
+        <p class="form-error" id="donationError" role="alert" hidden></p>
+        <div class="admin-modal-foot">
+          <button type="button" class="btn btn-outline" data-close-donation>Batal</button>
+          <button type="submit" class="btn btn-primary" id="donationSubmit">Simpan donasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Catat penyaluran -->
+  <div class="admin-modal" id="payoutModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-payout></div>
+    <div class="admin-modal-panel is-medium" role="dialog" aria-modal="true" aria-labelledby="payoutModalTitle">
+      <div class="admin-modal-head">
+        <div>
+          <h2 id="payoutModalTitle">Catat penyaluran</h2>
+          <p>Catat dana program yang sudah atau akan disalurkan, lengkap dengan dokumentasinya.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-payout aria-label="Tutup form penyaluran">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <form id="payoutForm" class="admin-modal-body">
+        <label>Program
+          <select id="pCampaign" required></select>
+        </label>
+        <div class="form-grid">
+          <label>Tujuan penyaluran<input type="text" id="pPurpose" maxlength="240" required placeholder="Contoh: Paket sembako 40 keluarga"></label>
+          <label>Nominal (Rp)<input type="number" id="pAmount" min="1" step="1" required placeholder="2500000"></label>
+          <label>Jumlah penerima manfaat<input type="number" id="pBeneficiaries" min="0" step="1" value="0"></label>
+          <label>Tanggal penyaluran<input type="date" id="pDate" required></label>
+        </div>
+        <label>Narasi penyaluran <span class="label-optional">(opsional)</span>
+          <textarea id="pNarrative" rows="3" maxlength="2000" placeholder="Ceritakan singkat penyaluran ini: siapa penerimanya, bagaimana prosesnya, dan apa dampaknya."></textarea>
+        </label>
+        <div class="proof-field">
+          <div class="proof-field-head">
+            <span class="proof-field-title">Dokumentasi <span class="label-optional">(opsional)</span></span>
+            <span class="proof-field-count" id="pProofCount">0/6 file</span>
+          </div>
+          <div class="proof-upload-row">
+            <label class="btn btn-outline btn-sm upload-btn">
+              <svg class="icon"><use href="#i-upload"/></svg>Unggah foto atau PDF
+              <input type="file" id="pProofInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden>
+            </label>
+            <span class="field-hint">Maks. 6 file. Foto JPG/PNG/WebP atau PDF maks. 3 MB. Narasi dan dokumentasi tampil di halaman publik program sebagai bukti transparansi.</span>
+          </div>
+          <div class="proof-grid" id="pProofList" hidden></div>
+        </div>
+        <label>Status
+          <select id="pStatus">
+            <option value="distributed">Tersalurkan</option>
+            <option value="planned">Rencana</option>
+          </select>
+        </label>
+        <p class="field-hint">Status <strong>Tersalurkan</strong> mengurangi saldo program dan tampil di halaman laporan publik. <strong>Rencana</strong> hanya menjadi catatan internal.</p>
+        <p class="form-error" id="payoutError" role="alert" hidden></p>
+        <div class="admin-modal-foot">
+          <button type="button" class="btn btn-outline" data-close-payout>Batal</button>
+          <button type="submit" class="btn btn-primary" id="payoutSubmit">Simpan penyaluran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Editor kutipan -->
+  <div class="admin-modal" id="quoteModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-quote></div>
+    <div class="admin-modal-panel is-medium" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+      <div class="admin-modal-head">
+        <div>
+          <h2 id="quoteModalTitle">Tambah kutipan</h2>
+          <p>Tulis ucapan beserta nama dan perannya. Gunakan kutipan asli dari orang yang benar-benar terlibat.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-quote aria-label="Tutup form kutipan">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <form id="quoteForm" class="admin-modal-body">
+        <input type="hidden" id="qId">
+        <div class="form-grid">
+          <label>Nama narasumber<input type="text" id="qName" maxlength="60" required placeholder="Nama asli narasumber"></label>
+          <label>Peran / keterangan<input type="text" id="qRole" maxlength="60" placeholder="Contoh: Donatur rutin"></label>
+        </div>
+        <label>Isi kutipan<textarea id="qQuote" rows="4" maxlength="400" required placeholder="Tulis ucapan lengkap. Tanda kutip ditambahkan otomatis."></textarea></label>
+
+        <div class="image-field">
+          <div class="image-preview is-small" id="qImagePreview"><span>Belum ada foto</span></div>
+          <div class="image-controls">
+            <label class="btn btn-outline btn-sm upload-btn">
+              <svg class="icon"><use href="#i-upload"/></svg>Unggah foto
+              <input type="file" id="qImageFile" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <button type="button" class="link-btn" id="qImageClear">Hapus foto</button>
+            <label class="image-url">atau tempel URL gambar
+              <input type="url" id="qImageUrl" placeholder="https://… atau /api/media/…">
+            </label>
+            <p class="field-hint">Foto dipotong bulat di beranda. Gunakan foto terbaik dan izin narasumber sebelum menampilkannya.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label>Urutan tampil<input type="number" id="qOrder" min="0" max="999" step="1" value="0"></label>
+          <label>Status
+            <select id="qActive">
+              <option value="1">Tampil di beranda</option>
+              <option value="0">Disembunyikan</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="form-error" id="quoteError" role="alert" hidden></p>
+        <div class="admin-modal-foot">
+          <button type="button" class="btn btn-outline" data-close-quote>Batal</button>
+          <button type="submit" class="btn btn-primary" id="quoteSubmit">Simpan kutipan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Editor mitra -->
+  <div class="admin-modal" id="partnerModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-partner></div>
+    <div class="admin-modal-panel is-medium" role="dialog" aria-modal="true" aria-labelledby="partnerModalTitle">
+      <div class="admin-modal-head">
+        <div>
+          <h2 id="partnerModalTitle">Tambah mitra</h2>
+          <p>Logo mitra tampil di bawah kutipan pada beranda.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-partner aria-label="Tutup form mitra">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <form id="partnerForm" class="admin-modal-body">
+        <input type="hidden" id="pnId">
+        <div class="form-grid">
+          <label>Nama mitra<input type="text" id="pnName" maxlength="80" required placeholder="Nama perusahaan, komunitas, atau lembaga"></label>
+          <label>Keterangan <span class="label-optional">(opsional)</span><input type="text" id="pnNote" maxlength="120" placeholder="Contoh: Donatur korporat"></label>
+        </div>
+
+        <div class="image-field">
+          <div class="image-preview is-small" id="pnLogoPreview"><span>Belum ada logo</span></div>
+          <div class="image-controls">
+            <label class="btn btn-outline btn-sm upload-btn">
+              <svg class="icon"><use href="#i-upload"/></svg>Unggah logo
+              <input type="file" id="pnLogoFile" accept="image/png,image/webp,image/jpeg" hidden>
+            </label>
+            <button type="button" class="link-btn" id="pnLogoClear">Hapus logo</button>
+            <label class="image-url">atau tempel URL logo
+              <input type="url" id="pnLogoUrl" placeholder="https://… atau /api/media/…">
+            </label>
+            <p class="field-hint">PNG atau WebP dengan latar transparan hasilnya paling rapi.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label>Situs resmi <span class="label-optional">(opsional)</span><input type="url" id="pnWebsite" maxlength="300" placeholder="https://…"></label>
+          <label>Urutan tampil<input type="number" id="pnOrder" min="0" max="999" step="1" value="0"></label>
+          <label>Status
+            <select id="pnActive">
+              <option value="1">Tampil di beranda</option>
+              <option value="0">Disembunyikan</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="form-error" id="partnerError" role="alert" hidden></p>
+        <div class="admin-modal-foot">
+          <button type="button" class="btn btn-outline" data-close-partner>Batal</button>
+          <button type="submit" class="btn btn-primary" id="partnerSubmit">Simpan mitra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/site-config.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

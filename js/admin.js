@@ -1,0 +1,1524 @@
+/* =========================================================
+   DariKitaUntukSesama — logika dashboard admin
+   ========================================================= */
+
+(() => {
+  'use strict';
+
+  // Tolak tampilan dashboard di dalam iframe pihak lain (mitigasi clickjacking).
+  if (window.top !== window.self) {
+    try { window.top.location = window.self.location; } catch { document.documentElement.hidden = true; }
+    return;
+  }
+
+  const DK = window.DK;
+  const $ = (selector, context = document) => context.querySelector(selector);
+  const $$ = (selector, context = document) => Array.from(context.querySelectorAll(selector));
+
+  const state = {
+    admin: null,
+    view: 'dashboard',
+    dashboard: null,
+    campaigns: [],
+    donations: [],
+    donors: [],
+    payouts: [],
+    testimonials: [],
+    partners: [],
+    editingId: '',
+    editingQuote: '',
+    editingPartner: '',
+    pendingImage: null,
+  };
+
+  const MESSAGES = {
+    network_error: 'Tidak bisa terhubung ke server. Periksa koneksi internet lalu coba lagi.',
+    unauthorized: 'Sesi kamu berakhir. Silakan masuk lagi.',
+    invalid_credentials: 'Email atau kata sandi salah.',
+    too_many_attempts: 'Terlalu banyak percobaan masuk. Coba lagi sekitar 15 menit.',
+    already_initialized: 'Dashboard sudah diaktifkan. Silakan masuk.',
+    invalid_input: 'Ada data yang belum benar. Periksa kembali isianmu.',
+    payload_too_large: 'Ukuran gambar terlalu besar. Pilih gambar lain.',
+    email_taken: 'Email itu sudah dipakai akun lain.',
+    not_found: 'Data yang dicari tidak ditemukan.',
+    over_disbursed: 'Jumlah penyaluran melebihi dana terkumpul program. Periksa kembali nominalnya.',
+    too_many_featured: 'Campaign teratas maksimal 3. Lepas salah satu dulu.',
+    http_413: 'Ukuran data terlalu besar.',
+  };
+
+  const errorText = (error) => MESSAGES[error?.code] || 'Terjadi kesalahan. Silakan coba lagi.';
+
+  const STATUS_LABEL = { published: 'Dipublikasi', draft: 'Draft', archived: 'Diarsipkan' };
+  const STATUS_CLASS = { published: 'is-published', draft: 'is-draft', archived: 'is-archived' };
+  const METHOD_LABEL = { gopay: 'GoPay', transfer: 'Transfer bank', tunai: 'Tunai', lainnya: 'Lainnya' };
+  const WEEKDAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+  const escape = DK.escapeHtml;
+  const rupiah = DK.formatRupiah;
+  const compact = DK.formatCompact;
+
+  /* ---------- toast ---------- */
+
+  let toastTimer = null;
+  const toastEl = $('#toast');
+
+  function toast(message, type = 'ok') {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.toggle('is-error', type === 'error');
+    toastEl.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('is-visible'), 3200);
+  }
+
+  function showError(el, message) {
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function clearError(el) {
+    if (!el) return;
+    el.hidden = true;
+    el.textContent = '';
+  }
+
+  /* ---------- auth ---------- */
+
+  const authScreen = $('#authScreen');
+  const adminShell = $('#adminShell');
+  const loginForm = $('#loginForm');
+  const setupForm = $('#setupForm');
+  const loginError = $('#loginError');
+  const setupError = $('#setupError');
+
+  function saveToPasswordManager(id, password, name = '') {
+    try {
+      const Credential = window.PasswordCredential;
+      if (!Credential || !navigator.credentials || typeof navigator.credentials.store !== 'function') return;
+      const pending = navigator.credentials.store(new Credential({ id, password, name: name || id }));
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    } catch { /* browser password manager unavailable */ }
+  }
+
+  function showAuth(mode, message = '') {
+    state.admin = null;
+    adminShell.hidden = true;
+    authScreen.hidden = false;
+    const isSetup = mode === 'setup';
+    loginForm.hidden = isSetup;
+    setupForm.hidden = !isSetup;
+    $('#authTitle').textContent = isSetup ? 'Aktifkan dashboard' : 'Masuk ke dashboard';
+    $('#authLead').textContent = isSetup
+      ? 'Buat akun admin sekali saja. Setelah aktif, dashboard bisa dibuka dengan email dan kata sandi ini.'
+      : 'Kelola program donasi, catat donasi masuk, dan pantau statistik.';
+    clearError(loginError);
+    clearError(setupError);
+    if (message) {
+      if (isSetup) showError(setupError, message);
+      else showError(loginError, message);
+    }
+    window.setTimeout(() => {
+      if (isSetup) $('#setupName').focus();
+      else $('#loginEmail').focus();
+    }, 60);
+  }
+
+  /* Domain cermin tidak punya /functions, jadi login di sana mustahil berhasil. */
+  function showMirrorNotice() {
+    showAuth('login');
+    loginForm.hidden = true;
+    $('#authTitle').textContent = 'Dashboard tidak tersedia di domain ini';
+    $('#authLead').textContent = 'Halaman ini hanya salinan tampilan tanpa server.';
+    const notice = $('#mirrorNotice');
+    if (!notice) return;
+    const official = (window.DKS_CONFIG && window.DKS_CONFIG.siteUrl) || '';
+    const link = $('#mirrorNoticeLink');
+    if (official && link) {
+      link.href = official.replace(/\/+$/, '') + '/admin.html';
+      link.textContent = 'Buka dashboard di ' + link.hostname + ' →';
+    }
+    notice.hidden = false;
+  }
+
+  async function boot() {
+    try {
+      const data = await DK.request('/api/admin/me');
+      enterApp(data.admin);
+    } catch (error) {
+      if (error.status === 401) {
+        DK.setSessionToken('');
+        try {
+          const status = await DK.request('/api/admin/setup-status');
+          showAuth(status?.needsSetup ? 'setup' : 'login');
+        } catch {
+          showAuth('login');
+        }
+      } else if (error.status === 404) {
+        showMirrorNotice();
+      } else {
+        showAuth('login', errorText(error));
+      }
+    }
+  }
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(loginError);
+    const button = $('#loginSubmit');
+    button.disabled = true;
+    button.textContent = 'Memeriksa…';
+    try {
+      const email = $('#loginEmail').value.trim();
+      const password = $('#loginPassword').value;
+      const data = await DK.request('/api/admin/login', {
+        method: 'POST',
+        body: { email, password },
+      });
+      DK.setSessionToken(data.sessionToken);
+      saveToPasswordManager(email, password, data.admin && data.admin.name);
+      loginForm.reset();
+      enterApp(data.admin);
+    } catch (error) {
+      showError(loginError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Masuk';
+    }
+  });
+
+  setupForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(setupError);
+    const button = $('#setupSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyiapkan dashboard…';
+    try {
+      const data = await DK.request('/api/admin/setup', {
+        method: 'POST',
+        body: {
+          name: $('#setupName').value.trim(),
+          email: $('#setupEmail').value.trim(),
+          password: $('#setupPassword').value,
+        },
+      });
+      DK.setSessionToken(data.sessionToken);
+      setupForm.reset();
+      enterApp(data.admin);
+      toast('Dashboard aktif. Data contoh program sudah dimuat.');
+    } catch (error) {
+      showError(setupError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Aktifkan dashboard';
+    }
+  });
+
+  /* ---------- aplikasi ---------- */
+
+  function enterApp(admin) {
+    state.admin = admin;
+    authScreen.hidden = true;
+    adminShell.hidden = false;
+    $('#sideName').textContent = admin.name || 'Admin';
+    $('#sideEmail').textContent = admin.email || '';
+    $('#sideAvatar').textContent = String(admin.name || 'AD')
+      .split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'AD';
+    $('#profileName').value = admin.name || '';
+    $('#profileEmail').value = admin.email || '';
+    navigate((location.hash || '#dashboard').slice(1), false);
+    refreshAll();
+  }
+
+  /* Satu daftar yang gagal tidak boleh mengosongkan seluruh dashboard. */
+  async function refreshAll() {
+    const paths = [
+      '/api/admin/dashboard',
+      '/api/admin/campaigns',
+      '/api/admin/donations',
+      '/api/admin/donors',
+      '/api/admin/disbursements',
+      '/api/admin/testimonials',
+      '/api/admin/partners',
+    ];
+    const settled = await Promise.allSettled(paths.map((path) => DK.request(path)));
+    const denied = settled.find((entry) => entry.status === 'rejected' && entry.reason?.status === 401);
+    if (denied) {
+      DK.setSessionToken('');
+      return showAuth('login', MESSAGES.unauthorized);
+    }
+    const payload = (index) => (settled[index].status === 'fulfilled' ? settled[index].value : null);
+    const items = (index) => payload(index)?.items || [];
+    const overview = payload(0);
+    if (overview) state.dashboard = overview;
+    state.campaigns = items(1);
+    state.donations = items(2);
+    state.donors = items(3);
+    state.payouts = items(4);
+    state.testimonials = items(5);
+    state.partners = items(6);
+    renderAll();
+    const failed = settled.find((entry) => entry.status === 'rejected');
+    if (failed) toast(errorText(failed.reason), 'error');
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderPrograms();
+    renderPins();
+    renderDonations();
+    renderPayouts();
+    renderDonors();
+    renderTestimonials();
+    renderPartners();
+  }
+
+  /* ---------- navigasi ---------- */
+
+  const VIEW_META = {
+    dashboard: ['Dashboard', 'Ringkasan aktivitas galang dana'],
+    programs: ['Program', 'Kelola program galang dana dan publikasinya'],
+    donations: ['Donasi', 'Catat dan pantau donasi yang masuk'],
+    payouts: ['Penyaluran', 'Catat dan pantau pencairan dana program'],
+    donors: ['Donatur', 'Rekap donatur dari donasi terverifikasi'],
+    voices: ['Kutipan & Mitra', 'Atur testimoni dan logo mitra yang tampil di beranda'],
+    settings: ['Pengaturan', 'Profil admin dan keamanan akun'],
+  };
+
+  function navigate(view, pushHash = true) {
+    if (!VIEW_META[view]) view = 'dashboard';
+    state.view = view;
+    $$('[data-panel]').forEach((panel) => { panel.hidden = panel.dataset.panel !== view; });
+    $$('.side-link').forEach((link) => link.classList.toggle('is-active', link.dataset.view === view));
+    const [title, sub] = VIEW_META[view];
+    $('#pageTitle').textContent = title;
+    $('#pageSub').textContent = sub;
+    if (pushHash) history.replaceState(null, '', `#${view}`);
+    $('#sidebar').classList.remove('is-open');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (view === 'settings') {
+      $('#profileName').value = state.admin?.name || '';
+      $('#profileEmail').value = state.admin?.email || '';
+    }
+  }
+
+  $$('.side-link').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigate(link.dataset.view);
+    });
+  });
+
+  $$('[data-goto]').forEach((button) => {
+    button.addEventListener('click', () => navigate(button.dataset.goto));
+  });
+
+  $('#sidebarToggle').addEventListener('click', () => $('#sidebar').classList.toggle('is-open'));
+
+  $('#logoutBtn').addEventListener('click', async () => {
+    try { await DK.request('/api/admin/logout', { method: 'POST' }); } catch { /* ignore */ }
+    DK.setSessionToken('');
+    location.reload();
+  });
+
+  /* ---------- dashboard ---------- */
+
+  function renderDashboard() {
+    const data = state.dashboard;
+    if (!data) return;
+    const t = data.totals || {};
+    $('#statRaised').textContent = compact(t.raised);
+    $('#statDisbursed').textContent = compact(t.disbursed);
+    $('#statBalance').textContent = compact(t.balance);
+    $('#statActive').textContent = Number(t.active || 0).toLocaleString('id-ID');
+    $('#statCompleted').textContent = Number(t.completed || 0).toLocaleString('id-ID');
+    $('#statDrafts').textContent = Number(t.drafts || 0).toLocaleString('id-ID');
+    $('#statPrograms').textContent = Number(t.programs || 0).toLocaleString('id-ID');
+    $('#statDonationsToday').textContent = Number(t.donationsToday || 0).toLocaleString('id-ID');
+    $('#statDonorsToday').textContent = Number(t.donorsToday || 0).toLocaleString('id-ID');
+    $('#statMonth').textContent = compact(t.raisedMonth);
+
+    renderChart(Array.isArray(data.series) ? data.series : []);
+    renderTop(Array.isArray(data.top) ? data.top : []);
+    renderRecent();
+  }
+
+  function renderChart(series) {
+    const host = $('#donationChart');
+    if (!host) return;
+    if (!series.length) {
+      host.innerHTML = '<p class="empty-note">Belum ada data donasi.</p>';
+      return;
+    }
+    const max = Math.max(1, ...series.map((item) => Number(item.amount) || 0));
+    const today = series[series.length - 1]?.date;
+    host.innerHTML = series.map((item) => {
+      const amount = Number(item.amount) || 0;
+      const height = amount ? Math.max(10, Math.round((amount / max) * 100)) : 3;
+      const date = new Date(`${item.date}T12:00:00+07:00`);
+      const label = Number.isNaN(date.getTime()) ? item.date.slice(5) : WEEKDAY[date.getDay()];
+      const value = amount ? compact(amount).replace('Rp ', '') : '0';
+      return `
+        <div class="chart-bar${item.date === today ? ' is-today' : ''}" title="${escape(item.date)} · ${escape(rupiah(amount))}">
+          <span class="chart-value">${escape(value)}</span>
+          <div class="chart-track"><span class="chart-fill" style="height:${height}%"></span></div>
+          <span class="chart-label">${escape(label)}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function renderTop(top) {
+    const host = $('#topPrograms');
+    if (!host) return;
+    if (!top.length) {
+      host.innerHTML = '<li class="empty-note">Belum ada program.</li>';
+      return;
+    }
+    host.innerHTML = top.map((item, index) => {
+      const percent = DK.progressOf(item);
+      return `
+        <li class="rank-item">
+          <span class="rank-num">${index + 1}</span>
+          <div class="rank-body">
+            <strong>${escape(item.title)}</strong>
+            <span>${Number(item.donor_count || 0).toLocaleString('id-ID')} donatur · ${percent}% target</span>
+          </div>
+          <span class="rank-amount">${escape(compact(item.raised_amount))}</span>
+        </li>`;
+    }).join('');
+  }
+
+  const campaignTitle = (id) => state.campaigns.find((item) => item.id === id)?.title || 'Program';
+
+  function renderRecent() {
+    const host = $('#recentDonations');
+    if (!host) return;
+    const recent = state.donations.slice(0, 5);
+    if (!recent.length) {
+      host.innerHTML = '<li class="empty-note">Belum ada donasi tercatat.</li>';
+      return;
+    }
+    host.innerHTML = recent.map((item) => `
+      <li class="recent-item">
+        <div class="recent-body">
+          <strong>${escape(item.donor_name || 'Hamba Allah')}</strong>
+          <span>${escape(campaignTitle(item.campaign_id))} · ${escape(DK.formatDate(item.donated_at))}</span>
+        </div>
+        <span class="recent-amount">${escape(rupiah(item.amount))}</span>
+      </li>`).join('');
+  }
+
+  /* ---------- program ---------- */
+
+  const programRows = $('#programRows');
+  const programEmpty = $('#programEmpty');
+
+  function filteredPrograms() {
+    const query = $('#programSearch').value.trim().toLowerCase();
+    const status = $('#programStatus').value;
+    return state.campaigns.filter((item) => {
+      if (status !== 'all' && item.status !== status) return false;
+      if (!query) return true;
+      return `${item.title} ${item.slug}`.toLowerCase().includes(query);
+    });
+  }
+
+  function renderPrograms() {
+    const items = filteredPrograms();
+    $('#programCount').textContent = `${items.length} program`;
+    if (!items.length) {
+      programRows.innerHTML = '';
+      programEmpty.hidden = state.campaigns.length !== 0;
+      if (!state.campaigns.length) {
+        programEmpty.innerHTML = 'Belum ada program. Klik <strong>Buat Program Baru</strong> untuk memulai.';
+      } else {
+        programEmpty.hidden = false;
+        programEmpty.innerHTML = 'Tidak ada program yang cocok dengan pencarian atau filter.';
+      }
+      return;
+    }
+    programEmpty.hidden = true;
+    programRows.innerHTML = items.map((item) => {
+      const percent = DK.progressOf(item);
+      const statusClass = STATUS_CLASS[item.status] || 'is-draft';
+      const toggleAction = item.status === 'published' ? 'archive' : 'publish';
+      const toggleTitle = toggleAction === 'publish' ? 'Terbitkan' : 'Arsipkan';
+      const rank = Number(item.featured_order) || 0;
+      return `
+        <tr>
+          <td>
+            <div class="prog-cell">
+              <img class="prog-thumb" src="${escape(DK.imageUrl(item.image_url))}" alt="" loading="lazy">
+              <div>
+                <strong>${escape(item.title)}</strong>
+                <span>${escape(DK.categoryLabel(item.category))}${item.location ? ` · ${escape(item.location)}` : ''}</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="slug-code">${escape(item.slug)}</span></td>
+          <td class="raise-cell">
+            <strong>${escape(compact(item.raised_amount))}</strong>
+            <span>dari ${escape(compact(item.target_amount))}</span>
+            <div class="mini-progress"><i style="width:${percent}%"></i></div>
+          </td>
+          <td>${Number(item.donor_count || 0).toLocaleString('id-ID')}</td>
+          <td>${escape(DK.formatDate(item.created_at))}</td>
+          <td><span class="status-pill ${statusClass}">${STATUS_LABEL[item.status] || item.status}</span></td>
+          <td class="td-actions">
+            <button type="button" class="row-btn${rank ? ' is-pinned' : ''}" data-action="pin" data-id="${item.id}" title="${rank ? `Campaign teratas urutan ${rank}, klik untuk melepas` : 'Jadikan campaign teratas'}" aria-label="${rank ? `Lepas dari campaign teratas urutan ${rank}` : 'Jadikan campaign teratas'}"${item.status === 'published' ? '' : ' disabled'}>
+              <svg class="icon"><use href="#i-pin"/></svg>${rank ? `<i class="pin-rank">${rank}</i>` : ''}
+            </button>
+            <button type="button" class="row-btn" data-action="edit" data-id="${item.id}" title="Edit program" aria-label="Edit program">
+              <svg class="icon"><use href="#i-edit"/></svg>
+            </button>
+            <a class="row-btn" href="program.html?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener" title="Lihat di situs" aria-label="Lihat program di situs">
+              <svg class="icon"><use href="#i-eye"/></svg>
+            </a>
+            <button type="button" class="row-btn" data-action="${toggleAction}" data-id="${item.id}" title="${toggleTitle}" aria-label="${toggleTitle} program">
+              <svg class="icon"><use href="${toggleAction === 'publish' ? '#i-check' : '#i-archive'}"/></svg>
+            </button>
+            <button type="button" class="row-btn" data-action="delete" data-id="${item.id}" title="Hapus program" aria-label="Hapus program">
+              <svg class="icon"><use href="#i-trash"/></svg>
+            </button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  $('#programSearch').addEventListener('input', renderPrograms);
+  $('#programStatus').addEventListener('change', renderPrograms);
+
+  /* ---------- 3 campaign teratas ---------- */
+
+  const PIN_MAX = 3;
+  const pinList = $('#pinList');
+  const pinEmpty = $('#pinEmpty');
+
+  function pinnedPrograms() {
+    return state.campaigns
+      .filter((item) => (Number(item.featured_order) || 0) > 0)
+      .sort((a, b) => (Number(a.featured_order) || 0) - (Number(b.featured_order) || 0));
+  }
+
+  function renderPins() {
+    if (!pinList) return;
+    const pins = pinnedPrograms();
+    $('#pinCount').textContent = `${pins.length} dari ${PIN_MAX}`;
+    pinEmpty.hidden = pins.length !== 0;
+    pinList.innerHTML = pins.map((item, index) => `
+      <li class="pin-item">
+        <span class="pin-rank-badge">${index + 1}</span>
+        <span class="pin-name">${escape(item.title)}</span>
+        <span class="pin-slug">${escape(item.slug)}</span>
+        <span class="pin-move">
+          <button type="button" class="row-btn" data-pin-move="up" data-id="${item.id}"${index === 0 ? ' disabled' : ''} title="Naikkan urutan" aria-label="Naikkan urutan ${escape(item.title)}">↑</button>
+          <button type="button" class="row-btn" data-pin-move="down" data-id="${item.id}"${index === pins.length - 1 ? ' disabled' : ''} title="Turunkan urutan" aria-label="Turunkan urutan ${escape(item.title)}">↓</button>
+        </span>
+        <button type="button" class="row-btn" data-pin-remove data-id="${item.id}" title="Lepas dari campaign teratas" aria-label="Lepas ${escape(item.title)} dari campaign teratas">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </li>`).join('');
+  }
+
+  async function savePins(ids) {
+    try {
+      const data = await DK.request('/api/admin/campaigns/featured', { method: 'POST', body: { ids } });
+      state.campaigns = data?.items || state.campaigns;
+      renderPins();
+      renderPrograms();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      await refreshAll();
+    }
+  }
+
+  function togglePin(item) {
+    const pins = pinnedPrograms();
+    if ((Number(item.featured_order) || 0) > 0) {
+      return savePins(pins.filter((pin) => pin.id !== item.id).map((pin) => pin.id));
+    }
+    if (pins.length >= PIN_MAX) {
+      toast(`Maksimal ${PIN_MAX} campaign teratas. Lepas salah satu dulu.`, 'error');
+      return;
+    }
+    if (item.status !== 'published') {
+      toast('Hanya campaign berstatus terbit yang bisa dijadikan yang teratas.', 'error');
+      return;
+    }
+    return savePins([...pins.map((pin) => pin.id), item.id]);
+  }
+
+  function movePin(id, direction) {
+    const pins = pinnedPrograms();
+    const index = pins.findIndex((item) => item.id === id);
+    const target = direction === 'up' ? index - 1 : index + 1;
+    if (index < 0 || target < 0 || target >= pins.length) return;
+    const reordered = pins.slice();
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    savePins(reordered.map((item) => item.id));
+  }
+
+  if (pinList) {
+    pinList.addEventListener('click', (event) => {
+      const remove = event.target.closest('[data-pin-remove]');
+      if (remove) {
+        const item = state.campaigns.find((campaign) => campaign.id === remove.dataset.id);
+        if (item) togglePin(item);
+        return;
+      }
+      const mover = event.target.closest('[data-pin-move]');
+      if (mover) movePin(mover.dataset.id, mover.dataset.pinMove);
+    });
+  }
+
+  programRows.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const item = state.campaigns.find((campaign) => campaign.id === button.dataset.id);
+    if (!item) return;
+    if (button.dataset.action === 'edit') return openProgram(item.id);
+    if (button.dataset.action === 'pin') return togglePin(item);
+    button.disabled = true;
+    if (button.dataset.action === 'delete') {
+      const confirmed = window.confirm(`Hapus program "${item.title}"? Donasi yang tercatat untuk program ini ikut terhapus dan tidak bisa dikembalikan.`);
+      if (!confirmed) {
+        button.disabled = false;
+        return;
+      }
+      try {
+        await DK.request(`/api/admin/campaigns/${item.id}`, { method: 'DELETE' });
+        toast('Program dihapus.');
+        await refreshAll();
+      } catch (error) {
+        toast(errorText(error), 'error');
+        button.disabled = false;
+      }
+      return;
+    }
+    const next = item.status === 'published' ? 'archived' : 'published';
+    try {
+      await DK.request(`/api/admin/campaigns/${item.id}/status`, { method: 'POST', body: { status: next } });
+      toast(next === 'published' ? 'Program diterbitkan.' : 'Program diarsipkan.');
+      await refreshAll();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      button.disabled = false;
+    }
+  });
+
+  /* ---------- editor program ---------- */
+
+  const programModal = $('#programModal');
+  const programForm = $('#programForm');
+  const programError = $('#programError');
+  const imagePreview = $('#imagePreview');
+
+  function setPreview(url) {
+    if (!url) {
+      imagePreview.classList.remove('has-image');
+      imagePreview.style.backgroundImage = '';
+      imagePreview.innerHTML = '<span>Belum ada gambar</span>';
+      return;
+    }
+    imagePreview.classList.add('has-image');
+    imagePreview.style.backgroundImage = `url("${DK.imageUrl(url).replace(/"/g, '%22')}")`;
+    imagePreview.innerHTML = '';
+  }
+
+  function openModal(modal) {
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(modal) {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!$('.admin-modal.is-open')) document.body.style.overflow = '';
+  }
+
+  async function openProgram(id = '') {
+    state.editingId = id;
+    state.pendingImage = null;
+    programForm.reset();
+    clearError(programError);
+    $('#programId').value = id;
+    $('#programModalTitle').textContent = id ? 'Edit program' : 'Buat program baru';
+    $('#programModalSub').textContent = id
+      ? 'Perbarui cerita, ajakan, dan data program.'
+      : 'Lengkapi cerita dan ajakan agar donatur tergerak.';
+    $('#programSubmit').textContent = id ? 'Simpan perubahan' : 'Simpan program';
+    $('#fCategory').value = 'kemanusiaan';
+    $('#fStatus').value = 'published';
+    setPreview('');
+
+    if (id) {
+      try {
+        const data = await DK.request(`/api/admin/campaigns/${id}`);
+        const item = data.campaign || {};
+        $('#fTitle').value = item.title || '';
+        $('#fSlug').value = item.slug || '';
+        $('#fCategory').value = item.category || 'kemanusiaan';
+        $('#fLocation').value = item.location || '';
+        $('#fStatus').value = item.status || 'draft';
+        $('#fTarget').value = item.target_amount ?? 0;
+        $('#fRaised').value = item.raised_amount ?? 0;
+        $('#fDonors').value = item.donor_count ?? 0;
+        $('#fDeadline').value = item.deadline || '';
+        $('#fExcerpt').value = item.excerpt || '';
+        $('#fStory').value = item.story || '';
+        $('#fAppeal').value = item.appeal || '';
+        $('#fImageUrl').value = item.image_url || '';
+        setPreview(item.image_url);
+      } catch (error) {
+        toast(errorText(error), 'error');
+        return;
+      }
+    }
+
+    openModal(programModal);
+    window.setTimeout(() => $('#fTitle').focus(), 80);
+  }
+
+  $('#newProgramBtn').addEventListener('click', () => openProgram());
+
+  $$('[data-close-program]').forEach((el) => el.addEventListener('click', () => closeModal(programModal)));
+
+  $('#fImageUrl').addEventListener('input', (event) => setPreview(event.target.value.trim()));
+
+  $('#fImageFile').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      return toast('Format gambar harus JPG, PNG, atau WebP.', 'error');
+    }
+    try {
+      toast('Mengunggah gambar…');
+      const base64 = await compressImage(file);
+      const data = await DK.request('/api/admin/media', {
+        method: 'POST',
+        body: { mime: 'image/jpeg', data_base64: base64 },
+      });
+      $('#fImageUrl').value = data.url;
+      setPreview(data.url);
+      toast('Gambar berhasil diunggah.');
+    } catch (error) {
+      toast(error.code === 'payload_too_large' ? MESSAGES.payload_too_large : 'Gagal mengunggah gambar.', 'error');
+    }
+  });
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image_load')); };
+      image.src = url;
+    });
+  }
+
+  async function compressImage(file) {
+    const image = await loadImage(file);
+    const maxWidth = 1400;
+    const maxHeight = 1000;
+    const scale = Math.min(1, maxWidth / image.width, maxHeight / image.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    let quality = 0.85;
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    while (dataUrl.length * 0.75 > 3200000 && quality > 0.45) {
+      quality -= 0.1;
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    if (dataUrl.length * 0.75 > 3300000) throw Object.assign(new Error('payload_too_large'), { code: 'payload_too_large' });
+    return dataUrl.split(',')[1];
+  }
+
+  programForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(programError);
+    const title = $('#fTitle').value.trim();
+    if (title.length < 3) return showError(programError, 'Judul program minimal 3 karakter.');
+    const button = $('#programSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+
+    const payload = {
+      title,
+      slug: $('#fSlug').value.trim(),
+      category: $('#fCategory').value,
+      location: $('#fLocation').value.trim(),
+      status: $('#fStatus').value,
+      target_amount: Number($('#fTarget').value) || 0,
+      raised_amount: Number($('#fRaised').value) || 0,
+      donor_count: Number($('#fDonors').value) || 0,
+      deadline: $('#fDeadline').value || '',
+      excerpt: $('#fExcerpt').value.trim(),
+      story: $('#fStory').value.trim(),
+      appeal: $('#fAppeal').value.trim(),
+      image_url: $('#fImageUrl').value.trim(),
+    };
+
+    try {
+      if (state.editingId) {
+        await DK.request(`/api/admin/campaigns/${state.editingId}`, { method: 'PUT', body: payload });
+        toast('Perubahan program disimpan.');
+      } else {
+        await DK.request('/api/admin/campaigns', { method: 'POST', body: payload });
+        toast('Program baru berhasil dibuat.');
+      }
+      closeModal(programModal);
+      await refreshAll();
+    } catch (error) {
+      showError(programError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = state.editingId ? 'Simpan perubahan' : 'Simpan program';
+    }
+  });
+
+  /* ---------- donasi ---------- */
+
+  function renderDonations() {
+    const rows = state.donations;
+    const body = $('#donationRows');
+    $('#donationEmpty').hidden = rows.length !== 0;
+    body.innerHTML = rows.map((item) => `
+      <tr>
+        <td>${escape(DK.formatDate(item.donated_at))}</td>
+        <td>${escape(item.donor_name || 'Hamba Allah')}</td>
+        <td>${escape(campaignTitle(item.campaign_id))}</td>
+        <td>${escape(METHOD_LABEL[item.method] || 'Lainnya')}</td>
+        <td><strong>${escape(rupiah(item.amount))}</strong></td>
+        <td><span class="status-pill is-published">Terverifikasi</span></td>
+      </tr>`).join('');
+  }
+
+  const donationModal = $('#donationModal');
+  const donationForm = $('#donationForm');
+  const donationError = $('#donationError');
+
+  function openDonation() {
+    donationForm.reset();
+    clearError(donationError);
+    const select = $('#dCampaign');
+    select.innerHTML = state.campaigns.length
+      ? state.campaigns.map((item) => `<option value="${item.id}">${escape(item.title)}</option>`).join('')
+      : '<option value="">Belum ada program</option>';
+    const today = new Date();
+    $('#dDate').value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    openModal(donationModal);
+    window.setTimeout(() => $('#dAmount').focus(), 80);
+  }
+
+  $('#newDonationBtn').addEventListener('click', () => {
+    if (!state.campaigns.length) return toast('Buat program terlebih dahulu sebelum mencatat donasi.', 'error');
+    openDonation();
+  });
+
+  $$('[data-close-donation]').forEach((el) => el.addEventListener('click', () => closeModal(donationModal)));
+
+  donationForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(donationError);
+    const campaignId = $('#dCampaign').value;
+    const amount = Number($('#dAmount').value);
+    if (!campaignId) return showError(donationError, 'Pilih program terlebih dahulu.');
+    if (!amount || amount < 1) return showError(donationError, 'Nominal donasi harus lebih dari 0.');
+
+    const button = $('#donationSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      await DK.request('/api/admin/donations', {
+        method: 'POST',
+        body: {
+          campaign_id: campaignId,
+          donor_name: $('#dName').value.trim() || 'Hamba Allah',
+          amount,
+          method: $('#dMethod').value,
+          donated_at: $('#dDate').value,
+          note: $('#dNote').value.trim(),
+        },
+      });
+      closeModal(donationModal);
+      toast('Donasi tercatat dan total program diperbarui.');
+      await refreshAll();
+    } catch (error) {
+      showError(donationError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Simpan donasi';
+    }
+  });
+
+  /* ---------- penyaluran ---------- */
+
+  const PAYOUT_STATUS = {
+    distributed: { label: 'Tersalurkan', cls: 'is-published' },
+    planned: { label: 'Rencana', cls: 'is-draft' },
+  };
+
+  const MAX_PROOFS = 6;
+  const MAX_PDF_BYTES = 3300000;
+  let payoutProofs = [];
+  let payoutUploading = 0;
+  let payoutProofSession = 0;
+
+  function renderPayouts() {
+    const rows = state.payouts;
+    const body = $('#payoutRows');
+    if (!body) return;
+    $('#payoutEmpty').hidden = rows.length !== 0;
+    body.innerHTML = rows.map((item) => {
+      const status = PAYOUT_STATUS[item.status] || PAYOUT_STATUS.distributed;
+      const proofs = Array.isArray(item.proofs) ? item.proofs : [];
+      const docInfo = [];
+      if (item.narrative) docInfo.push('Narasi');
+      const photos = proofs.filter((proof) => proof.kind === 'image').length;
+      const pdfs = proofs.filter((proof) => proof.kind === 'pdf').length;
+      if (photos) docInfo.push(`${photos} foto`);
+      if (pdfs) docInfo.push(`${pdfs} PDF`);
+      const docNote = docInfo.length ? `<span class="payout-proof-note">${docInfo.join(' \u00B7 ')}</span>` : '';
+      return `
+      <tr>
+        <td>${escape(DK.formatDate(item.distributed_at))}</td>
+        <td>${escape(campaignTitle(item.campaign_id))}</td>
+        <td>${escape(item.purpose || '-')}${docNote}</td>
+        <td>${Number(item.beneficiaries || 0).toLocaleString('id-ID')}</td>
+        <td><strong>${escape(rupiah(item.amount))}</strong></td>
+        <td><span class="status-pill ${status.cls}">${status.label}</span></td>
+        <td class="td-actions">
+          <button type="button" class="row-btn" data-payout-delete="${item.id}" title="Hapus penyaluran" aria-label="Hapus penyaluran">
+            <svg class="icon"><use href="#i-trash"/></svg>
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const payoutModal = $('#payoutModal');
+  const payoutForm = $('#payoutForm');
+  const payoutError = $('#payoutError');
+  const proofListEl = $('#pProofList');
+  const proofInput = $('#pProofInput');
+  const proofCount = $('#pProofCount');
+
+  function renderPayoutProofs() {
+    if (!proofListEl) return;
+    const uploading = payoutUploading > 0 ? '<div class="proof-uploading">Mengunggah dokumentasi…</div>' : '';
+    proofListEl.innerHTML = payoutProofs.map((proof, index) => (proof.kind === 'pdf'
+      ? `<div class="proof-item is-pdf">
+          <span class="proof-item-tag"><svg class="icon"><use href="#i-doc"/></svg>PDF</span>
+          <span class="proof-item-name">${escape(proof.label || 'Dokumen.pdf')}</span>
+          <button type="button" class="proof-remove" data-proof-remove="${index}" aria-label="Hapus dokumen"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>`
+      : `<div class="proof-item is-image">
+          <img src="${escape(DK.imageUrl(proof.url))}" alt="">
+          <button type="button" class="proof-remove" data-proof-remove="${index}" aria-label="Hapus foto"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>`)).join('') + uploading;
+    proofListEl.hidden = payoutProofs.length === 0 && payoutUploading === 0;
+    if (proofCount) proofCount.textContent = `${payoutProofs.length}/${MAX_PROOFS} file`;
+  }
+
+  function readFileBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+      reader.onerror = () => reject(new Error('read_error'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openPayout() {
+    payoutForm.reset();
+    clearError(payoutError);
+    payoutProofSession += 1;
+    payoutProofs = [];
+    payoutUploading = 0;
+    renderPayoutProofs();
+    const select = $('#pCampaign');
+    select.innerHTML = state.campaigns.length
+      ? state.campaigns.map((item) => `<option value="${item.id}">${escape(item.title)}</option>`).join('')
+      : '<option value="">Belum ada program</option>';
+    const today = new Date();
+    $('#pDate').value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    $('#pStatus').value = 'distributed';
+    openModal(payoutModal);
+    window.setTimeout(() => $('#pAmount').focus(), 80);
+  }
+
+  $('#newPayoutBtn').addEventListener('click', () => {
+    if (!state.campaigns.length) return toast('Buat program terlebih dahulu sebelum mencatat penyaluran.', 'error');
+    openPayout();
+  });
+
+  $$('[data-close-payout]').forEach((el) => el.addEventListener('click', () => closeModal(payoutModal)));
+
+  proofInput.addEventListener('change', async () => {
+    const files = Array.from(proofInput.files || []);
+    proofInput.value = '';
+    if (!files.length) return;
+    const room = MAX_PROOFS - payoutProofs.length - payoutUploading;
+    if (room <= 0) return toast(`Maksimal ${MAX_PROOFS} file dokumentasi.`, 'error');
+    if (files.length > room) toast(`Hanya ${room} file pertama yang diunggah (maks. ${MAX_PROOFS} file).`, 'error');
+    const session = payoutProofSession;
+    let uploaded = 0;
+    for (const file of files.slice(0, room)) {
+      const isImage = /^image\/(jpeg|png|webp)$/.test(file.type);
+      const isPdf = file.type === 'application/pdf';
+      if (!isImage && !isPdf) {
+        toast(`Format ${file.name} tidak didukung. Gunakan JPG, PNG, WebP, atau PDF.`, 'error');
+        continue;
+      }
+      if (isPdf && file.size > MAX_PDF_BYTES) {
+        toast(`PDF ${file.name} melebihi 3 MB. Perkecil dulu lalu pilih lagi.`, 'error');
+        continue;
+      }
+      payoutUploading += 1;
+      renderPayoutProofs();
+      try {
+        let payload;
+        if (isPdf) {
+          const base64 = await readFileBase64(file);
+          payload = { mime: 'application/pdf', data_base64: base64 };
+        } else {
+          const base64 = await compressImage(file);
+          payload = { mime: 'image/jpeg', data_base64: base64 };
+        }
+        const data = await DK.request('/api/admin/media', { method: 'POST', body: payload });
+        if (session !== payoutProofSession) continue;
+        payoutProofs.push({ url: data.url, kind: isPdf ? 'pdf' : 'image', label: isPdf ? file.name.slice(0, 80) : '' });
+        uploaded += 1;
+      } catch (error) {
+        if (session === payoutProofSession) {
+          toast(error?.code === 'payload_too_large' ? `Ukuran ${file.name} terlalu besar. Pilih file lain.` : `Gagal mengunggah ${file.name}.`, 'error');
+        }
+      } finally {
+        if (session === payoutProofSession) {
+          payoutUploading -= 1;
+          renderPayoutProofs();
+        }
+      }
+    }
+    if (uploaded && session === payoutProofSession) toast(`${uploaded} dokumentasi berhasil diunggah.`);
+  });
+
+  proofListEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-proof-remove]');
+    if (!button) return;
+    const index = Number(button.dataset.proofRemove);
+    if (!Number.isInteger(index) || index < 0) return;
+    payoutProofs.splice(index, 1);
+    renderPayoutProofs();
+  });
+
+  payoutForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(payoutError);
+    const campaignId = $('#pCampaign').value;
+    const amount = Number($('#pAmount').value);
+    const purpose = $('#pPurpose').value.trim();
+    if (!campaignId) return showError(payoutError, 'Pilih program terlebih dahulu.');
+    if (!amount || amount < 1) return showError(payoutError, 'Nominal penyaluran harus lebih dari 0.');
+    if (purpose.length < 3) return showError(payoutError, 'Tujuan penyaluran minimal 3 karakter.');
+    if (payoutUploading > 0) return showError(payoutError, 'Tunggu unggahan dokumentasi selesai terlebih dahulu.');
+
+    const button = $('#payoutSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      await DK.request('/api/admin/disbursements', {
+        method: 'POST',
+        body: {
+          campaign_id: campaignId,
+          amount,
+          purpose,
+          narrative: $('#pNarrative').value.trim(),
+          proofs: payoutProofs,
+          beneficiaries: Number($('#pBeneficiaries').value) || 0,
+          status: $('#pStatus').value,
+          distributed_at: $('#pDate').value,
+        },
+      });
+      closeModal(payoutModal);
+      toast('Penyaluran tercatat dan rekap program diperbarui.');
+      await refreshAll();
+    } catch (error) {
+      showError(payoutError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Simpan penyaluran';
+    }
+  });
+
+  $('#payoutRows').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-payout-delete]');
+    if (!button) return;
+    const item = state.payouts.find((payout) => payout.id === button.dataset.payoutDelete);
+    if (!item) return;
+    const confirmed = window.confirm(`Hapus penyaluran "${item.purpose}" sebesar ${rupiah(item.amount)}?`);
+    if (!confirmed) return;
+    button.disabled = true;
+    try {
+      await DK.request(`/api/admin/disbursements/${item.id}`, { method: 'DELETE' });
+      toast('Penyaluran dihapus.');
+      await refreshAll();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      button.disabled = false;
+    }
+  });
+
+  /* ---------- donatur ---------- */
+
+  function renderDonors() {
+    const rows = state.donors;
+    const body = $('#donorRows');
+    $('#donorEmpty').hidden = rows.length !== 0;
+    body.innerHTML = rows.map((item) => `
+      <tr>
+        <td>
+          <div class="prog-cell">
+            <span class="avatar">${escape(String(item.name).charAt(0).toUpperCase() || '?')}</span>
+            <div><strong>${escape(item.name)}</strong></div>
+          </div>
+        </td>
+        <td><strong>${escape(rupiah(item.total))}</strong></td>
+        <td>${Number(item.count || 0).toLocaleString('id-ID')} transaksi</td>
+        <td>${escape(DK.formatDate(item.last))}</td>
+      </tr>`).join('');
+  }
+
+  /* ---------- kutipan & mitra ---------- */
+
+  const initials = (value) => String(value || '')
+    .split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || '?';
+
+  const visiblePill = (isActive) => (isActive
+    ? '<span class="status-pill is-published">Tampil</span>'
+    : '<span class="status-pill is-draft">Disembunyikan</span>');
+
+  function setFieldPreview(el, url, emptyText) {
+    if (!url) {
+      el.classList.remove('has-image');
+      el.style.backgroundImage = '';
+      el.innerHTML = `<span>${emptyText}</span>`;
+      return;
+    }
+    el.classList.add('has-image');
+    el.style.backgroundImage = `url("${DK.imageUrl(url).replace(/"/g, '%22')}")`;
+    el.innerHTML = '';
+  }
+
+  function renderTestimonials() {
+    const rows = state.testimonials;
+    $('#quoteEmpty').hidden = rows.length !== 0;
+    $('#quoteRows').innerHTML = rows.map((item) => `
+      <tr>
+        <td>${item.image_url
+          ? `<img class="thumb-round" src="${escape(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
+          : `<span class="thumb-none">${escape(initials(item.name))}</span>`}</td>
+        <td><div class="prog-cell"><div><strong>${escape(item.name)}</strong><span>${escape(item.role || 'Tanpa peran')}</span></div></div></td>
+        <td class="quote-cell">&ldquo;${escape(item.quote)}&rdquo;</td>
+        <td class="order-cell">${Number(item.sort_order || 0)}</td>
+        <td>${visiblePill(item.is_active)}</td>
+        <td class="td-actions">
+          <button type="button" class="row-btn" data-quote-edit="${item.id}" title="Edit kutipan" aria-label="Edit kutipan ${escape(item.name)}">
+            <svg class="icon"><use href="#i-edit"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-quote-toggle="${item.id}" title="${item.is_active ? 'Sembunyikan' : 'Tampilkan'}" aria-label="${item.is_active ? 'Sembunyikan' : 'Tampilkan'} kutipan ${escape(item.name)}">
+            <svg class="icon"><use href="${item.is_active ? '#i-eye' : '#i-check'}"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-quote-delete="${item.id}" title="Hapus kutipan" aria-label="Hapus kutipan ${escape(item.name)}">
+            <svg class="icon"><use href="#i-trash"/></svg>
+          </button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderPartners() {
+    const rows = state.partners;
+    $('#partnerEmpty').hidden = rows.length !== 0;
+    $('#partnerRows').innerHTML = rows.map((item) => `
+      <tr>
+        <td>${item.image_url
+          ? `<img class="thumb-square" src="${escape(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
+          : '<span class="thumb-none is-blank">-</span>'}</td>
+        <td><strong>${escape(item.name)}</strong></td>
+        <td class="quote-cell">${escape(item.note || '-')}</td>
+        <td>${item.website
+          ? `<a class="slug-code" href="${escape(item.website)}" target="_blank" rel="noopener nofollow">Buka situs</a>`
+          : '-'}</td>
+        <td class="order-cell">${Number(item.sort_order || 0)}</td>
+        <td>${visiblePill(item.is_active)}</td>
+        <td class="td-actions">
+          <button type="button" class="row-btn" data-partner-edit="${item.id}" title="Edit mitra" aria-label="Edit mitra ${escape(item.name)}">
+            <svg class="icon"><use href="#i-edit"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-partner-toggle="${item.id}" title="${item.is_active ? 'Sembunyikan' : 'Tampilkan'}" aria-label="${item.is_active ? 'Sembunyikan' : 'Tampilkan'} mitra ${escape(item.name)}">
+            <svg class="icon"><use href="${item.is_active ? '#i-eye' : '#i-check'}"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-partner-delete="${item.id}" title="Hapus mitra" aria-label="Hapus mitra ${escape(item.name)}">
+            <svg class="icon"><use href="#i-trash"/></svg>
+          </button>
+        </td>
+      </tr>`).join('');
+  }
+
+  const quoteModal = $('#quoteModal');
+  const quoteForm = $('#quoteForm');
+  const quoteError = $('#quoteError');
+  const partnerModal = $('#partnerModal');
+  const partnerForm = $('#partnerForm');
+  const partnerError = $('#partnerError');
+
+  function openQuote(item) {
+    quoteForm.reset();
+    clearError(quoteError);
+    state.editingQuote = item?.id || '';
+    $('#qOrder').value = Number(item?.sort_order || 0);
+    $('#qActive').value = item && !item.is_active ? '0' : '1';
+    $('#qImageUrl').value = item?.image_url || '';
+    $('#qName').value = item?.name || '';
+    $('#qRole').value = item?.role || '';
+    $('#qQuote').value = item?.quote || '';
+    $('#quoteModalTitle').textContent = item ? 'Edit kutipan' : 'Tambah kutipan';
+    $('#quoteSubmit').textContent = item ? 'Simpan perubahan' : 'Simpan kutipan';
+    setFieldPreview($('#qImagePreview'), item?.image_url || '', 'Belum ada foto');
+    openModal(quoteModal);
+    window.setTimeout(() => $('#qName').focus(), 60);
+  }
+
+  function openPartner(item) {
+    partnerForm.reset();
+    clearError(partnerError);
+    state.editingPartner = item?.id || '';
+    $('#pnOrder').value = Number(item?.sort_order || 0);
+    $('#pnActive').value = item && !item.is_active ? '0' : '1';
+    $('#pnName').value = item?.name || '';
+    $('#pnNote').value = item?.note || '';
+    $('#pnWebsite').value = item?.website || '';
+    $('#pnLogoUrl').value = item?.image_url || '';
+    $('#partnerModalTitle').textContent = item ? 'Edit mitra' : 'Tambah mitra';
+    $('#partnerSubmit').textContent = item ? 'Simpan perubahan' : 'Simpan mitra';
+    setFieldPreview($('#pnLogoPreview'), item?.image_url || '', 'Belum ada logo');
+    openModal(partnerModal);
+    window.setTimeout(() => $('#pnName').focus(), 60);
+  }
+
+  $('#newQuoteBtn').addEventListener('click', () => openQuote(null));
+  $('#newPartnerBtn').addEventListener('click', () => openPartner(null));
+  $$('[data-close-quote]').forEach((el) => el.addEventListener('click', () => closeModal(quoteModal)));
+  $$('[data-close-partner]').forEach((el) => el.addEventListener('click', () => closeModal(partnerModal)));
+
+  $('#qImageUrl').addEventListener('input', (event) => setFieldPreview($('#qImagePreview'), event.target.value.trim(), 'Belum ada foto'));
+  $('#pnLogoUrl').addEventListener('input', (event) => setFieldPreview($('#pnLogoPreview'), event.target.value.trim(), 'Belum ada logo'));
+  $('#qImageClear').addEventListener('click', () => {
+    $('#qImageUrl').value = '';
+    setFieldPreview($('#qImagePreview'), '', 'Belum ada foto');
+  });
+  $('#pnLogoClear').addEventListener('click', () => {
+    $('#pnLogoUrl').value = '';
+    setFieldPreview($('#pnLogoPreview'), '', 'Belum ada logo');
+  });
+
+  $('#qImageFile').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('Format foto harus JPG, PNG, atau WebP.', 'error');
+    try {
+      toast('Mengunggah foto…');
+      const data = await DK.request('/api/admin/media', {
+        method: 'POST',
+        body: { mime: 'image/jpeg', data_base64: await compressImage(file) },
+      });
+      $('#qImageUrl').value = data.url;
+      setFieldPreview($('#qImagePreview'), data.url, 'Belum ada foto');
+      toast('Foto berhasil diunggah.');
+    } catch {
+      toast('Gagal mengunggah foto. Coba gambar lain.', 'error');
+    }
+  });
+
+  async function compressLogo(file) {
+    if (/^image\/(png|webp)$/.test(file.type) && file.size <= 900000) {
+      return { mime: file.type, data: await readFileBase64(file) };
+    }
+    const image = await loadImage(file);
+    const scale = Math.min(1, 480 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return { mime: 'image/png', data: canvas.toDataURL('image/png').split(',')[1] };
+  }
+
+  $('#pnLogoFile').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('Format logo harus PNG, WebP, atau JPG.', 'error');
+    try {
+      toast('Mengunggah logo…');
+      const logo = await compressLogo(file);
+      const data = await DK.request('/api/admin/media', {
+        method: 'POST',
+        body: { mime: logo.mime, data_base64: logo.data },
+      });
+      $('#pnLogoUrl').value = data.url;
+      setFieldPreview($('#pnLogoPreview'), data.url, 'Belum ada logo');
+      toast('Logo berhasil diunggah.');
+    } catch {
+      toast('Gagal mengunggah logo. Coba file lain.', 'error');
+    }
+  });
+
+  quoteForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(quoteError);
+    const name = $('#qName').value.trim();
+    const quote = $('#qQuote').value.trim();
+    if (name.length < 2) return showError(quoteError, 'Nama narasumber minimal 2 karakter.');
+    if (quote.length < 10) return showError(quoteError, 'Isi kutipan minimal 10 karakter.');
+    const payload = {
+      name,
+      role: $('#qRole').value.trim(),
+      quote,
+      image_url: $('#qImageUrl').value.trim(),
+      sort_order: Number($('#qOrder').value) || 0,
+      is_active: $('#qActive').value === '1',
+    };
+    const button = $('#quoteSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      if (state.editingQuote) {
+        await DK.request(`/api/admin/testimonials/${state.editingQuote}`, { method: 'PUT', body: payload });
+        toast('Kutipan diperbarui.');
+      } else {
+        await DK.request('/api/admin/testimonials', { method: 'POST', body: payload });
+        toast('Kutipan baru ditambahkan.');
+      }
+      closeModal(quoteModal);
+      await refreshAll();
+    } catch (error) {
+      showError(quoteError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = state.editingQuote ? 'Simpan perubahan' : 'Simpan kutipan';
+    }
+  });
+
+  partnerForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(partnerError);
+    const name = $('#pnName').value.trim();
+    const website = $('#pnWebsite').value.trim();
+    if (name.length < 2) return showError(partnerError, 'Nama mitra minimal 2 karakter.');
+    if (website && !/^https:\/\/[^\s"'<>]+$/i.test(website)) {
+      return showError(partnerError, 'Situs resmi harus diawali https:// atau dikosongkan.');
+    }
+    const payload = {
+      name,
+      note: $('#pnNote').value.trim(),
+      website,
+      image_url: $('#pnLogoUrl').value.trim(),
+      sort_order: Number($('#pnOrder').value) || 0,
+      is_active: $('#pnActive').value === '1',
+    };
+    const button = $('#partnerSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      if (state.editingPartner) {
+        await DK.request(`/api/admin/partners/${state.editingPartner}`, { method: 'PUT', body: payload });
+        toast('Data mitra diperbarui.');
+      } else {
+        await DK.request('/api/admin/partners', { method: 'POST', body: payload });
+        toast('Mitra baru ditambahkan.');
+      }
+      closeModal(partnerModal);
+      await refreshAll();
+    } catch (error) {
+      showError(partnerError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = state.editingPartner ? 'Simpan perubahan' : 'Simpan mitra';
+    }
+  });
+
+  $('#quoteRows').addEventListener('click', async (event) => {
+    const edit = event.target.closest('[data-quote-edit]');
+    if (edit) {
+      const item = state.testimonials.find((row) => row.id === edit.dataset.quoteEdit);
+      if (item) openQuote(item);
+      return;
+    }
+    const toggle = event.target.closest('[data-quote-toggle]');
+    if (toggle) {
+      const item = state.testimonials.find((row) => row.id === toggle.dataset.quoteToggle);
+      if (!item) return;
+      toggle.disabled = true;
+      try {
+        await DK.request(`/api/admin/testimonials/${item.id}`, {
+          method: 'PUT',
+          body: {
+            name: item.name, role: item.role, quote: item.quote,
+            image_url: item.image_url, sort_order: item.sort_order, is_active: !item.is_active,
+          },
+        });
+        toast(item.is_active ? 'Kutipan disembunyikan dari beranda.' : 'Kutipan ditampilkan di beranda.');
+        await refreshAll();
+      } catch (error) {
+        toast(errorText(error), 'error');
+        toggle.disabled = false;
+      }
+      return;
+    }
+    const remove = event.target.closest('[data-quote-delete]');
+    if (!remove) return;
+    const item = state.testimonials.find((row) => row.id === remove.dataset.quoteDelete);
+    if (!item) return;
+    if (!window.confirm(`Hapus kutipan dari "${item.name}"?`)) return;
+    remove.disabled = true;
+    try {
+      await DK.request(`/api/admin/testimonials/${item.id}`, { method: 'DELETE' });
+      toast('Kutipan dihapus.');
+      await refreshAll();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      remove.disabled = false;
+    }
+  });
+
+  $('#partnerRows').addEventListener('click', async (event) => {
+    const edit = event.target.closest('[data-partner-edit]');
+    if (edit) {
+      const item = state.partners.find((row) => row.id === edit.dataset.partnerEdit);
+      if (item) openPartner(item);
+      return;
+    }
+    const toggle = event.target.closest('[data-partner-toggle]');
+    if (toggle) {
+      const item = state.partners.find((row) => row.id === toggle.dataset.partnerToggle);
+      if (!item) return;
+      toggle.disabled = true;
+      try {
+        await DK.request(`/api/admin/partners/${item.id}`, {
+          method: 'PUT',
+          body: {
+            name: item.name, note: item.note, website: item.website,
+            image_url: item.image_url, sort_order: item.sort_order, is_active: !item.is_active,
+          },
+        });
+        toast(item.is_active ? 'Logo mitra disembunyikan.' : 'Logo mitra ditampilkan.');
+        await refreshAll();
+      } catch (error) {
+        toast(errorText(error), 'error');
+        toggle.disabled = false;
+      }
+      return;
+    }
+    const remove = event.target.closest('[data-partner-delete]');
+    if (!remove) return;
+    const item = state.partners.find((row) => row.id === remove.dataset.partnerDelete);
+    if (!item) return;
+    if (!window.confirm(`Hapus mitra "${item.name}"?`)) return;
+    remove.disabled = true;
+    try {
+      await DK.request(`/api/admin/partners/${item.id}`, { method: 'DELETE' });
+      toast('Mitra dihapus.');
+      await refreshAll();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      remove.disabled = false;
+    }
+  });
+
+  /* ---------- pengaturan ---------- */
+
+  $('#profileForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError($('#profileError'));
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    try {
+      const data = await DK.request('/api/admin/profile', {
+        method: 'PUT',
+        body: { name: $('#profileName').value.trim(), email: $('#profileEmail').value.trim() },
+      });
+      state.admin = data.admin;
+      $('#sideName').textContent = state.admin.name;
+      $('#sideEmail').textContent = state.admin.email;
+      $('#sideAvatar').textContent = String(state.admin.name)
+        .split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'AD';
+      toast('Profil diperbarui.');
+    } catch (error) {
+      showError($('#profileError'), errorText(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#passwordForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError($('#passwordError'));
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    try {
+      const next = $('#passwordNext').value;
+      await DK.request('/api/admin/password', {
+        method: 'POST',
+        body: { current: $('#passwordCurrent').value, next },
+      });
+      if (state.admin && state.admin.email) saveToPasswordManager(state.admin.email, next, state.admin.name);
+      event.target.reset();
+      toast('Kata sandi diperbarui. Sesi lain sudah dikeluarkan.');
+    } catch (error) {
+      showError($('#passwordError'), errorText(error.code === 'invalid_credentials' ? 'Kata sandi saat ini salah.' : error.code));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#revokeSessionsBtn').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const res = await DK.request('/api/admin/sessions/revoke-others', { method: 'POST' });
+      toast(res.revoked ? `${res.revoked} sesi lain berhasil dikeluarkan.` : 'Tidak ada sesi lain yang aktif.');
+    } catch (error) {
+      toast(errorText(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  /* ---------- util ---------- */
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = $('.admin-modal.is-open');
+    if (open) closeModal(open);
+    $('#sidebar').classList.remove('is-open');
+  });
+
+  document.addEventListener('click', (event) => {
+    if (window.innerWidth > 980) return;
+    const sidebar = $('#sidebar');
+    if (!sidebar.classList.contains('is-open')) return;
+    if (sidebar.contains(event.target) || event.target.closest('#sidebarToggle')) return;
+    sidebar.classList.remove('is-open');
+  });
+
+  boot();
+})();

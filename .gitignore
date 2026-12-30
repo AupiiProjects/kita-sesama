@@ -1,0 +1,19 @@
+# Qoder Sites metadata (hanya untuk publish lewat Qoder, tidak dipakai Vercel)
+*.qoder.site
+*.qoder.site.bak
+
+# Build output untuk Qoder Sites (dibuat ulang dengan ./sync-dist.sh)
+dist/
+
+# Sistem & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Lokal
+*.log
+.env
+.env.*
+node_modules/

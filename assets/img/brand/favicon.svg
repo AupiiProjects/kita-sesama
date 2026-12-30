@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dari Kita Untuk Sesama">
+  <defs>
+    <linearGradient id="dkBg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E86FF"/>
+      <stop offset="1" stop-color="#0752C6"/>
+    </linearGradient>
+    <linearGradient id="dkWarm" x1="33" y1="12" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFA24C"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <clipPath id="dkL"><rect x="0" y="0" width="33" height="64"/></clipPath>
+    <clipPath id="dkR"><rect x="33" y="0" width="31" height="64"/></clipPath>
+    <clipPath id="dkRound"><rect width="64" height="64" rx="17"/></clipPath>
+  </defs>
+  <g clip-path="url(#dkRound)">
+    <rect width="64" height="64" fill="url(#dkBg)"/>
+    <g>
+      <path d="M33 52.5C31.4 52.5 10 40.8 10 26C10 18.2 15.9 12.6 22.7 12.6C27 12.6 30.8 14.9 33 18.4C35.2 14.9 39 12.6 43.3 12.6C50.1 12.6 56 18.2 56 26C56 40.8 34.6 52.5 33 52.5Z" fill="#fff" clip-path="url(#dkL)"/>
+      <path d="M33 52.5C31.4 52.5 10 40.8 10 26C10 18.2 15.9 12.6 22.7 12.6C27 12.6 30.8 14.9 33 18.4C35.2 14.9 39 12.6 43.3 12.6C50.1 12.6 56 18.2 56 26C56 40.8 34.6 52.5 33 52.5Z" fill="url(#dkWarm)" clip-path="url(#dkR)"/>
+    </g>
+    <g fill="url(#dkBg)">
+      <path d="M32 46.5V31" fill="none" stroke="url(#dkBg)" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M32 39C26.2 39 21.4 35.4 20.2 28.4C27.2 28.4 32 31.8 32 39Z"/>
+      <path d="M32 39C37.8 39 42.6 35.4 43.8 28.4C36.8 28.4 32 31.8 32 39Z"/>
+      <circle cx="32" cy="24" r="3"/>
+    </g>
+  </g>
+</svg>
