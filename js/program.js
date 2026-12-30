@@ -30,12 +30,12 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shownPercent = 0;
 
-  const paintProgress = (bar, badge, percent) => {
+  const paintProgress = (bar, badge, percent, edge) => {
     const value = Math.round(percent);
     const tip = Math.min(100, value);
     bar.querySelector('span').style.width = `${tip}%`;
     bar.setAttribute('aria-valuenow', String(tip));
-    badge.style.left = `clamp(20px, ${tip}%, calc(100% - 20px))`;
+    badge.style.left = `clamp(${edge}px, ${tip}%, calc(100% - ${edge}px))`;
     badge.textContent = `${value}%`;
   };
 
@@ -45,12 +45,15 @@
     if (!bar || !badge) return;
     const from = shownPercent;
     shownPercent = percent;
-    if (reducedMotion || from === percent) { paintProgress(bar, badge, percent); return; }
+    badge.textContent = `${Math.round(percent)}%`;
+    const edge = Math.max(24, Math.round(badge.offsetWidth / 2) + 2);
+    if (reducedMotion || from === percent) { paintProgress(bar, badge, percent, edge); return; }
+    badge.textContent = `${Math.round(from)}%`;
     const start = performance.now();
     const step = (now) => {
       const tick = Math.min(1, (now - start) / 900);
       const eased = 1 - Math.pow(1 - tick, 3);
-      paintProgress(bar, badge, from + (percent - from) * eased);
+      paintProgress(bar, badge, from + (percent - from) * eased, edge);
       if (tick < 1) window.requestAnimationFrame(step);
     };
     window.requestAnimationFrame(step);
