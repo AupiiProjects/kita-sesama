@@ -264,19 +264,21 @@
         if (Number(item.beneficiaries) > 0) parts.push(t('beneficiaries', { n: fmtNumber(item.beneficiaries) }));
         if (item.status === 'planned') parts.push(t('payoutPlanned'));
         const narrative = String(item.narrative || '').trim();
-        return `
-        <article class="payout-item">
-          <div class="payout-top">
-            <span class="payout-icon" aria-hidden="true"><svg class="icon"><use href="#icon-wallet"/></svg></span>
-            <div class="payout-body">
-              <strong>${DK.escapeHtml(item.purpose || t('payoutItemFallback'))}</strong>
-              <span class="payout-meta">${DK.escapeHtml(parts.filter(Boolean).join(' \u00B7 '))}</span>
-            </div>
-            <span class="payout-amount">${DK.escapeHtml(DK.formatRupiah(item.amount))}</span>
-          </div>
-          ${narrative ? `<p class="payout-narrative">${DK.escapeHtml(narrative)}</p>` : ''}
-          ${renderPayoutProofs(item.proofs)}
-        </article>`;
+        const docs = renderPayoutProofs(item.proofs);
+        const head = `
+          <span class="payout-icon" aria-hidden="true"><svg class="icon"><use href="#icon-wallet"/></svg></span>
+          <span class="payout-body">
+            <strong>${DK.escapeHtml(item.purpose || t('payoutItemFallback'))}</strong>
+            <span class="payout-meta">${DK.escapeHtml(parts.filter(Boolean).join(' \u00B7 '))}</span>
+          </span>
+          <span class="payout-amount">${DK.escapeHtml(DK.formatRupiah(item.amount))}</span>`;
+        const detail = `${narrative ? `<p class="payout-narrative">${DK.escapeHtml(narrative)}</p>` : ''}${docs}`;
+        /* Baris tanpa rincian tidak dibuat bisa dibuka supaya tidak ada panah kosong. */
+        if (!detail) return `<div class="payout-item is-flat"><span class="payout-top">${head}</span></div>`;
+        return `<details class="payout-item">
+          <summary class="payout-top">${head}<svg class="icon payout-caret" aria-hidden="true"><use href="#icon-caret"/></svg></summary>
+          <div class="payout-detail">${detail}</div>
+        </details>`;
       }).join('');
     }
     if (empty) empty.hidden = payouts.length > 0;

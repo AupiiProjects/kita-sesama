@@ -831,9 +831,9 @@ body.app-mobile .step p { font-size: .76rem; line-height: 1.6; }
 body.app-mobile .steps-cta { justify-content: flex-start; margin-top: 16px; }
 
 body.app-mobile .detail-media { margin: 0 -14px; border-radius: 0; overflow: hidden; aspect-ratio: 16 / 9; }
-body.app-mobile .detail-block { margin-top: 26px; padding-top: 20px; }
-body.app-mobile .detail-block h2 { font-size: .97rem; margin: 0 0 12px; }
-body.app-mobile .cd-panel > .detail-block:first-child { border-top: 0; padding-top: 0; margin-top: 20px; }
+body.app-mobile .detail-block { margin-top: 20px; padding-top: 16px; }
+body.app-mobile .detail-block h2 { font-size: .97rem; margin: 0 0 10px; }
+body.app-mobile .cd-panel > .detail-block:first-child { border-top: 0; padding-top: 0; margin-top: 16px; }
 body.app-mobile .page-cta { margin: 0 14px; border-radius: var(--radius-md); }
 
 /* ---------- Kepala halaman campaign ---------- */
@@ -993,7 +993,58 @@ body.app-mobile .cd-tab {
 }
 body.app-mobile .cd-tab.is-on { background: var(--blue-600); color: #fff; }
 body.app-mobile .cd-donor-note { margin-top: 14px; font-size: .72rem; line-height: 1.6; color: var(--ink-500); }
-body.app-mobile .payout-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* Rekap pencairan: tiga angka kecil sejajar, bukan kartu besar. */
+body.app-mobile .payout-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+body.app-mobile .payout-stat { padding: 9px 10px; border-radius: 12px; }
+body.app-mobile .payout-stat span { font-size: .6rem; letter-spacing: .04em; }
+body.app-mobile .payout-stat strong { margin-top: 2px; font-size: .88rem; }
+body.app-mobile .payout-stat.is-orange { border-color: #FFE0C7; }
+
+/* Rincian pencairan jadi satu baris ringkas; narasi, foto, dan PDF terbuka setelah diklik. */
+body.app-mobile .payout-list { gap: 8px; }
+body.app-mobile .payout-item { border-radius: 13px; }
+body.app-mobile .payout-top { gap: 10px; padding: 11px 12px; }
+body.app-mobile .payout-icon { width: 30px; height: 30px; border-radius: 9px; }
+body.app-mobile .payout-icon .icon { width: 15px; height: 15px; }
+body.app-mobile .payout-body strong { font-size: .84rem; }
+body.app-mobile .payout-meta { margin-top: 1px; font-size: .69rem; }
+body.app-mobile .payout-amount { font-size: .8rem; }
+body.app-mobile .payout-caret { width: 15px; height: 15px; }
+body.app-mobile .payout-detail { gap: 8px; padding: 9px 12px 11px; }
+body.app-mobile .payout-narrative { padding: 9px 11px; border-radius: 10px; font-size: .79rem; line-height: 1.6; }
+body.app-mobile .payout-docs { gap: 6px; }
+body.app-mobile .payout-docs-title { font-size: .64rem; }
+body.app-mobile .payout-proofs { gap: 8px; }
+body.app-mobile .payout-proof.is-image { width: 88px; height: 64px; border-radius: 10px; }
+body.app-mobile .payout-proof.is-pdf { padding: 8px 11px; border-radius: 10px; font-size: .74rem; }
+body.app-mobile .payout-empty { padding: 12px 14px; border-radius: 12px; font-size: .78rem; line-height: 1.6; }
+body.app-mobile .report-actions { margin-top: 14px; }
+
+/* Timeline kabar diperpendek supaya halaman tidak memanjang ke bawah. */
+body.app-mobile .update-item { padding: 0 0 14px 22px; }
+body.app-mobile .update-item::before { left: 4px; top: 4px; width: 8px; height: 8px; box-shadow: 0 0 0 3px var(--blue-100); }
+body.app-mobile .update-item::after { left: 7px; top: 17px; bottom: 2px; }
+body.app-mobile .update-head { gap: 8px; }
+body.app-mobile .update-head h3 { font-size: .85rem; }
+body.app-mobile .update-date { padding: 2px 8px; font-size: .66rem; }
+body.app-mobile .update-item p { margin-top: 4px; font-size: .79rem; line-height: 1.6; }
+
+/* Dinding donatur ikut dirapatkan. */
+body.app-mobile .donor-wall { margin-top: 12px; }
+body.app-mobile .donor-row { gap: 10px; padding: 9px 0; }
+body.app-mobile .donor-avatar { width: 34px; height: 34px; font-size: .8rem; }
+body.app-mobile .donor-body strong { font-size: .84rem; }
+body.app-mobile .donor-body span { font-size: .69rem; }
+body.app-mobile .donor-amount { font-size: .8rem; }
+body.app-mobile .donor-actions { margin-top: 12px; }
+body.app-mobile .donor-empty { padding: 12px 14px; font-size: .78rem; line-height: 1.6; }
+
+/* Formulir donasi: jarak antarkolom dikecilkan. */
+body.app-mobile .field { margin-bottom: 12px; }
+body.app-mobile .field > span { margin-bottom: 6px; font-size: .78rem; }
+body.app-mobile .field input,
+body.app-mobile .field textarea { padding: 10px 12px; border-radius: 11px; font-size: .84rem; }
+body.app-mobile .field textarea { min-height: 54px; }
 
 /* ---------- Halaman laporan ---------- */
 

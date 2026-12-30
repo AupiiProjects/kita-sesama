@@ -1002,7 +1002,8 @@ body.modal-open { overflow: hidden; }
   color: var(--ink-700);
 }
 .field em { font-style: normal; font-weight: 400; color: var(--ink-500); }
-.field input {
+.field input,
+.field textarea {
   width: 100%;
   padding: 12px 14px;
   border: 1.5px solid var(--line);
@@ -1012,7 +1013,9 @@ body.modal-open { overflow: hidden; }
   color: var(--ink-900);
   transition: border-color .2s ease, box-shadow .2s ease;
 }
-.field input:focus {
+.field textarea { min-height: 62px; resize: vertical; line-height: 1.6; }
+.field input:focus,
+.field textarea:focus {
   outline: none;
   border-color: var(--blue-500);
   box-shadow: 0 0 0 3px rgba(10, 108, 255, .14);
@@ -1355,14 +1358,19 @@ body.modal-open { overflow: hidden; }
 .payout-stat.is-orange { background: var(--orange-50); border-color: #FFE0C7; }
 .payout-stat.is-orange strong { color: var(--orange-600); }
 .payout-list { display: grid; gap: 12px; }
-.payout-item { display: grid; gap: 12px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
-.payout-top { display: flex; align-items: flex-start; gap: 14px; }
+.payout-item { display: grid; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.payout-item summary { list-style: none; cursor: pointer; }
+.payout-item summary::-webkit-details-marker { display: none; }
+.payout-top { display: flex; align-items: center; gap: 14px; padding: 16px; }
 .payout-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--orange-50); color: var(--orange-600); }
 .payout-icon .icon { width: 20px; height: 20px; }
 .payout-body { flex: 1; min-width: 0; }
 .payout-body strong { display: block; font-size: .94rem; color: var(--ink-900); }
 .payout-meta { display: block; margin-top: 3px; font-size: .78rem; color: var(--ink-500); }
 .payout-amount { flex: none; font-weight: 800; color: var(--ink-900); white-space: nowrap; }
+.payout-caret { width: 18px; height: 18px; flex: none; color: var(--ink-500); transition: transform .2s ease; }
+.payout-item[open] .payout-caret { transform: rotate(180deg); }
+.payout-detail { display: grid; gap: 12px; padding: 14px 16px 16px; border-top: 1px dashed var(--line); }
 .payout-narrative { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--blue-50); border: 1px solid var(--line); font-size: .86rem; line-height: 1.75; color: var(--ink-700); white-space: pre-line; overflow-wrap: anywhere; }
 .payout-docs { display: grid; gap: 8px; }
 .payout-docs-title { font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-500); }

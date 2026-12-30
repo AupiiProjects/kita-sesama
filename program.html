@@ -45,6 +45,7 @@
       <circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/>
     </symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-caret" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
     <symbol id="icon-share" viewBox="0 0 24 24">
       <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
       <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>
@@ -272,6 +273,11 @@
           <label class="field">
             <span>Nama donatur <em>(boleh dikosongkan)</em></span>
             <input type="text" id="donorName" placeholder="Nama kamu atau Hamba Allah" autocomplete="name">
+          </label>
+
+          <label class="field">
+            <span>Pesan atau doa <em>(boleh dikosongkan)</em></span>
+            <textarea id="donorMessage" rows="2" maxlength="200" placeholder="Tulis pesan atau doa baik untuk program ini"></textarea>
           </label>
 
           <p class="form-error" id="formError" role="alert" hidden></p>
