@@ -300,25 +300,13 @@
     /* Laporan page */
     'Laporan & Transparansi': 'Reports & Transparency',
     'Dana yang terkumpul, tercatat terbuka.': 'Funds raised, openly recorded.',
-    'Halaman ini merangkum dana terkumpul, dana yang sudah disalurkan, jumlah donatur, dan progres setiap program langsung dari catatan yayasan. Angka diperbarui otomatis setiap kali donasi diverifikasi atau penyaluran dicatat admin.':
-      'This page summarizes funds raised, funds already distributed, donor counts, and each program\u2019s progress straight from the foundation\u2019s records. Figures update automatically whenever a donation is verified or a distribution is recorded by an admin.',
-    'Dari donasi yang sudah diverifikasi': 'From verified donations',
-    'Dari penyaluran yang tercatat': 'From recorded distributions',
-    'Donatur tercatat di seluruh program': 'Donors recorded across all programs',
-    'Program yang sedang berjalan': 'Programs currently running',
+    'Rincian dana ditulis per program: berapa yang terkumpul, berapa yang sudah keluar, dan bukti tiap penyaluran. Sebuah angka masuk setelah donasinya diverifikasi atau penyalurannya dicatat pengelola, jadi yang kamu baca di sini catatan yayasan, bukan taksiran.':
+      'Funding is written out per program: how much came in, how much went out, and the proof behind each distribution. A figure is listed only after its donation is verified or its payout is recorded by the team, so what you read here is the foundation\u2019s record, not an estimate.',
     'Rincian program': 'Program details',
     'Laporan per program': 'Report by program',
-    'Pilih program untuk melihat cerita lengkap dan status penyalurannya.':
-      'Open a program to see its full story and distribution status.',
+    'Buka satu baris untuk melihat progres dan penyalurannya.':
+      'Open a row to see its progress and distributions.',
     'Cara kami melaporkan': 'How we report',
-    'Dari donasi menjadi laporan': 'From donation to report',
-    'Kami tidak menyalurkan dana tanpa catatan. Setiap tahap punya bukti, dan ringkasannya bisa dicek di halaman ini tanpa perlu mendaftar.':
-      'We do not distribute funds without records. Every step has evidence, and the summary can be checked on this page without signing up.',
-    'Donasi dicocokkan dengan bukti transfer sebelum dicatat.': 'Donations are matched with transfer proof before being recorded.',
-    'Dana dicatat per program, tidak digabung dalam satu rekening tanpa keterangan.':
-      'Funds are recorded per program, not pooled into one unexplained account.',
-    'Penyaluran dilakukan bersama relawan lokal dan didokumentasikan.': 'Distribution is carried out with local volunteers and documented.',
-    'Laporan penyaluran dipublikasikan setelah tahap program selesai.': 'Distribution reports are published after the program stage is complete.',
     'Program yang masih berjalan belum memiliki laporan penyaluran final. Donatur dan mitra dapat meminta salinan dokumen legalitas atau rincian laporan melalui':
       'Programs still running do not yet have a final distribution report. Donors and partners may request copies of legal documents or detailed reports via',
     'Lihat laporan': 'View report',
@@ -641,10 +629,6 @@
     updateSummaryText: [
       'Hingga saat ini, {donors} donatur telah berdonasi dan terkumpul {raised} ({percent}% dari target). Setiap donasi diverifikasi admin sebelum dicatat.',
       'So far, {donors} donors have given and {raised} has been raised ({percent}% of the goal). Every donation is verified by an admin before it is recorded.',
-    ],
-    reportUpdated: [
-      'Angka diperbarui {date} dari catatan donasi terverifikasi.',
-      'Figures updated {date} from verified donation records.',
     ],
     reportActive: ['Berjalan', 'Active'],
     reportDone: ['Selesai', 'Completed'],

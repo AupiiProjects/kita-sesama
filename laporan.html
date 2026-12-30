@@ -58,6 +58,7 @@
       <circle cx="12" cy="10" r="2.5"/>
     </symbol>
     <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="icon-caret" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
   </svg>
 
   <header class="site-header" id="siteHeader">
@@ -89,35 +90,10 @@
     <section class="page-hero">
       <div class="container">
         <h1>Dana yang terkumpul, tercatat terbuka.</h1>
-        <p>Halaman ini merangkum dana terkumpul, dana yang sudah disalurkan, jumlah donatur, dan progres setiap program langsung dari catatan yayasan. Angka diperbarui otomatis setiap kali donasi diverifikasi atau penyaluran dicatat admin.</p>
+        <p>Rincian dana ditulis per program: berapa yang terkumpul, berapa yang sudah keluar, dan bukti tiap penyaluran. Sebuah angka masuk setelah donasinya diverifikasi atau penyalurannya dicatat pengelola, jadi yang kamu baca di sini catatan yayasan, bukan taksiran.</p>
         <div class="page-hero-actions">
           <a class="btn btn-primary" href="./#program">Dukung program yang berjalan</a>
-          <a class="btn btn-outline" href="about">Profil yayasan</a>
         </div>
-
-        <div class="report-stats">
-          <div class="report-stat">
-            <span>Dana terkumpul</span>
-            <strong id="statRaised">—</strong>
-            <small>Dari donasi yang sudah diverifikasi</small>
-          </div>
-          <div class="report-stat">
-            <span>Dana disalurkan</span>
-            <strong id="statDisbursed">—</strong>
-            <small>Dari penyaluran yang tercatat</small>
-          </div>
-          <div class="report-stat">
-            <span>Donatur</span>
-            <strong id="statDonors">—</strong>
-            <small>Donatur tercatat di seluruh program</small>
-          </div>
-          <div class="report-stat">
-            <span>Program aktif</span>
-            <strong id="statPrograms">—</strong>
-            <small>Program yang sedang berjalan</small>
-          </div>
-        </div>
-        <p class="report-updated" id="reportUpdated"></p>
       </div>
     </section>
 
@@ -127,7 +103,7 @@
           <div>
             <h2 id="reportListTitle">Laporan per program</h2>
           </div>
-          <p class="section-lead">Pilih program untuk melihat cerita lengkap dan status penyalurannya.</p>
+          <p class="section-lead">Buka satu baris untuk melihat progres dan penyalurannya.</p>
         </div>
 
         <div class="report-filter" id="reportFilter" role="group" aria-label="Filter kategori program" hidden></div>
@@ -174,26 +150,8 @@
             <p class="recap-empty" id="recapPayoutsEmpty" hidden>Belum ada penyaluran yang dicatat. Catatan pencairan akan tampil di sini begitu dana disalurkan.</p>
           </article>
         </div>
-      </div>
-    </section>
 
-    <section class="section transparency" id="transparansi" aria-labelledby="reportFlowTitle">
-      <div class="container">
-        <div class="transparency-panel">
-          <div class="transparency-copy">
-            <h3 id="reportFlowTitle">Dari donasi menjadi laporan</h3>
-            <p>Kami tidak menyalurkan dana tanpa catatan. Setiap tahap punya bukti, dan ringkasannya bisa dicek di halaman ini tanpa perlu mendaftar.</p>
-          </div>
-          <ul class="transparency-list">
-            <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Donasi dicocokkan dengan bukti transfer sebelum dicatat.</li>
-            <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Dana dicatat per program, tidak digabung dalam satu rekening tanpa keterangan.</li>
-            <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Penyaluran dilakukan bersama relawan lokal dan didokumentasikan.</li>
-            <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Laporan penyaluran dipublikasikan setelah tahap program selesai.</li>
-            <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Donatur boleh bertanya langsung kepada pengelola.</li>
-          </ul>
-        </div>
-
-        <p class="legal-note">Program yang masih berjalan belum memiliki laporan penyaluran final. Donatur dan mitra dapat meminta salinan dokumen legalitas atau rincian laporan melalui <a href="mailto:aupii.projects@gmail.com">aupii.projects@gmail.com</a>.</p>
+        <p class="legal-note">Program yang masih berjalan belum memiliki laporan penyaluran final. Donatur dan mitra dapat meminta salinan dokumen legalitas atau rincian laporan melalui <a href="mailto:hello@kita-sesama.com">hello@kita-sesama.com</a>.</p>
       </div>
     </section>
   <footer class="m-foot">

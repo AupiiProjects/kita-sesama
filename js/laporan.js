@@ -45,31 +45,36 @@
     const progress = DK.progressOf(item);
     const finished = isFinished(item.deadline);
     const aria = window.DKI18n ? t('progressAria', { title: item.title }) : '';
+    const meta = [catLabel(item.category), item.location || 'Indonesia', t('donors', { n: fmtNumber(item.donor_count) })];
     return `
-      <article class="report-card" data-report-slug="${DK.escapeHtml(item.slug)}">
-        <div class="report-card-head">
-          <span class="chip">${DK.escapeHtml(catLabel(item.category))}</span>
-          <span class="report-status">${DK.escapeHtml(finished ? t('reportDone') : t('reportActive'))}</span>
-        </div>
-        <h3><a href="${programUrl(item.slug)}">${DK.escapeHtml(item.title)}</a></h3>
-        <p class="report-card-meta">${DK.escapeHtml(item.location || 'Indonesia')} &bull; ${DK.escapeHtml(t('donors', { n: fmtNumber(item.donor_count) }))}</p>
-        <div class="progress" role="progressbar" aria-label="${DK.escapeHtml(aria)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
-          <span style="width:${progress}%"></span>
-        </div>
-        <div class="report-sum">
-          <div>
-            <strong>${DK.escapeHtml(DK.formatRupiah(item.raised_amount))}</strong>
-            <span>${DK.escapeHtml(t('collected'))} &middot; ${DK.escapeHtml(t('fundedFrom', { n: progress, target: DK.formatRupiah(item.target_amount) }))}</span>
+      <details class="report-card" data-report-slug="${DK.escapeHtml(item.slug)}">
+        <summary class="report-top">
+          <span class="report-body">
+            <strong>${DK.escapeHtml(item.title)}</strong>
+            <span class="report-meta"><span class="report-status">${DK.escapeHtml(finished ? t('reportDone') : t('reportActive'))}</span><span>${DK.escapeHtml(meta.filter(Boolean).join(' \u00B7 '))}</span></span>
+          </span>
+          <span class="report-amount">${DK.escapeHtml(DK.formatRupiah(item.raised_amount))}</span>
+          <svg class="icon report-caret" aria-hidden="true"><use href="#icon-caret"/></svg>
+        </summary>
+        <div class="report-detail">
+          <div class="progress" role="progressbar" aria-label="${DK.escapeHtml(aria)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+            <span style="width:${progress}%"></span>
           </div>
-          <div class="is-orange">
-            <strong>${DK.escapeHtml(DK.formatRupiah(item.disbursed_amount))}</strong>
-            <span>${DK.escapeHtml(t('recapDisbursed'))}</span>
+          <div class="report-sum">
+            <div>
+              <strong>${DK.escapeHtml(DK.formatRupiah(item.raised_amount))}</strong>
+              <span>${DK.escapeHtml(t('collected'))} &middot; ${DK.escapeHtml(t('fundedFrom', { n: progress, target: DK.formatRupiah(item.target_amount) }))}</span>
+            </div>
+            <div class="is-orange">
+              <strong>${DK.escapeHtml(DK.formatRupiah(item.disbursed_amount))}</strong>
+              <span>${DK.escapeHtml(t('recapDisbursed'))}</span>
+            </div>
+          </div>
+          <div class="report-card-foot">
+            <a href="${programUrl(item.slug)}">${DK.escapeHtml(t('reportView'))} &rarr;</a>
           </div>
         </div>
-        <div class="report-card-foot">
-          <a href="${programUrl(item.slug)}">${DK.escapeHtml(t('reportView'))} &rarr;</a>
-        </div>
-      </article>`;
+      </details>`;
   };
 
   const donationMarkup = (item) => `
@@ -113,19 +118,20 @@
     const meta = [formatDate(item.distributed_at)];
     if (Number(item.beneficiaries) > 0) meta.push(t('beneficiaries', { n: fmtNumber(item.beneficiaries) }));
     const narrative = String(item.narrative || '').trim();
-    return `
-    <div class="recap-payout">
-      <div class="recap-row is-orange">
-        <span class="recap-badge" aria-hidden="true"><svg class="icon"><use href="#icon-wallet"/></svg></span>
-        <div class="recap-main">
-          <strong>${DK.escapeHtml(item.purpose || t('payoutItemFallback'))}</strong>
-          <span><a href="${programUrl(item.campaign_slug)}">${DK.escapeHtml(item.campaign_title || '')}</a> &middot; ${DK.escapeHtml(meta.filter(Boolean).join(' \u00B7 '))}</span>
-        </div>
-        <span class="recap-amount">${DK.escapeHtml(DK.formatRupiah(item.amount))}</span>
+    const head = `
+      <span class="recap-badge" aria-hidden="true"><svg class="icon"><use href="#icon-wallet"/></svg></span>
+      <div class="recap-main">
+        <strong>${DK.escapeHtml(item.purpose || t('payoutItemFallback'))}</strong>
+        <span><a href="${programUrl(item.campaign_slug)}">${DK.escapeHtml(item.campaign_title || '')}</a> &middot; ${DK.escapeHtml(meta.filter(Boolean).join(' \u00B7 '))}</span>
       </div>
-      ${narrative ? `<p class="recap-narrative">${DK.escapeHtml(narrative)}</p>` : ''}
-      ${payoutProofsMarkup(item.proofs)}
-    </div>`;
+      <span class="recap-amount">${DK.escapeHtml(DK.formatRupiah(item.amount))}</span>`;
+    const detail = `${narrative ? `<p class="recap-narrative">${DK.escapeHtml(narrative)}</p>` : ''}${payoutProofsMarkup(item.proofs)}`;
+    /* Baris tanpa narasi dan bukti tidak diberi panah supaya tidak ada kontrol kosong. */
+    if (!detail) return `<div class="recap-payout is-flat"><div class="recap-row is-orange">${head}</div></div>`;
+    return `<details class="recap-payout">
+      <summary class="recap-row is-orange">${head}<svg class="icon recap-caret" aria-hidden="true"><use href="#icon-caret"/></svg></summary>
+      <div class="recap-detail">${detail}</div>
+    </details>`;
   };
 
   const renderFilter = (list) => {
@@ -144,18 +150,6 @@
 
   const render = () => {
     if (!items) return;
-    const active = items.filter((item) => !isFinished(item.deadline));
-    const totalRaised = recap ? Number(recap.totals?.raised || 0) : items.reduce((sum, item) => sum + (Number(item.raised_amount) || 0), 0);
-    const totalDisbursed = recap ? Number(recap.totals?.disbursed || 0) : items.reduce((sum, item) => sum + (Number(item.disbursed_amount) || 0), 0);
-    const totalDonors = recap ? Number(recap.totals?.donors || 0) : items.reduce((sum, item) => sum + (Number(item.donor_count) || 0), 0);
-
-    $('#statRaised').textContent = DK.formatRupiah(totalRaised);
-    $('#statDisbursed').textContent = DK.formatRupiah(totalDisbursed);
-    $('#statDonors').textContent = fmtNumber(totalDonors);
-    $('#statPrograms').textContent = fmtNumber(active.length);
-    $('#reportUpdated').textContent = t('reportUpdated', {
-      date: new Date().toLocaleDateString(isEn() ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
-    });
 
     const matches = activeCat === 'all' ? items : items.filter((item) => item.category === activeCat);
     if (slugParam && !showAll) {
@@ -185,6 +179,7 @@
         .find((card) => card.dataset.reportSlug === slugParam);
       if (target) {
         target.classList.add('is-highlight');
+        target.open = true;
         if (!highlighted) {
           highlighted = true;
           window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);

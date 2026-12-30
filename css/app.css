@@ -753,9 +753,7 @@ body.app-mobile .report-grid,
 body.app-mobile .recap-grid,
 body.app-mobile .split-grid,
 body.app-mobile .legal-grid { grid-template-columns: 1fr; gap: 14px; }
-body.app-mobile .report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 body.app-mobile .recap-card,
-body.app-mobile .report-stat,
 body.app-mobile .legal-card { border-radius: var(--radius-md); padding: 16px; box-shadow: none; }
 
 /* FAQ, privasi, syarat: daftar tipis yang bisa dibuka-tutup */
@@ -1058,13 +1056,6 @@ body.app-mobile .section-lead { max-width: none; font-size: .8rem; line-height: 
 body.app-mobile .page-hero-actions { gap: 10px; margin-top: 18px; }
 body.app-mobile .page-hero-actions .btn { padding: 12px 18px; font-size: .82rem; }
 
-body.app-mobile .report-stats { gap: 8px; margin-top: 16px; }
-body.app-mobile .report-stat { padding: 11px 12px; border-radius: 14px; }
-body.app-mobile .report-stat span { font-size: .64rem; letter-spacing: .05em; }
-body.app-mobile .report-stat strong { margin-top: 3px; font-size: .96rem; overflow-wrap: anywhere; }
-body.app-mobile .report-stat small { margin-top: 2px; font-size: .66rem; line-height: 1.35; }
-body.app-mobile .report-updated { margin-top: 10px; font-size: .74rem; }
-
 body.app-mobile .report-filter {
   display: flex;
   gap: 8px;
@@ -1087,10 +1078,15 @@ body.app-mobile .rf-chip {
 }
 body.app-mobile .rf-chip.is-on { border-color: var(--blue-600); background: var(--blue-600); color: #fff; }
 
-body.app-mobile .report-grid { gap: 10px; margin-top: 0; }
-body.app-mobile .report-card { gap: 7px; padding: 13px 14px; border-radius: 14px; }
-body.app-mobile .report-card h3 { font-size: .9rem; line-height: 1.3; }
-body.app-mobile .report-card-meta { font-size: .74rem; }
+body.app-mobile .report-grid { gap: 8px; margin-top: 0; }
+body.app-mobile .report-card { border-radius: 13px; }
+body.app-mobile .report-top { gap: 10px; padding: 11px 12px; }
+body.app-mobile .report-body strong { font-size: .86rem; line-height: 1.3; }
+body.app-mobile .report-meta { gap: 7px; margin-top: 3px; font-size: .69rem; }
+body.app-mobile .report-status { font-size: .6rem; padding: 2px 7px; }
+body.app-mobile .report-amount { font-size: .8rem; }
+body.app-mobile .report-caret { width: 15px; height: 15px; }
+body.app-mobile .report-detail { gap: 9px; padding: 10px 12px 12px; }
 body.app-mobile .report-card .progress { height: 6px; }
 body.app-mobile .report-sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 body.app-mobile .report-sum > div { display: grid; gap: 1px; min-width: 0; }
@@ -1106,15 +1102,9 @@ body.app-mobile .recap-grid { gap: 12px; margin-top: 4px; }
 body.app-mobile .recap-row { gap: 10px; }
 body.app-mobile .recap-amount { font-size: .76rem; }
 body.app-mobile .recap-empty { font-size: .74rem; }
-
-body.app-mobile .transparency-panel {
-  grid-template-columns: 1fr;
-  gap: 18px;
-  margin-top: 18px;
-  padding: 20px 18px;
-  border-radius: var(--radius-md);
-}
-body.app-mobile .transparency-panel h3 { margin: 8px 0 10px; }
+body.app-mobile .recap-payout .recap-row { padding: 9px 0; }
+body.app-mobile .recap-caret { width: 14px; height: 14px; margin-top: 2px; }
+body.app-mobile .recap-detail { gap: 7px; padding-bottom: 10px; padding-left: 44px; }
 
 /* ---------- Halaman tentang ---------- */
 
@@ -1201,8 +1191,6 @@ body.app-mobile .m-list.is-grid .m-card-body h3 { font-size: .84rem; }
 
 body.app-mobile .split-grid h2,
 body.app-mobile .page-cta h2 { font-size: 1.05rem; line-height: 1.32; }
-body.app-mobile .transparency-panel h3 { font-size: 1rem; line-height: 1.35; }
-body.app-mobile .transparency-panel p { font-size: .8rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel, body.app-mobile .modal-panel { animation: none; }
