@@ -246,7 +246,6 @@
               <span class="m-card-raised">${DK.formatRupiah(item.raised_amount)}</span>
               <span class="m-card-sub">${item.donor_count || 0} ${t('donatur')}</span>
             </div>
-            <a class="btn btn-primary btn-sm" href="${href}#donasi">${t('Donasi')}</a>
           </div>
         </div>
       </article>`;
@@ -316,11 +315,25 @@
     document.querySelectorAll('[data-demo-note]').forEach((el) => { el.hidden = false; });
   });
 
+  /* ---------- Dokumen FAQ / privasi / syarat ---------- */
+
+  function openFromHash() {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const box = document.getElementById(id);
+    if (!box || box.tagName !== 'DETAILS') return;
+    box.open = true;
+    window.setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  }
+
+  window.addEventListener('hashchange', openFromHash);
+
   function boot() {
     const frame = wrapContent();
     build(frame);
     syncLangButtons();
     if (DK.isDemo()) document.querySelectorAll('[data-demo-note]').forEach((el) => { el.hidden = false; });
+    openFromHash();
     window.DKShell = { openSheet, closeSheet, renderAccount };
   }
 

@@ -71,7 +71,6 @@
               <span class="m-card-raised">${DK.formatRupiah(item.raised_amount)}</span>
               <span class="m-card-sub">${DK.escapeHtml(t('collected'))} · ${DK.escapeHtml(foot)}</span>
             </div>
-            <a class="btn btn-primary btn-sm" href="${href}#donasi">${DK.escapeHtml(t('Donasi'))}</a>
           </div>
         </div>
       </article>`;

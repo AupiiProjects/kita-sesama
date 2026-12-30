@@ -218,9 +218,7 @@ button.app-search { text-align: left; }
 body.app-mobile .site-header,
 body.app-mobile .main-nav,
 body.app-mobile .header-actions,
-body.app-mobile .nav-toggle,
-body.app-mobile .site-footer .footer-grid,
-body.app-mobile .footer-bottom .container > .payments { display: none; }
+body.app-mobile .nav-toggle { display: none; }
 
 /* ---------- Hero carousel ---------- */
 
@@ -361,6 +359,7 @@ body.app-mobile .footer-bottom .container > .payments { display: none; }
 /* ---------- Kartu program ---------- */
 
 .m-card {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -402,6 +401,17 @@ body.app-mobile .footer-bottom .container > .payments { display: none; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Seluruh baris bisa diketuk, bukan cuma judulnya. */
+.m-card-body h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.m-card-body h3 a:focus-visible::after {
+  outline: 2px solid var(--blue-600);
+  outline-offset: 2px;
+}
 .m-card-meta {
   font-size: .72rem;
   color: var(--ink-500);
@@ -431,7 +441,6 @@ body.app-mobile .footer-bottom .container > .payments { display: none; }
 .m-card-sum { display: grid; gap: 1px; min-width: 0; }
 .m-card-raised { font-size: .95rem; font-weight: 800; color: var(--blue-700); letter-spacing: -.02em; }
 .m-card-sub { font-size: .68rem; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.m-card .btn-sm { flex-shrink: 0; padding: 8px 14px; font-size: .78rem; border-radius: 10px; }
 .m-faces { display: flex; align-items: center; }
 .m-faces b {
   display: grid;
@@ -652,7 +661,6 @@ body.app-mobile .modal-panel h2 { font-size: 1.2rem; }
 /* ---------- Halaman detail / statis ---------- */
 
 .m-page-head { padding: 16px 14px 6px; }
-.m-page-head .eyebrow { margin-bottom: 6px; }
 .m-page-head h1 { font-size: 1.42rem; }
 .m-page-head p { font-size: .86rem; color: var(--ink-500); margin-top: 8px; }
 .m-body { padding: 6px 14px 0; font-size: .92rem; }
@@ -714,21 +722,84 @@ body.app-mobile .legal-grid { grid-template-columns: 1fr; gap: 14px; }
 body.app-mobile .report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 body.app-mobile .recap-card,
 body.app-mobile .report-stat,
-body.app-mobile .doc-card,
 body.app-mobile .legal-card { border-radius: var(--radius-md); padding: 16px; box-shadow: none; }
 
-body.app-mobile .doc-body { font-size: .9rem; }
-body.app-mobile .doc-body h2 { font-size: 1.06rem; margin-top: 20px; }
-body.app-mobile .doc-body h3 { font-size: .96rem; }
+/* FAQ, privasi, syarat: daftar tipis yang bisa dibuka-tutup */
+body.app-mobile .doc-body { gap: 0; }
+body.app-mobile .doc-card {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+body.app-mobile .doc-card > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  cursor: pointer;
+  list-style: none;
+}
+body.app-mobile .doc-card > summary::-webkit-details-marker { display: none; }
+body.app-mobile .doc-card h2 { margin: 0; font-size: .9rem; color: var(--ink-900); }
+body.app-mobile .doc-sign {
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--blue-700);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+body.app-mobile .doc-sign::before { content: '+'; }
+body.app-mobile .doc-card[open] .doc-sign::before { content: '−'; }
+body.app-mobile .doc-card[open] .doc-sign { background: var(--blue-50); border-color: transparent; }
+body.app-mobile .doc-a { padding: 0 0 14px; }
+body.app-mobile .doc-a p,
+body.app-mobile .doc-a li { font-size: .82rem; color: var(--ink-500); line-height: 1.62; }
+body.app-mobile .doc-a ul { margin: 6px 0 0; gap: 4px; font-size: .82rem; }
+body.app-mobile .doc-a p + p { margin-top: 8px; }
 body.app-mobile .doc-toc { position: static; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
 body.app-mobile .doc-toc a { white-space: nowrap; }
-body.app-mobile .doc-help { margin-top: 14px; }
+body.app-mobile .doc-help { margin-top: 16px; padding: 16px; }
+body.app-mobile .doc-help p { font-size: .82rem; }
+
+/* Cara berdonasi: list tipis, bukan tiga kotak */
+body.app-mobile .steps-grid { grid-template-columns: 1fr; gap: 0; }
+body.app-mobile .step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+body.app-mobile .steps-grid > .step:last-child { border-bottom: 0; }
+body.app-mobile .step-num {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  border-radius: 11px;
+  font-size: .78rem;
+}
+body.app-mobile .step h3 { margin: 0; font-size: .9rem; }
+body.app-mobile .step p { font-size: .8rem; line-height: 1.6; }
+body.app-mobile .steps-cta { justify-content: flex-start; margin-top: 16px; }
 
 body.app-mobile .detail-media { margin: 0 -14px; border-radius: 0; overflow: hidden; aspect-ratio: 16 / 9; }
 body.app-mobile .detail-block { margin-top: 26px; padding-top: 20px; }
 body.app-mobile .detail-block h2 { font-size: 1.04rem; margin: 0 0 12px; }
 body.app-mobile .cd-panel > .detail-block:first-child { border-top: 0; padding-top: 0; margin-top: 20px; }
-body.app-mobile .detail-footer { padding: 18px 0 calc(var(--tabs-h) + env(safe-area-inset-bottom) + 10px); }
 body.app-mobile .page-cta { margin: 0 14px; border-radius: var(--radius-md); }
 
 /* ---------- Kepala halaman campaign ---------- */
@@ -967,7 +1038,6 @@ body.app-mobile .value-card p { grid-column: 2; margin: 2px 0 0; font-size: .82r
 
 /* ---------- Halaman daftar program ---------- */
 
-body.app-mobile .pl-wrap .eyebrow { display: block; margin-bottom: 6px; }
 body.app-mobile .pl-wrap h1 { font-size: 1.4rem; line-height: 1.24; letter-spacing: -.02em; }
 body.app-mobile .pl-lead { margin: 8px 0 16px; font-size: .85rem; line-height: 1.6; color: var(--ink-500); }
 body.app-mobile .pl-wrap .campaign-empty { margin-top: 18px; padding: 18px; font-size: .84rem; }
