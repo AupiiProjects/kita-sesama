@@ -6,6 +6,10 @@
   const DK = window.DK;
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+  const setField = (selector, value) => {
+    const el = $(selector);
+    if (el) el.textContent = value;
+  };
   const slug = new URLSearchParams(window.location.search).get('slug') || '';
   const t = (key, vars) => (window.DKI18n ? window.DKI18n.t(key, vars) : key);
   const catLabel = (value) => (window.DKI18n && window.DKI18n.category(value)) || DK.categoryLabel(value);
@@ -164,7 +168,7 @@
     setText('payoutRaised', DK.formatRupiah(raised));
     setText('payoutDisbursed', DK.formatRupiah(disbursed));
     setText('payoutBalance', DK.formatRupiah(balance));
-    setText('menuPayout', disbursed > 0 ? compactRupiah(disbursed) : '0');
+    setField('#statDisbursed', compactRupiah(disbursed));
 
     const list = $('#payoutList');
     const empty = $('#payoutEmpty');
@@ -257,6 +261,31 @@
     button.innerHTML = `<svg class="icon"><use href="#icon-share"/></svg> ${DK.escapeHtml(label)}`;
   };
 
+  const PANELS = {
+    detail: ['cerita'],
+    laporan: ['kabar', 'penyaluran'],
+    donatur: ['donasi'],
+  };
+
+  const showTab = (tab) => {
+    const key = PANELS[tab] ? tab : 'detail';
+    $$('.cd-tab').forEach((btn) => {
+      const on = btn.dataset.cdTab === key;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    $$('.cd-panel').forEach((panel) => { panel.hidden = panel.dataset.cdPanel !== key; });
+  };
+
+  const openSection = (id) => {
+    const tab = Object.keys(PANELS).find((name) => PANELS[name].includes(id));
+    if (tab) showTab(tab);
+    const anchor = document.getElementById(id);
+    if (anchor) window.setTimeout(() => anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }), 140);
+  };
+
+  $$('.cd-tab').forEach((btn) => btn.addEventListener('click', () => showTab(btn.dataset.cdTab)));
+
   const render = (item) => {
     currentItem = item;
     const progress = DK.progressOf(item);
@@ -264,49 +293,36 @@
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', item.excerpt || item.title);
 
-    $('#detailImage').src = DK.imageUrl(item.image_url);
-    $('#detailImage').alt = item.title;
-    $('#detailChip').textContent = catLabel(item.category);
-    $('#detailTitle').textContent = item.title;
-    $('#crumbTitle').textContent = item.title;
-    $('#detailLocation').textContent = item.location || 'Indonesia';
-    $('#detailDeadline').textContent = daysText(item.deadline) || t('noDeadline');
+    const image = $('#detailImage');
+    image.src = DK.imageUrl(item.image_url);
+    image.alt = item.title;
+    setField('#detailChip', catLabel(item.category));
+    setField('#detailTitle', item.title);
+    setField('#crumbTitle', item.title);
+    setField('#detailLocation', item.location || 'Indonesia');
+    setField('#detailDeadline', daysText(item.deadline) || t('noDeadline'));
 
-    $('#detailRaised').textContent = DK.formatRupiah(item.raised_amount);
-    $('#detailTarget').textContent = DK.formatRupiah(item.target_amount);
-    $('#detailDonors').textContent = t('donors', { n: Number(item.donor_count || 0).toLocaleString(isEn() ? 'en-US' : 'id-ID') });
-    $('#detailPercent').textContent = t('funded', { n: progress });
+    const donorCount = Number(item.donor_count || 0).toLocaleString(isEn() ? 'en-US' : 'id-ID');
+    setField('#statRaised', compactRupiah(item.raised_amount));
+    setField('#statDisbursed', compactRupiah(disbursedTotal()));
+    setField('#statDonors', donorCount);
+    setField('#statTarget', compactRupiah(item.target_amount));
+    setField('#detailPercent', t('funded', { n: progress }));
     const bar = $('#detailProgress');
     bar.setAttribute('aria-valuenow', String(progress));
     bar.querySelector('span').style.width = `${progress}%`;
 
-    $('#sideTarget').textContent = DK.formatRupiah(item.target_amount);
-    $('#sideRaised').textContent = DK.formatRupiah(item.raised_amount);
-    $('#sidePercent').textContent = t('funded', { n: progress });
-    $('#sideProgress').style.width = `${progress}%`;
-
-    $('#menuUpdates').textContent = '2';
-    $('#menuDonors').textContent = Number(item.donor_count || 0).toLocaleString(isEn() ? 'en-US' : 'id-ID');
-
-    $('#donorBig').textContent = Number(item.donor_count || 0).toLocaleString(isEn() ? 'en-US' : 'id-ID');
-    $('#donorRaisedInline').textContent = DK.formatRupiah(item.raised_amount);
-    $('#donorTargetInline').textContent = DK.formatRupiah(item.target_amount);
-    $('#barRaised').textContent = DK.formatRupiah(item.raised_amount);
-
-    $('#detailStory').innerHTML = paragraphs(item.story) || `<p>${DK.escapeHtml(item.excerpt || '')}</p>`;
+    const story = $('#detailStory');
+    story.innerHTML = paragraphs(item.story) || `<p>${DK.escapeHtml(item.excerpt || '')}</p>`;
     $('#detailUpdates').innerHTML = buildUpdates(item, progress);
-    $('#detailAppeal').textContent = item.appeal || 'Mari bergerak bersama. Setiap donasi, sekecil apa pun, berarti bagi mereka yang menunggu.';
 
     $$('[data-open-donate]').forEach((button) => {
       button.dataset.campaign = item.title;
     });
 
-    $$('#detailShare, #detailShareAlt').forEach((button) => {
-      button.dataset.title = item.title;
-      setShareLabel(button, t('share'));
-    });
-    const waShare = $('#detailShareWa');
-    if (waShare) waShare.href = `https://wa.me/?text=${encodeURIComponent(`${item.title} — ${window.location.href}`)}`;
+    const shareButton = $('#detailShare');
+    shareButton.dataset.title = item.title;
+    setShareLabel(shareButton, t('share'));
 
     const reportUrl = `laporan.html?slug=${encodeURIComponent(item.slug)}`;
     $$('[data-report-link]').forEach((link) => { link.href = reportUrl; });
@@ -316,8 +332,7 @@
     renderPayouts();
 
     /* Tautan #donasi dari beranda baru bisa dilompati setelah konten detail muncul. */
-    const anchor = document.getElementById(location.hash.slice(1));
-    if (anchor) window.setTimeout(() => anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }), 140);
+    if (location.hash.length > 1) openSection(location.hash.slice(1));
     if (window.DKTrack && !tracked) {
       tracked = true;
       window.DKTrack('view_campaign', { campaign: item.title, category: item.category });
@@ -355,7 +370,8 @@
     }
   };
 
-  $$('#detailShare, #detailShareAlt').forEach((button) => button.addEventListener('click', share));
+  const shareButton = $('#detailShare');
+  if (shareButton) shareButton.addEventListener('click', share);
   const donorMore = $('#donorMore');
   if (donorMore) donorMore.addEventListener('click', () => loadDonations(true));
   document.addEventListener('dks:langchange', () => { if (currentItem) render(currentItem); });

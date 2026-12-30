@@ -52,16 +52,25 @@
     modalPanel.scrollTop = 0;
   };
 
-  const openModal = (campaign) => {
+  const openModal = (campaign, presetAmount = 0, focusCustom = false) => {
     lastFocused = document.activeElement;
     const onPage = (document.getElementById('detailTitle') || {}).textContent || '';
     activeCampaign = campaign || onPage.trim() || tr('defaultCampaign');
     modalCampaign.textContent = activeCampaign;
     resetForm();
+    if (presetAmount >= 1000) {
+      const match = amountButtons.find((btn) => Number(btn.dataset.amount) === presetAmount);
+      if (match) {
+        match.classList.add('is-selected');
+        selectedAmount = presetAmount;
+      } else {
+        customInput.value = String(presetAmount);
+      }
+    }
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
-    window.setTimeout(() => modalPanel.focus(), 30);
+    window.setTimeout(() => (focusCustom ? customInput : modalPanel).focus(), 30);
     if (window.DKTrack) window.DKTrack('begin_donation', { campaign: activeCampaign });
   };
 
@@ -76,7 +85,11 @@
     const trigger = event.target.closest('[data-open-donate]');
     if (!trigger) return;
     event.preventDefault();
-    openModal(trigger.dataset.campaign);
+    openModal(
+      trigger.dataset.campaign,
+      Number(trigger.dataset.amount) || 0,
+      trigger.hasAttribute('data-custom-amount')
+    );
   });
 
   $$('[data-close-modal]', modal).forEach(el => el.addEventListener('click', closeModal));

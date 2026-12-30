@@ -362,19 +362,22 @@ body.app-mobile .footer-bottom .container > .payments { display: none; }
 
 .m-card {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 12px;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-sm);
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
+.m-list > .m-card:last-child { border-bottom: 0; padding-bottom: 0; }
 .m-card-media {
   position: relative;
-  flex: 0 0 86px;
-  width: 86px;
-  border-radius: 12px;
+  flex: 0 0 124px;
+  width: 124px;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--blue-50);
 }
@@ -444,7 +447,7 @@ body.app-mobile .footer-bottom .container > .payments { display: none; }
 }
 .m-faces b + b { margin-left: -8px; }
 
-.m-list { display: grid; gap: 10px; }
+.m-list { display: grid; gap: 0; }
 
 .m-note {
   margin: 14px 0 0;
@@ -707,15 +710,12 @@ body.app-mobile .doc-layout,
 body.app-mobile .report-grid,
 body.app-mobile .recap-grid,
 body.app-mobile .split-grid,
-body.app-mobile .legal-grid,
-body.app-mobile .payout-summary { grid-template-columns: 1fr; gap: 14px; }
+body.app-mobile .legal-grid { grid-template-columns: 1fr; gap: 14px; }
 body.app-mobile .report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 body.app-mobile .recap-card,
 body.app-mobile .report-stat,
 body.app-mobile .doc-card,
-body.app-mobile .legal-card,
-body.app-mobile .side-card,
-body.app-mobile .donate-card { border-radius: var(--radius-md); padding: 16px; box-shadow: none; }
+body.app-mobile .legal-card { border-radius: var(--radius-md); padding: 16px; box-shadow: none; }
 
 body.app-mobile .doc-body { font-size: .9rem; }
 body.app-mobile .doc-body h2 { font-size: 1.06rem; margin-top: 20px; }
@@ -724,34 +724,156 @@ body.app-mobile .doc-toc { position: static; display: flex; gap: 8px; overflow-x
 body.app-mobile .doc-toc a { white-space: nowrap; }
 body.app-mobile .doc-help { margin-top: 14px; }
 
-body.app-mobile .detail-media { border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 4 / 3; }
-body.app-mobile .detail-block { margin-top: 24px; }
-body.app-mobile .detail-meta { flex-wrap: wrap; gap: 8px 14px; font-size: .76rem; }
-body.app-mobile .detail-appeal { border-radius: var(--radius-md); padding: 18px; }
-body.app-mobile .detail-side { display: grid; gap: 14px; }
+body.app-mobile .detail-media { margin: 0 -14px; border-radius: 0; overflow: hidden; aspect-ratio: 16 / 9; }
+body.app-mobile .detail-block { margin-top: 26px; padding-top: 20px; }
+body.app-mobile .detail-block h2 { font-size: 1.04rem; margin: 0 0 12px; }
+body.app-mobile .cd-panel > .detail-block:first-child { border-top: 0; padding-top: 0; margin-top: 20px; }
 body.app-mobile .detail-footer { padding: 18px 0 calc(var(--tabs-h) + env(safe-area-inset-bottom) + 10px); }
 body.app-mobile .page-cta { margin: 0 14px; border-radius: var(--radius-md); }
 
-body.app-mobile .mobile-donate {
+/* ---------- Kepala halaman campaign ---------- */
+
+body.app-mobile .detail-article { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+body.app-mobile .detail-grid { gap: 0; }
+body.app-mobile .detail-article h1 { margin: 0; }
+
+body.app-mobile .cd-eyebrow { margin: 0 0 7px; }
+body.app-mobile .cd-eyebrow span {
+  color: var(--blue-600);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+body.app-mobile .cd-byline {
   display: flex;
   align-items: center;
-  gap: 12px;
-  position: fixed;
-  bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 46;
-  width: min(calc(100% - 28px), calc(var(--frame) - 28px));
-  padding: 10px 12px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 30px rgba(10, 31, 68, .16);
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin: 11px 0 0;
+  font-size: .82rem;
 }
-body.app-mobile .mobile-donate-copy { display: grid; gap: 1px; }
-body.app-mobile .mobile-donate-copy span { font-size: .68rem; color: var(--ink-500); }
-body.app-mobile .mobile-donate-copy strong { font-size: .92rem; color: var(--ink-900); }
-body.app-mobile .mobile-donate .btn { margin-left: auto; }
+body.app-mobile .cd-org { color: var(--blue-700); font-weight: 700; }
+body.app-mobile .cd-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--blue-600);
+  font-weight: 700;
+}
+body.app-mobile .cd-verified .icon { width: 14px; height: 14px; }
+body.app-mobile .cd-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 7px 0 0;
+  color: var(--ink-500);
+  font-size: .78rem;
+}
+body.app-mobile .cd-sub > span { display: inline-flex; align-items: center; gap: 5px; }
+body.app-mobile .cd-sub .icon { width: 14px; height: 14px; color: var(--blue-600); }
+
+body.app-mobile .cd-progress { position: relative; margin-top: 20px; }
+body.app-mobile .cd-progress .progress { height: 6px; background: var(--blue-100); }
+body.app-mobile .cd-progress .progress span { background: linear-gradient(90deg, var(--blue-600), #0B84FF); }
+body.app-mobile .cd-percent {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  z-index: 1;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--blue-600);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+body.app-mobile .cd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+body.app-mobile .cd-stat { display: grid; gap: 3px; min-width: 0; }
+body.app-mobile .cd-stat strong {
+  font-size: .84rem;
+  font-weight: 800;
+  color: var(--ink-900);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+body.app-mobile .cd-stat span { font-size: .68rem; color: var(--ink-500); }
+
+body.app-mobile .cd-pick { margin-top: 16px; }
+body.app-mobile .cd-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+body.app-mobile .cd-chip {
+  padding: 11px 0;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-700);
+  font-size: .78rem;
+  font-weight: 700;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+body.app-mobile .cd-chip:active { border-color: var(--blue-600); background: var(--blue-50); color: var(--blue-700); }
+body.app-mobile .cd-other {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 9px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--blue-50);
+  text-align: left;
+}
+body.app-mobile .cd-other-rp { font-size: .9rem; font-weight: 800; color: var(--ink-900); }
+body.app-mobile .cd-other-hint { margin-left: auto; font-size: .76rem; color: var(--ink-500); }
+body.app-mobile .cd-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+body.app-mobile .cd-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-700);
+  font-size: .82rem;
+  font-weight: 700;
+}
+body.app-mobile .cd-share .icon { width: 16px; height: 16px; }
+body.app-mobile .cd-submit { flex: 1; padding: 14px 16px; font-size: .9rem; border-radius: 12px; }
+
+body.app-mobile .cd-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 24px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--blue-50);
+}
+body.app-mobile .cd-tab {
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-500);
+  font-size: .82rem;
+  font-weight: 700;
+  transition: background .18s ease, color .18s ease;
+}
+body.app-mobile .cd-tab.is-on { background: var(--blue-600); color: #fff; }
+body.app-mobile .cd-donor-note { margin-top: 14px; font-size: .76rem; line-height: 1.6; color: var(--ink-500); }
+body.app-mobile .payout-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
 /* ---------- Halaman laporan ---------- */
 

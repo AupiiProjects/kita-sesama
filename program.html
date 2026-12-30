@@ -25,9 +25,6 @@
 </head>
 <body class="detail-page app-mobile" data-page="program">
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
-    <symbol id="icon-heart" viewBox="0 0 24 24">
-      <path d="M12 21s-7.5-4.7-9.8-9.2C.8 8.7 2.7 5 6.4 5c2.2 0 3.7 1.3 4.6 2.6.9-1.3 2.4-2.6 4.6-2.6 3.7 0 5.6 3.7 4.2 6.8C19.5 16.3 12 21 12 21z" fill="currentColor" stroke="none"/>
-    </symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
     <symbol id="icon-shield" viewBox="0 0 24 24">
       <path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z"/>
@@ -36,10 +33,6 @@
     <symbol id="icon-doc" viewBox="0 0 24 24">
       <path d="M7 3h7l4 4v14H7V3Z"/>
       <path d="M14 3v4h4M10 12h5M10 16h5"/>
-    </symbol>
-    <symbol id="icon-chart" viewBox="0 0 24 24">
-      <path d="M4 20V4M4 20h16"/>
-      <path d="M8 16v-4M12 16V8M16 16v-6"/>
     </symbol>
     <symbol id="icon-wallet" viewBox="0 0 24 24">
       <rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>
@@ -52,9 +45,6 @@
       <circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/>
     </symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
     <symbol id="icon-share" viewBox="0 0 24 24">
       <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
       <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>
@@ -96,232 +86,114 @@
       <div id="detailContent" hidden>
         <div class="detail-grid">
           <article class="detail-article">
-            <div class="detail-media">
-              <img id="detailImage" src="" alt="">
-              <span class="chip" id="detailChip"></span>
-              <span class="media-badge"><svg class="icon"><use href="#icon-shield"/></svg>Terverifikasi</span>
-            </div>
-
+            <p class="cd-eyebrow"><span id="detailChip"></span></p>
             <h1 id="detailTitle"></h1>
-            <div class="detail-meta">
+            <p class="cd-byline">
+              <span class="cd-org">DariKitaUntukSesama</span>
+              <span class="cd-verified"><svg class="icon"><use href="#icon-shield"/></svg>Terverifikasi</span>
+            </p>
+            <p class="cd-sub">
               <span><svg class="icon"><use href="#icon-pin"/></svg><span id="detailLocation"></span></span>
               <span><svg class="icon"><use href="#icon-clock"/></svg><span id="detailDeadline"></span></span>
-              <span class="meta-verified"><svg class="icon"><use href="#icon-shield"/></svg>Penerima diverifikasi relawan</span>
+            </p>
+
+            <div class="detail-media">
+              <img id="detailImage" src="" alt="">
             </div>
 
-            <div class="detail-progress">
-              <div class="detail-progress-head">
-                <div>
-                  <span class="detail-progress-label">Terkumpul</span>
-                  <strong id="detailRaised"></strong>
-                </div>
-                <span class="detail-percent" id="detailPercent"></span>
-              </div>
+            <div class="cd-progress">
+              <span class="cd-percent" id="detailPercent"></span>
               <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="detailProgress">
                 <span style="width:0%"></span>
               </div>
-              <div class="detail-progress-foot">
-                <span id="detailDonors"></span>
-                <span>dari target <strong id="detailTarget"></strong></span>
-              </div>
             </div>
 
-            <div class="detail-share">
-              <span class="detail-share-label">Bagikan program ini agar makin banyak yang terbantu.</span>
-              <button type="button" class="btn btn-ghost-dark btn-sm" id="detailShare">
-                <svg class="icon"><use href="#icon-share"/></svg>
-                Bagikan
+            <div class="cd-stats">
+              <div class="cd-stat"><strong id="statRaised"></strong><span>Terkumpul</span></div>
+              <div class="cd-stat"><strong id="statDisbursed"></strong><span>Disalurkan</span></div>
+              <div class="cd-stat"><strong id="statDonors"></strong><span>Donatur</span></div>
+              <div class="cd-stat"><strong id="statTarget"></strong><span>Target</span></div>
+            </div>
+
+            <div class="cd-pick">
+              <div class="cd-chips" role="group" aria-label="Pilih nominal donasi">
+                <button type="button" class="cd-chip" data-open-donate data-amount="50000">50K</button>
+                <button type="button" class="cd-chip" data-open-donate data-amount="100000">100K</button>
+                <button type="button" class="cd-chip" data-open-donate data-amount="300000">300K</button>
+                <button type="button" class="cd-chip" data-open-donate data-amount="500000">500K</button>
+                <button type="button" class="cd-chip" data-open-donate data-amount="1000000">1000K</button>
+              </div>
+              <button type="button" class="cd-other" data-open-donate data-custom-amount>
+                <span class="cd-other-rp">Rp</span>
+                <span class="cd-other-hint">Minimal Rp 10.000</span>
               </button>
-              <a class="btn btn-outline btn-sm" id="detailShareWa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+              <div class="cd-actions">
+                <button type="button" class="cd-share" id="detailShare"></button>
+                <button type="button" class="btn btn-primary cd-submit" data-open-donate>Donasi Sekarang</button>
+              </div>
             </div>
 
-            <section class="detail-block detail-story" id="cerita" aria-labelledby="storyTitle">
-              <span class="eyebrow">Cerita Program</span>
-              <h2 id="storyTitle">Mengapa program ini hadir</h2>
-              <div id="detailStory" class="detail-body-copy"></div>
-            </section>
+            <nav class="cd-tabs" aria-label="Bagian program">
+              <button type="button" class="cd-tab is-on" data-cd-tab="detail" aria-selected="true">Detail</button>
+              <button type="button" class="cd-tab" data-cd-tab="laporan" aria-selected="false">Laporan</button>
+              <button type="button" class="cd-tab" data-cd-tab="donatur" aria-selected="false">Donatur</button>
+            </nav>
 
-            <section class="detail-block" id="kabar" aria-labelledby="updatesTitle">
-              <span class="eyebrow">Kabar Terbaru</span>
-              <h2 id="updatesTitle">Perkembangan program</h2>
-              <ol class="update-list" id="detailUpdates"></ol>
-            </section>
+            <div class="cd-panel" data-cd-panel="detail">
+              <section class="detail-block detail-story" id="cerita" aria-labelledby="storyTitle">
+                <h2 id="storyTitle">Mengapa program ini hadir</h2>
+                <div id="detailStory" class="detail-body-copy"></div>
+              </section>
+            </div>
 
-            <section class="detail-block" id="donasi" aria-labelledby="donorTitle">
-              <span class="eyebrow">Donasi</span>
-              <h2 id="donorTitle">Mereka yang sudah bergerak</h2>
-              <div class="donor-panel">
-                <div class="donor-big">
-                  <strong id="donorBig"></strong>
-                  <span>donatur</span>
-                </div>
-                <p><strong id="donorRaisedInline"></strong> terkumpul dari target <strong id="donorTargetInline"></strong>. Setiap donasi dicatat per program dan diverifikasi admin sebelum disalurkan.</p>
-                <p class="donor-note">Nama donatur ditampilkan setelah verifikasi admin. Donatur yang memilih anonim ditampilkan sebagai &ldquo;Hamba Allah&rdquo;.</p>
-                <button type="button" class="btn btn-primary btn-sm" data-open-donate>Donasi Sekarang</button>
-              </div>
+            <div class="cd-panel" data-cd-panel="laporan" hidden>
+              <section class="detail-block" id="kabar" aria-labelledby="updatesTitle">
+                <h2 id="updatesTitle">Perkembangan program</h2>
+                <ol class="update-list" id="detailUpdates"></ol>
+              </section>
 
-              <div class="donor-wall" id="donorWall" hidden>
-                <div class="donor-wall-head">
-                  <h3>Donatur terbaru</h3>
-                  <span id="donorWallMeta"></span>
+              <section class="detail-block" id="penyaluran" aria-labelledby="payoutTitle">
+                <h2 id="payoutTitle">Rekap pencairan program</h2>
+                <div class="payout-summary">
+                  <div class="payout-stat">
+                    <span>Terkumpul</span>
+                    <strong id="payoutRaised"></strong>
+                  </div>
+                  <div class="payout-stat is-orange">
+                    <span>Disalurkan</span>
+                    <strong id="payoutDisbursed"></strong>
+                  </div>
+                  <div class="payout-stat">
+                    <span>Sisa dana</span>
+                    <strong id="payoutBalance"></strong>
+                  </div>
                 </div>
-                <ul class="donor-list" id="donorList"></ul>
-                <div class="donor-actions">
-                  <button type="button" class="btn btn-outline btn-sm" id="donorMore" hidden>Muat lebih banyak</button>
+                <div class="payout-list" id="payoutList"></div>
+                <p class="payout-empty" id="payoutEmpty" hidden>Belum ada pencairan yang dicatat untuk program ini. Setelah dana disalurkan, rinciannya akan dipublikasikan di sini dan di halaman laporan.</p>
+                <div class="report-actions">
+                  <a class="btn btn-outline" href="laporan.html" data-report-link>Lihat rekap semua program</a>
                 </div>
-              </div>
-              <p class="donor-empty" id="donorEmpty" hidden>Rincian donatur akan tampil di sini begitu admin memverifikasi dan mencatat donasi. Total dana dan jumlah donatur di atas selalu diperbarui.</p>
-            </section>
+              </section>
+            </div>
 
-            <section class="detail-block" id="penyaluran" aria-labelledby="payoutTitle">
-              <span class="eyebrow">Penyaluran Dana</span>
-              <h2 id="payoutTitle">Rekap pencairan program</h2>
-              <p class="detail-body-copy payout-lead">Setiap pencairan dicatat bersama tanggal, tujuan, jumlah penerima manfaat, narasi, dan dokumentasi foto atau PDF. Dana yang sudah disalurkan mengurangi saldo program secara terbuka.</p>
-              <div class="payout-summary">
-                <div class="payout-stat">
-                  <span>Terkumpul</span>
-                  <strong id="payoutRaised"></strong>
+            <div class="cd-panel" data-cd-panel="donatur" hidden>
+              <section class="detail-block" id="donasi" aria-labelledby="donorTitle">
+                <h2 id="donorTitle">Mereka yang sudah bergerak</h2>
+                <div class="donor-wall" id="donorWall" hidden>
+                  <div class="donor-wall-head">
+                    <h3>Donatur terbaru</h3>
+                    <span id="donorWallMeta"></span>
+                  </div>
+                  <ul class="donor-list" id="donorList"></ul>
+                  <div class="donor-actions">
+                    <button type="button" class="btn btn-outline btn-sm" id="donorMore" hidden>Muat lebih banyak</button>
+                  </div>
                 </div>
-                <div class="payout-stat is-orange">
-                  <span>Disalurkan</span>
-                  <strong id="payoutDisbursed"></strong>
-                </div>
-                <div class="payout-stat">
-                  <span>Sisa dana</span>
-                  <strong id="payoutBalance"></strong>
-                </div>
-              </div>
-              <div class="payout-list" id="payoutList"></div>
-              <p class="payout-empty" id="payoutEmpty" hidden>Belum ada pencairan yang dicatat untuk program ini. Setelah dana disalurkan, rinciannya akan dipublikasikan di sini dan di halaman laporan.</p>
-              <div class="report-actions">
-                <a class="btn btn-outline" href="laporan.html" data-report-link>Lihat rekap semua program</a>
-              </div>
-            </section>
-
-            <section class="detail-block" id="laporan" aria-labelledby="reportTitle">
-              <span class="eyebrow">Laporan &amp; Transparansi</span>
-              <h2 id="reportTitle">Dana tercatat, penyaluran dilaporkan</h2>
-              <ul class="report-list">
-                <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Dana terkumpul diperbarui dari donasi yang sudah diverifikasi admin.</li>
-                <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Penerima manfaat diverifikasi bersama relawan lokal di lapangan.</li>
-                <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Penyaluran dilengkapi narasi dan dokumentasi foto atau PDF yang terbuka untuk publik.</li>
-                <li><span class="check-icon"><svg class="icon"><use href="#icon-check"/></svg></span>Donatur dapat meminta rincian laporan melalui WhatsApp atau email yayasan.</li>
-              </ul>
-              <div class="report-actions">
-                <a class="btn btn-primary" href="laporan.html" data-report-link>Lihat laporan program</a>
-                <a class="btn btn-outline" href="about.html">Profil yayasan</a>
-              </div>
-            </section>
-
-            <section class="detail-appeal" aria-labelledby="appealTitle">
-              <h2 id="appealTitle">Ajakan untuk kita semua</h2>
-              <p id="detailAppeal"></p>
-              <div class="detail-appeal-actions">
-                <button type="button" class="btn btn-accent" data-open-donate>Donasi Sekarang</button>
-                <button type="button" class="btn btn-outline" id="detailShareAlt">
-                  <svg class="icon"><use href="#icon-share"/></svg>
-                  Bagikan
-                </button>
-              </div>
-            </section>
+                <p class="donor-empty" id="donorEmpty" hidden>Rincian donatur akan tampil di sini begitu admin memverifikasi dan mencatat donasi. Total dana dan jumlah donatur di atas selalu diperbarui.</p>
+                <p class="cd-donor-note">Nama donatur ditampilkan setelah verifikasi admin. Donatur yang memilih anonim ditampilkan sebagai &ldquo;Hamba Allah&rdquo;.</p>
+              </section>
+            </div>
           </article>
-
-          <aside class="detail-side">
-            <div class="donate-card">
-              <span class="donate-card-label">Program ini membutuhkan</span>
-              <strong class="donate-card-goal" id="sideTarget"></strong>
-              <div class="donate-card-mini">
-                <div class="progress"><span id="sideProgress" style="width:0%"></span></div>
-                <div class="donate-mini-meta">
-                  <span><strong id="sideRaised"></strong> terkumpul</span>
-                  <span id="sidePercent"></span>
-                </div>
-              </div>
-              <p class="donate-card-note">Donasi mulai Rp 10.000. Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.</p>
-              <button type="button" class="btn btn-primary btn-block" data-open-donate>Donasi Sekarang</button>
-              <a class="btn btn-outline btn-block" href="https://wa.me/6287720546507" target="_blank" rel="noopener">Tanya lewat WhatsApp</a>
-              <ul class="donate-card-list">
-                <li><svg class="icon"><use href="#icon-check"/></svg>Laporan penyaluran terbuka</li>
-                <li><svg class="icon"><use href="#icon-check"/></svg>Penerima diverifikasi relawan</li>
-                <li><svg class="icon"><use href="#icon-check"/></svg>Dana masuk GoPay resmi</li>
-              </ul>
-            </div>
-
-            <div class="side-card side-menu-card">
-              <h3>Menu program</h3>
-              <ul class="side-menu">
-                <li>
-                  <a href="#kabar">
-                    <span class="side-label">Kabar Terbaru</span>
-                    <span class="side-count" id="menuUpdates">0</span>
-                    <svg class="icon"><use href="#icon-chevron"/></svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="#penyaluran">
-                    <span class="side-label">Pencairan Dana</span>
-                    <span class="side-count" id="menuPayout">0</span>
-                    <svg class="icon"><use href="#icon-chevron"/></svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://wa.me/6287720546507?text=Halo%2C%20saya%20ingin%20mengajukan%20diri%20sebagai%20fundraiser%20program%20DariKitaUntukSesama." target="_blank" rel="noopener">
-                    <span class="side-label">Fundraiser</span>
-                    <span class="side-tag">Ajukan</span>
-                    <svg class="icon"><use href="#icon-chevron"/></svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="#donasi">
-                    <span class="side-label">Donasi</span>
-                    <span class="side-count" id="menuDonors">0</span>
-                    <svg class="icon"><use href="#icon-chevron"/></svg>
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div class="side-card side-transparency">
-              <span class="eyebrow">Transparansi</span>
-              <h3>Setiap rupiah tercatat</h3>
-              <ul class="side-check">
-                <li><svg class="icon"><use href="#icon-check"/></svg>Dana dicatat per program, tidak digabung.</li>
-                <li><svg class="icon"><use href="#icon-check"/></svg>Donasi dicocokkan dengan bukti transfer.</li>
-                <li><svg class="icon"><use href="#icon-check"/></svg>Penerima manfaat diverifikasi di lapangan.</li>
-                <li><svg class="icon"><use href="#icon-check"/></svg>Laporan penyaluran dipublikasikan untuk publik.</li>
-              </ul>
-              <a class="side-link" href="laporan.html" data-report-link>Lihat laporan penyaluran
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </a>
-            </div>
-
-            <div class="side-card side-org">
-              <span class="eyebrow">Dikelola oleh</span>
-              <div class="org-row">
-                <span class="org-mark"><svg class="icon"><use href="#icon-heart"/></svg></span>
-                <div>
-                  <strong>DariKitaUntukSesama</strong>
-                  <span>Yayasan berbadan hukum</span>
-                </div>
-              </div>
-              <p>Program dijalankan bersama relawan lokal, dengan penerima manfaat yang diverifikasi langsung di lapangan.</p>
-              <a class="side-link" href="about.html">Profil yayasan
-                <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-              </a>
-            </div>
-          </aside>
-        </div>
-
-        <div class="detail-more">
-          <a class="btn btn-outline" href="index.html#program">Lihat program lainnya</a>
-        </div>
-
-        <div class="mobile-donate">
-          <div class="mobile-donate-copy">
-            <span>Terkumpul</span>
-            <strong id="barRaised"></strong>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" data-open-donate>Donasi Sekarang</button>
         </div>
       </div>
     </div>

@@ -48,10 +48,6 @@
 
   /* ---------- Kartu program ---------- */
 
-  const initials = (value) => String(value || '?')
-    .split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((part) => part.charAt(0)).join('').toUpperCase() || '?';
-
   const cardMarkup = (item, urgentFlag = false) => {
     const progress = DK.progressOf(item);
     const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
@@ -148,36 +144,7 @@
     renderPrograms();
   };
 
-  /* ---------- Mitra ---------- */
-
-  const partnerSection = $('#mitra');
-  const partnerGrid = $('#partnerGrid');
-
-  const loadPartners = async () => {
-    if (!partnerGrid) return;
-    try {
-      const data = await DK.request('/api/partners');
-      const list = Array.isArray(data?.items) ? data.items : [];
-      if (!list.length) return;
-      partnerGrid.innerHTML = list.map((item) => {
-        const inner = `${item.logo_url
-          ? `<img class="partner-logo" src="${DK.escapeHtml(item.logo_url)}" alt="${DK.escapeHtml(item.name)}" loading="lazy" width="44" height="44">`
-          : `<span class="partner-mark" aria-hidden="true">${DK.escapeHtml(initials(item.name))}</span>`}<span class="partner-name">${DK.escapeHtml(item.name)}</span>`;
-        return item.website
-          ? `<a class="partner" href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow">${inner}</a>`
-          : `<div class="partner">${inner}</div>`;
-      }).join('');
-      if (partnerSection) partnerSection.hidden = false;
-    } catch {
-      /* tanpa mitra, bagian ini tetap tersembunyi */
-    }
-  };
-
   loadCampaigns();
-  loadPartners();
 
-  document.addEventListener('dks:langchange', () => {
-    loadCampaigns();
-    loadPartners();
-  });
+  document.addEventListener('dks:langchange', loadCampaigns);
 })();
