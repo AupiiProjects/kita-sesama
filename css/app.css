@@ -997,7 +997,7 @@ body.app-mobile .cd-donor-note { margin-top: 14px; font-size: .72rem; line-heigh
 body.app-mobile .payout-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 body.app-mobile .payout-stat { padding: 9px 10px; border-radius: 12px; }
 body.app-mobile .payout-stat span { font-size: .6rem; letter-spacing: .04em; }
-body.app-mobile .payout-stat strong { margin-top: 2px; font-size: .88rem; }
+body.app-mobile .payout-stat strong { margin-top: 2px; font-size: .88rem; white-space: nowrap; }
 body.app-mobile .payout-stat.is-orange { border-color: #FFE0C7; }
 
 /* Rincian pencairan jadi satu baris ringkas; narasi, foto, dan PDF terbuka setelah diklik. */

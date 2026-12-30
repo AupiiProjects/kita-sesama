@@ -251,9 +251,9 @@
     const disbursed = disbursedTotal();
     const balance = Math.max(0, raised - disbursed);
     const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-    setText('payoutRaised', DK.formatRupiah(raised));
-    setText('payoutDisbursed', DK.formatRupiah(disbursed));
-    setText('payoutBalance', DK.formatRupiah(balance));
+    setText('payoutRaised', compactRupiah(raised));
+    setText('payoutDisbursed', compactRupiah(disbursed));
+    setText('payoutBalance', compactRupiah(balance));
     setField('#statDisbursed', compactRupiah(disbursed));
 
     const list = $('#payoutList');
