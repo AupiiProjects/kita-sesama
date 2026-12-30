@@ -46,67 +46,36 @@
     }
   }
 
-  /* ---------- Ringkasan dampak ---------- */
-
-  const loadImpact = async () => {
-    try {
-      const data = await DK.request('/api/stats');
-      const raised = $('#impactRaised');
-      if (raised) raised.textContent = DK.formatRupiah(data.raised);
-      const donors = $('#impactDonors');
-      if (donors) donors.textContent = Number(data.donors || 0).toLocaleString('id-ID');
-      const programs = $('#impactPrograms');
-      if (programs) programs.textContent = Number(data.programs || 0).toLocaleString('id-ID');
-      const regions = $('#impactRegions');
-      if (regions) regions.textContent = Number(data.regions || 0).toLocaleString('id-ID');
-    } catch {
-      /* biarkan nol sampai data benar-benar terbaca */
-    }
-  };
-
   /* ---------- Kartu program ---------- */
 
   const initials = (value) => String(value || '?')
     .split(/\s+/).filter(Boolean).slice(0, 2)
     .map((part) => part.charAt(0)).join('').toUpperCase() || '?';
 
-  const facesMarkup = (item) => {
-    const demo = DK.demoData();
-    const list = (demo && demo.donationsByCampaign[item.slug]) || [];
-    const picks = list.slice(0, 3).map((donation) => initials(donation.donor_name));
-    const rest = Math.max(0, Number(item.donor_count || 0) - picks.length);
-    const circles = picks.map((letter) => `<b>${DK.escapeHtml(letter)}</b>`).join('');
-    const more = rest > 0 ? `<b class="m-faces-more">${rest > 999 ? '999+' : `${Math.round(rest / 10) * 10}+`}</b>` : '';
-    return `<span class="m-faces" aria-hidden="true">${circles}${more}</span>`;
-  };
-
-  const cardMarkup = (item) => {
+  const cardMarkup = (item, urgentFlag = false) => {
     const progress = DK.progressOf(item);
     const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
     const days = daysText(item.deadline);
+    const meta = [catLabel(item.category), item.location].filter(Boolean).join(' · ');
+    const foot = [`${item.donor_count || 0} ${t('donatur')}`, days].filter(Boolean).join(' · ');
     return `
-      <article class="m-card" data-category="${DK.escapeHtml(item.category)}">
-        <a class="m-card-media" href="${href}">
-          <img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${DK.escapeHtml(item.title)}" loading="lazy">
-          <span class="m-card-tag${item.urgent ? ' is-urgent' : ''}">${DK.escapeHtml(catLabel(item.category))}</span>
-          ${days ? `<span class="m-card-days">${DK.escapeHtml(days)}</span>` : ''}
+      <article class="m-card${urgentFlag || item.urgent ? ' is-urgent' : ''}" data-category="${DK.escapeHtml(item.category)}">
+        <a class="m-card-media" href="${href}" tabindex="-1" aria-hidden="true">
+          <img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">
         </a>
         <div class="m-card-body">
+          ${urgentFlag ? `<span class="m-card-flag">${DK.escapeHtml(t('urgentFlag'))}</span>` : ''}
           <h3><a href="${href}">${DK.escapeHtml(item.title)}</a></h3>
-          <p class="m-card-loc"><svg class="icon"><use href="#icon-pin"/></svg>${DK.escapeHtml(item.location || '')}</p>
+          <p class="m-card-meta">${DK.escapeHtml(meta)}</p>
           <div class="m-progress" role="progressbar" aria-label="${DK.escapeHtml(t('progressAria', { title: item.title }))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
             <i style="width:${progress}%"></i>
           </div>
           <div class="m-card-foot">
-            <div>
-              <span class="m-card-raised">${DK.formatCompact(item.raised_amount)}</span>
-              <span class="m-card-meta">${DK.escapeHtml(t('collected'))} · ${item.donor_count || 0} ${t('donatur')}</span>
+            <div class="m-card-sum">
+              <span class="m-card-raised">${DK.formatRupiah(item.raised_amount)}</span>
+              <span class="m-card-sub">${DK.escapeHtml(t('collected'))} · ${DK.escapeHtml(foot)}</span>
             </div>
-            ${facesMarkup(item)}
-          </div>
-          <div style="display:flex;gap:8px;margin-top:14px">
-            <a class="btn btn-primary" style="flex:1;padding:12px;font-size:.88rem" href="${href}#donasi">Donasi Sekarang</a>
-            <a class="btn btn-outline" style="padding:12px 16px;font-size:.88rem" href="${href}">Cerita</a>
+            <a class="btn btn-primary btn-sm" href="${href}#donasi">${DK.escapeHtml(t('Donasi'))}</a>
           </div>
         </div>
       </article>`;
@@ -126,11 +95,14 @@
 
   const renderPrograms = () => {
     if (!grid) return;
-    const matches = activeCategory === 'all' ? items : items.filter((item) => item.category === activeCategory);
+    const urgent = items.filter((item) => item.urgent || Number(item.featured_order) > 0).slice(0, 3);
+    const showUrgent = activeCategory === 'all' && urgent.length > 0;
+    const pool = showUrgent ? items.filter((item) => !urgent.includes(item)) : items;
+    const matches = activeCategory === 'all' ? pool : pool.filter((item) => item.category === activeCategory);
     const shown = expanded || activeCategory !== 'all' ? matches : matches.slice(0, PREVIEW);
 
-    grid.innerHTML = shown.map(cardMarkup).join('');
-    if (emptyState) emptyState.hidden = matches.length !== 0;
+    grid.innerHTML = shown.map((item) => cardMarkup(item)).join('');
+    if (emptyState) emptyState.hidden = (activeCategory === 'all' ? items : matches).length !== 0;
 
     const collapsible = activeCategory === 'all' && matches.length > PREVIEW;
     if (moreBtn) {
@@ -145,10 +117,9 @@
           + `<button type="button" class="link-btn" data-clear-category>${DK.escapeHtml(t('clearCategory'))}</button>`;
     }
 
-    const urgent = items.filter((item) => item.urgent || Number(item.featured_order) > 0).slice(0, 4);
     if (urgentWrap && urgentRail) {
-      urgentWrap.hidden = urgent.length === 0 || activeCategory !== 'all';
-      urgentRail.innerHTML = urgent.map(cardMarkup).join('');
+      urgentWrap.hidden = !showUrgent;
+      urgentRail.innerHTML = urgent.map((item) => cardMarkup(item, true)).join('');
     }
   };
 
@@ -238,13 +209,11 @@
     }
   };
 
-  loadImpact();
   loadCampaigns();
   loadVoices();
   loadPartners();
 
   document.addEventListener('dks:langchange', () => {
-    loadImpact();
     loadCampaigns();
     loadVoices();
     loadPartners();

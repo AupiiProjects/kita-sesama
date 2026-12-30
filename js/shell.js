@@ -52,7 +52,6 @@
     { group: 'Lainnya', items: [
       { href: 'kebijakan-privasi.html', label: 'Kebijakan privasi', icon: 'sh-shield' },
       { href: 'syarat-ketentuan.html', label: 'Syarat & ketentuan', icon: 'sh-lock' },
-      { href: 'admin.html', label: 'Dashboard pengelola', icon: 'sh-user' },
     ] },
   ];
 
@@ -102,11 +101,11 @@
         <button type="button" class="app-tab${page === NAV[1].id ? ' is-active' : ''}" data-go="${NAV[1].href}">
           <svg class="icon"><use href="#${NAV[1].icon}"/></svg>${t(NAV[1].label)}
         </button>
-        <button type="button" class="app-tab${page === NAV[2].id ? ' is-active' : ''}" data-go="${NAV[2].href}">
-          <svg class="icon"><use href="#${NAV[2].icon}"/></svg>${t(NAV[2].label)}
-        </button>
         <button type="button" class="app-tab-cta" data-open-donate>
           <span><svg class="icon"><use href="#sh-heart"/></svg></span>${t('Donasi')}
+        </button>
+        <button type="button" class="app-tab${page === NAV[2].id ? ' is-active' : ''}" data-go="${NAV[2].href}">
+          <svg class="icon"><use href="#${NAV[2].icon}"/></svg>${t(NAV[2].label)}
         </button>
         <button type="button" class="app-tab" data-open-sheet="menu">
           <svg class="icon"><use href="#sh-menu"/></svg>${t('Menu')}
@@ -230,18 +229,27 @@
 
   function resultCard(item) {
     const pct = DK.progressOf(item);
+    const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
     return `
-      <a class="m-card" href="program.html?slug=${encodeURIComponent(item.slug)}">
+      <article class="m-card">
+        <a class="m-card-media" href="${href}" tabindex="-1" aria-hidden="true">
+          <img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">
+        </a>
         <div class="m-card-body">
-          <h3>${DK.escapeHtml(item.title)}</h3>
-          <p class="m-card-loc"><svg class="icon"><use href="#sh-pin"/></svg>${DK.escapeHtml(item.location || '')} · ${t(DK.categoryLabel(item.category))}</p>
-          <div class="m-progress"><i style="width:${pct}%"></i></div>
+          <h3><a href="${href}">${DK.escapeHtml(item.title)}</a></h3>
+          <p class="m-card-meta">${DK.escapeHtml(`${t(DK.categoryLabel(item.category))}${item.location ? ` · ${item.location}` : ''}`)}</p>
+          <div class="m-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+            <i style="width:${pct}%"></i>
+          </div>
           <div class="m-card-foot">
-            <span class="m-card-raised">${DK.formatCompact(item.raised_amount)}</span>
-            <span class="m-card-meta">${item.donor_count || 0} ${t('donatur')}</span>
+            <div class="m-card-sum">
+              <span class="m-card-raised">${DK.formatRupiah(item.raised_amount)}</span>
+              <span class="m-card-sub">${item.donor_count || 0} ${t('donatur')}</span>
+            </div>
+            <a class="btn btn-primary btn-sm" href="${href}#donasi">${t('Donasi')}</a>
           </div>
         </div>
-      </a>`;
+      </article>`;
   }
 
   async function runSearch(term) {

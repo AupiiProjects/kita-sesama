@@ -543,7 +543,6 @@
     'Email kami': 'Email us',
     'Kebijakan privasi': 'Privacy policy',
     'Syarat & ketentuan': 'Terms & conditions',
-    'Dashboard pengelola': 'Manager dashboard',
     'Pilih bahasa': 'Choose language',
     'Bahasa Indonesia': 'Bahasa Indonesia',
     'Mode demo': 'Demo mode',
@@ -589,9 +588,6 @@
     'Berbuat Lebih': 'Do More',
     'Lihat program': 'View programs',
     'Lihat laporan': 'View reports',
-    'Total donasi terkumpul': 'Total donations raised',
-    'Lihat rincian': 'See the breakdown',
-    'Wilayah': 'Regions',
     'Salurkan sesuai kepedulianmu': 'Give to what you care about',
     'Enam bidang, satu laporan yang sama terbukanya.': 'Six fields, one equally open set of reports.',
     'Semua': 'All',
@@ -607,8 +603,10 @@
     'Rp 10.000 hari ini lebih berarti daripada menunggu nanti. Setiap rupiah tercatat dan dilaporkan.':
       'Rp 10,000 today means more than waiting for later. Every rupiah is recorded and reported.',
     'Tanya dulu via WhatsApp': 'Ask us on WhatsApp first',
-    'Menjaga Kemanusiaan, Merawat Kehidupan. Donasi disalurkan manual oleh pengelola dan dikonfirmasi lewat WhatsApp.':
-      'Protecting Humanity, Nurturing Life. Donations are distributed manually by the team and confirmed via WhatsApp.',
+    'Kami menjaga titipan kebaikan masyarakat supaya dikelola secara amanah dan terukur, lalu tumbuh jadi program kolaboratif yang berdampak panjang — dari lingkungan terdekat hingga lintas negara.':
+      'We safeguard what people entrust to us, managing it honestly and measurably until it grows into collaborative programs with lasting impact — from our immediate surroundings to beyond borders.',
+    'Donasi disalurkan manual oleh pengelola dan dikonfirmasi lewat WhatsApp.':
+      'Donations are distributed manually by our team and confirmed through WhatsApp.',
     'Privasi': 'Privacy',
     'Syarat': 'Terms',
     '— program, donasi, dan laporan di layar ini adalah contoh untuk pratinjau.':
@@ -634,7 +632,6 @@
     'Tutup formulir donasi': 'Close donation form',
     'Metode pembayaran yang didukung': 'Supported payment methods',
     'Bidang program': 'Program areas',
-    'Ringkasan dampak': 'Impact summary',
     'Pilih bidang program': 'Choose a program field',
     'Navigasi utama': 'Main navigation',
     'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
@@ -699,6 +696,7 @@
     showAllPrograms: ['Tampilkan semua program', 'Show all programs'],
     showFewerPrograms: ['Tampilkan lebih sedikit', 'Show fewer'],
     donatur: ['donatur', 'donors'],
+    urgentFlag: ['Mendesak', 'Urgent'],
     categoryShowing: ['Menampilkan program {cat}', 'Showing {cat} programs'],
     clearCategory: ['lihat semua kategori', 'view all categories'],
   };
