@@ -878,12 +878,12 @@ body.app-mobile .cd-sub {
 body.app-mobile .cd-sub > span { display: inline-flex; align-items: center; gap: 5px; }
 body.app-mobile .cd-sub .icon { width: 14px; height: 14px; color: var(--blue-600); }
 
-body.app-mobile .cd-progress { position: relative; margin-top: 20px; }
+body.app-mobile .cd-progress { position: relative; margin-top: 34px; }
 body.app-mobile .cd-progress .progress { height: 6px; background: var(--blue-100); }
 body.app-mobile .cd-progress .progress span { background: linear-gradient(90deg, var(--blue-600), #0B84FF); }
 body.app-mobile .cd-percent {
   position: absolute;
-  top: -13px;
+  top: -28px;
   left: 0;
   z-index: 1;
   padding: 3px 9px;
@@ -897,20 +897,18 @@ body.app-mobile .cd-percent {
   white-space: nowrap;
   transform: translateX(-50%);
 }
-/* Ekor gelembung: js/program.js menggeser left supaya selalu di ujung biru. */
+/* Ekor menunjuk ke bawah; js/program.js menggeser left supaya selalu di ujung biru. */
 body.app-mobile .cd-percent::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -3px;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  background: var(--blue-600);
-  border-right: 2px solid #fff;
-  border-bottom: 2px solid #fff;
-  border-bottom-right-radius: 3px;
-  transform: rotate(45deg);
+  bottom: -6px;
+  margin-left: -5px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--blue-600);
 }
 
 body.app-mobile .cd-stats {
