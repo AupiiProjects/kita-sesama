@@ -44,6 +44,12 @@
     over_disbursed: 'Jumlah penyaluran melebihi dana terkumpul program. Periksa kembali nominalnya.',
     too_many_featured: 'Campaign teratas maksimal 3. Lepas salah satu dulu.',
     http_413: 'Ukuran data terlalu besar.',
+    confirm_email: 'Akun admin sudah dibuat, tapi Supabase masih minta konfirmasi email. '
+      + 'Matikan "Confirm email" di Authentication → Providers → Email, lalu ulangi.',
+    reauth_required: 'Supabase meminta verifikasi ulang untuk perubahan ini. '
+      + 'Keluar dari dashboard, masuk lagi, lalu coba sekali lagi.',
+    backend_unavailable: 'Dasbor data belum terhubung. Jalankan supabase/schema.sql di Supabase SQL Editor, lalu muat halaman ini.',
+    schema_missing: 'Tabel data belum ada di Supabase. Jalankan supabase/schema.sql di SQL Editor, lalu muat halaman ini.',
   };
 
   const errorText = (error) => MESSAGES[error?.code] || 'Terjadi kesalahan. Silakan coba lagi.';
@@ -1495,7 +1501,8 @@
     button.disabled = true;
     try {
       const res = await DK.request('/api/admin/sessions/revoke-others', { method: 'POST' });
-      toast(res.revoked ? `${res.revoked} sesi lain berhasil dikeluarkan.` : 'Tidak ada sesi lain yang aktif.');
+      toast(res.revoked === null ? 'Sesi lain sudah dikeluarkan.'
+        : (res.revoked ? `${res.revoked} sesi lain berhasil dikeluarkan.` : 'Tidak ada sesi lain yang aktif.'));
     } catch (error) {
       toast(errorText(error));
     } finally {

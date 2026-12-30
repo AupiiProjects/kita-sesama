@@ -1,0 +1,239 @@
+-- Skema DariKitaUntukSesama untuk Supabase (Postgres).
+-- Jalankan seluruh isi file ini di: Supabase → SQL Editor → New query → Run.
+-- Bisa dijalankan ulang (idempotent) tanpa menghapus data.
+
+-- ============================================================
+-- 1. TABEL
+-- ============================================================
+
+create table if not exists public.campaigns (
+  id             uuid primary key default gen_random_uuid(),
+  slug           text not null unique default '',
+  title          text not null default '',
+  category       text not null default 'kemanusiaan',
+  location       text not null default '',
+  excerpt        text not null default '',
+  story          text not null default '',
+  appeal         text not null default '',
+  image_url      text not null default '',
+  target_amount  bigint not null default 0,
+  raised_amount  bigint not null default 0,
+  donor_count    integer not null default 0,
+  deadline       text,
+  status         text not null default 'draft',
+  urgent         boolean not null default false,
+  featured_order integer,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+create index if not exists campaigns_status_created_idx on public.campaigns (status, created_at desc);
+create index if not exists campaigns_featured_idx on public.campaigns (featured_order);
+
+create table if not exists public.donations (
+  id          uuid primary key default gen_random_uuid(),
+  campaign_id uuid references public.campaigns (id) on delete set null,
+  donor_name  text not null default '',
+  amount      bigint not null default 0,
+  method      text not null default 'gopay',
+  note        text not null default '',
+  status      text not null default 'pending',
+  donated_at  timestamptz not null default now(),
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists donations_campaign_idx on public.donations (campaign_id);
+create index if not exists donations_donated_idx on public.donations (donated_at desc);
+
+create table if not exists public.disbursements (
+  id             uuid primary key default gen_random_uuid(),
+  campaign_id    uuid references public.campaigns (id) on delete set null,
+  purpose        text not null default '',
+  narrative      text not null default '',
+  -- JSON string: [{"url":"…","kind":"image|pdf","label":"…"}]
+  proofs         text not null default '[]',
+  amount         bigint not null default 0,
+  beneficiaries  integer not null default 0,
+  status         text not null default 'distributed',
+  distributed_at text not null default '',
+  created_at     timestamptz not null default now()
+);
+
+create index if not exists disbursements_campaign_idx on public.disbursements (campaign_id);
+create index if not exists disbursements_date_idx on public.disbursements (distributed_at desc);
+
+create table if not exists public.partners (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null default '',
+  image_url  text not null default '',
+  website    text not null default '',
+  note       text not null default '',
+  sort_order integer not null default 0,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.testimonials (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null default '',
+  role       text not null default '',
+  quote      text not null default '',
+  image_url  text not null default '',
+  sort_order integer not null default 0,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Penghubung akun Supabase Auth ↔ hak kelola. Bukan tempat menyimpan password.
+create table if not exists public.admins (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  name       text not null default '',
+  email      text not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- ============================================================
+-- 2. HAK AKSES PER PERAN, LALU SIAPA YANG BOLEH MENGUBAH DATA
+-- ============================================================
+
+-- Tanpa GRANT ini, PostgREST menolak bahkan sebelum RLS dinilai (error 42501).
+-- RLS di bawah tetap yang menentukan baris mana yang terlihat, jadi memberi
+-- select ke anon tidak membuat data draft atau donasi belum terverifikasi bocor.
+grant usage on schema public to anon, authenticated;
+
+grant select on public.campaigns, public.donations, public.disbursements,
+  public.partners, public.testimonials to anon, authenticated;
+
+-- Dashboard menyimpan data dengan peran authenticated. Tanpa grant ini, simpan program
+-- gagal walau policy campaigns_write sudah mengizinkan admin (42501 lagi).
+grant insert, update, delete on public.campaigns, public.donations, public.disbursements,
+  public.partners, public.testimonials to authenticated;
+
+-- Tabel admins sengaja tidak bisa dibaca anon sama sekali; halaman login memakai
+-- fungsi admin_exists() di bawah. Admin hanya butuh select + update atas barisnya.
+grant select, update on public.admins to authenticated;
+
+-- security definer + search_path tetap: tanpa ini policy admins akan membaca
+-- dirinya sendiri lewat RLS dan PostgreSQL menolak query karena rekursi.
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins a where a.user_id = auth.uid());
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- Dipakai halaman login: cukup tahu sudah ada admin atau belum, tanpa membocorkan email.
+create or replace function public.admin_exists()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins);
+$$;
+
+revoke all on function public.admin_exists() from public;
+grant execute on function public.admin_exists() to anon, authenticated;
+
+-- Admin pertama dibuat lewat fungsi ini, bukan lewat insert biasa. Insert langsung akan
+-- memberi hak admin kepada siapa pun yang bisa mendaftar akun Supabase.
+create or replace function public.bootstrap_admin(new_user_id uuid, new_name text, new_email text)
+returns void
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if exists (select 1 from public.admins) then
+    raise exception 'already_initialized';
+  end if;
+  if new_user_id is null or new_user_id <> auth.uid() then
+    raise exception 'unauthorized';
+  end if;
+  insert into public.admins (user_id, name, email)
+  values (new_user_id, left(coalesce(new_name, ''), 80), lower(left(coalesce(new_email, ''), 160)))
+  on conflict (user_id) do nothing;
+end;
+$$;
+
+revoke all on function public.bootstrap_admin(uuid, text, text) from public;
+grant execute on function public.bootstrap_admin(uuid, text, text) to authenticated;
+
+alter table public.campaigns     enable row level security;
+alter table public.donations     enable row level security;
+alter table public.disbursements enable row level security;
+alter table public.partners      enable row level security;
+alter table public.testimonials  enable row level security;
+alter table public.admins        enable row level security;
+
+drop policy if exists campaigns_read on public.campaigns;
+create policy campaigns_read on public.campaigns
+  for select using (status = 'published' or public.is_admin());
+
+drop policy if exists campaigns_write on public.campaigns;
+create policy campaigns_write on public.campaigns
+  for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists donations_read on public.donations;
+create policy donations_read on public.donations
+  for select using (status = 'verified' or public.is_admin());
+
+drop policy if exists donations_write on public.donations;
+create policy donations_write on public.donations
+  for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists disbursements_read on public.disbursements;
+create policy disbursements_read on public.disbursements
+  for select using (status = 'distributed' or public.is_admin());
+
+drop policy if exists disbursements_write on public.disbursements;
+create policy disbursements_write on public.disbursements
+  for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists partners_read on public.partners;
+create policy partners_read on public.partners
+  for select using (is_active or public.is_admin());
+
+drop policy if exists partners_write on public.partners;
+create policy partners_write on public.partners
+  for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists testimonials_read on public.testimonials;
+create policy testimonials_read on public.testimonials
+  for select using (is_active or public.is_admin());
+
+drop policy if exists testimonials_write on public.testimonials;
+create policy testimonials_write on public.testimonials
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- Admin hanya boleh melihat daftar admin; promosi dilakukan lewat SQL manual.
+drop policy if exists admins_read on public.admins;
+create policy admins_read on public.admins
+  for select using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists admins_write on public.admins;
+create policy admins_write on public.admins
+  for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- ============================================================
+-- 3. WADAH GAMBAR (Storage)
+-- ============================================================
+
+insert into storage.buckets (id, name, public)
+values ('media', 'media', true)
+on conflict (id) do nothing;
+
+drop policy if exists media_public_read on storage.objects;
+create policy media_public_read on storage.objects
+  for select using (bucket_id = 'media');
+
+drop policy if exists media_admin_write on storage.objects;
+create policy media_admin_write on storage.objects
+  for all to authenticated
+  using (bucket_id = 'media' and public.is_admin())
+  with check (bucket_id = 'media' and public.is_admin());
