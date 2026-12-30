@@ -419,8 +419,8 @@
       'Contact us via WhatsApp or email before the funds are distributed. We will check the donation status and explain the next steps under the Terms & Conditions.',
     'Bagaimana cara memastikan ini situs resmi?':
       'How do I make sure this is the official site?',
-    'Situs resmi hanya dari-kita-untuk-sesama-igpy6fyrs08.qoder.website. Laporkan tautan, nomor, atau rekening lain yang mengatasnamakan DariKitaUntukSesama ke hello@darikitauntuk-sesama.id.':
-      'The official site is only dari-kita-untuk-sesama-igpy6fyrs08.qoder.website. Report any other link, number, or account using the DariKitaUntukSesama name to hello@darikitauntuk-sesama.id.',
+    'Situs resmi hanya www.kita-sesama.com. Laporkan tautan, nomor, atau rekening lain yang mengatasnamakan DariKitaUntukSesama ke hello@darikitauntuk-sesama.id.':
+      'The official site is only www.kita-sesama.com. Report any other link, number, or account using the DariKitaUntukSesama name to hello@darikitauntuk-sesama.id.',
     'Bagaimana DariKitaUntukSesama mengelola data yang kamu berikan saat berdonasi dan mengunjungi situs ini.':
       'How DariKitaUntukSesama handles the data you provide when donating and visiting this site.',
     'Data yang kami kumpulkan':
@@ -491,8 +491,8 @@
       'The name, logo, text, and photos on this site belong to DariKitaUntukSesama or the parties who granted permission. Content may not be reused for commercial purposes without written permission.',
     'Situs resmi dan penipuan':
       'Official site and fraud',
-    'Situs resmi hanya dari-kita-untuk-sesama-igpy6fyrs08.qoder.website. Waspadai pihak yang mengatasnamakan yayasan melalui tautan, nomor, atau rekening lain, dan laporkan ke hello@darikitauntuk-sesama.id.':
-      'The official site is only dari-kita-untuk-sesama-igpy6fyrs08.qoder.website. Be wary of parties using the foundation’s name through other links, numbers, or accounts, and report them to hello@darikitauntuk-sesama.id.',
+    'Situs resmi hanya www.kita-sesama.com. Waspadai pihak yang mengatasnamakan yayasan melalui tautan, nomor, atau rekening lain, dan laporkan ke hello@darikitauntuk-sesama.id.':
+      'The official site is only www.kita-sesama.com. Be wary of parties using the foundation’s name through other links, numbers, or accounts, and report them to hello@darikitauntuk-sesama.id.',
     'Batasan tanggung jawab':
       'Limitation of liability',
     'Situs disediakan apa adanya. Kami berupaya menjaga ketersediaan dan keakuratan catatan, tetapi tidak bertanggung jawab atas gangguan teknis atau kerugian yang timbul di luar kendali kami.':

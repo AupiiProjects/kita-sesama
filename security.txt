@@ -2,5 +2,5 @@ Contact: mailto:hello@darikitauntuk-sesama.id
 Contact: https://wa.me/6287720546507
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: id, en
-Canonical: https://dari-kita-untuk-sesama-igpy6fyrs08.qoder.website/security.txt
-Policy: https://dari-kita-untuk-sesama-igpy6fyrs08.qoder.website/about.html
+Canonical: https://www.kita-sesama.com/security.txt
+Policy: https://www.kita-sesama.com/about.html

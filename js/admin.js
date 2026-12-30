@@ -132,7 +132,7 @@
     $('#authLead').textContent = 'Halaman ini hanya salinan tampilan tanpa server.';
     const notice = $('#mirrorNotice');
     if (!notice) return;
-    const official = (window.DKS_CONFIG && window.DKS_CONFIG.siteUrl) || '';
+    const official = (window.DKS_CONFIG && window.DKS_CONFIG.backendUrl) || '';
     const link = $('#mirrorNoticeLink');
     if (official && link) {
       link.href = official.replace(/\/+$/, '') + '/admin.html';

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://dari-kita-untuk-sesama-igpy6fyrs08.qoder.website/sitemap.xml
+Sitemap: https://www.kita-sesama.com/sitemap.xml
