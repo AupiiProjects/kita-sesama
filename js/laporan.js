@@ -13,8 +13,13 @@
 
   const listEl = $('#reportList');
   const noteEl = $('#reportNote');
+  const filterEl = $('#reportFilter');
+  const moreEl = $('#reportMoreBtn');
+  const PREVIEW = 4;
   let recap = null;
   let items = null;
+  let activeCat = 'all';
+  let showAll = false;
   let highlighted = false;
 
   const fmtNumber = (value) => Number(value || 0).toLocaleString(locale());
@@ -39,6 +44,7 @@
   const cardMarkup = (item) => {
     const progress = DK.progressOf(item);
     const finished = isFinished(item.deadline);
+    const aria = window.DKI18n ? t('progressAria', { title: item.title }) : '';
     return `
       <article class="report-card" data-report-slug="${DK.escapeHtml(item.slug)}">
         <div class="report-card-head">
@@ -47,16 +53,20 @@
         </div>
         <h3><a href="${programUrl(item.slug)}">${DK.escapeHtml(item.title)}</a></h3>
         <p class="report-card-meta">${DK.escapeHtml(item.location || 'Indonesia')} &bull; ${DK.escapeHtml(t('donors', { n: fmtNumber(item.donor_count) }))}</p>
-        <div class="report-figures">
-          <div><span>${DK.escapeHtml(t('collected'))}</span><strong>${DK.formatRupiah(item.raised_amount)}</strong></div>
-          <div class="is-orange"><span>${DK.escapeHtml(t('recapDisbursed'))}</span><strong>${DK.formatRupiah(item.disbursed_amount)}</strong></div>
-          <div><span>${DK.escapeHtml(t('target'))}</span><strong>${DK.formatRupiah(item.target_amount)}</strong></div>
-        </div>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+        <div class="progress" role="progressbar" aria-label="${DK.escapeHtml(aria)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
           <span style="width:${progress}%"></span>
         </div>
+        <div class="report-sum">
+          <div>
+            <strong>${DK.escapeHtml(DK.formatRupiah(item.raised_amount))}</strong>
+            <span>${DK.escapeHtml(t('collected'))} &middot; ${DK.escapeHtml(t('fundedFrom', { n: progress, target: DK.formatRupiah(item.target_amount) }))}</span>
+          </div>
+          <div class="is-orange">
+            <strong>${DK.escapeHtml(DK.formatRupiah(item.disbursed_amount))}</strong>
+            <span>${DK.escapeHtml(t('recapDisbursed'))}</span>
+          </div>
+        </div>
         <div class="report-card-foot">
-          <strong>${DK.escapeHtml(t('funded', { n: progress }))}</strong>
           <a href="${programUrl(item.slug)}">${DK.escapeHtml(t('reportView'))} &rarr;</a>
         </div>
       </article>`;
@@ -118,6 +128,20 @@
     </div>`;
   };
 
+  const renderFilter = (list) => {
+    if (!filterEl) return;
+    const present = Object.keys(DK.CATEGORY_LABELS).filter((key) => list.some((item) => item.category === key));
+    if (present.length < 2) {
+      filterEl.hidden = true;
+      filterEl.innerHTML = '';
+      return;
+    }
+    filterEl.hidden = false;
+    filterEl.innerHTML = [`<button type="button" class="rf-chip${activeCat === 'all' ? ' is-on' : ''}" data-report-filter="all">Semua</button>`]
+      .concat(present.map((key) => `<button type="button" class="rf-chip${activeCat === key ? ' is-on' : ''}" data-report-filter="${DK.escapeHtml(key)}">${DK.escapeHtml(catLabel(key))}</button>`))
+      .join('');
+  };
+
   const render = () => {
     if (!items) return;
     const active = items.filter((item) => !isFinished(item.deadline));
@@ -133,12 +157,27 @@
       date: new Date().toLocaleDateString(isEn() ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
     });
 
-    listEl.innerHTML = items.map(cardMarkup).join('');
+    const matches = activeCat === 'all' ? items : items.filter((item) => item.category === activeCat);
+    if (slugParam && !showAll) {
+      const index = matches.findIndex((item) => item.slug === slugParam);
+      if (index >= PREVIEW) showAll = true;
+    }
+    const shown = showAll ? matches : matches.slice(0, PREVIEW);
+
+    renderFilter(items);
+    listEl.innerHTML = shown.map(cardMarkup).join('');
+
+    if (moreEl) {
+      moreEl.hidden = matches.length <= PREVIEW;
+      moreEl.textContent = t(showAll ? 'showFewerPrograms' : 'showAllPrograms');
+    }
+
     if (!items.length) {
       noteEl.hidden = false;
       noteEl.textContent = t('reportEmpty');
     } else {
-      noteEl.hidden = true;
+      noteEl.hidden = matches.length !== 0;
+      noteEl.textContent = matches.length ? '' : t('reportEmpty');
     }
 
     if (slugParam) {
@@ -153,6 +192,18 @@
       }
     }
   };
+
+  if (filterEl) {
+    filterEl.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-report-filter]');
+      if (!chip) return;
+      activeCat = chip.dataset.reportFilter;
+      showAll = false;
+      render();
+    });
+  }
+
+  if (moreEl) moreEl.addEventListener('click', () => { showAll = !showAll; render(); });
 
   const renderRecap = () => {
     if (!recap) return;

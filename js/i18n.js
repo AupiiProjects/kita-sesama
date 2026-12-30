@@ -51,7 +51,6 @@
     'Wilayah Terdampak': 'Regions reached',
     'Yayasan berbadan hukum': 'Legally established foundation',
     'Laporan penyaluran terbuka': 'Open distribution reports',
-    'Donasi diverifikasi admin': 'Donations verified by admin',
 
     /* Categories */
     'Bidang Program Unggulan': 'Focus Areas',
@@ -141,23 +140,7 @@
       'Companies, communities, and institutions that help us deliver the programs.',
 
     /* Transparency */
-    'Transparansi & Akuntabilitas': 'Transparency & Accountability',
-    'Kepercayaan dibangun dari keterbukaan': 'Trust is built on openness',
-    'Donatur berhak tahu ke mana dana mengalir. Karena itu setiap donasi dicatat, diverifikasi, dan dilaporkan secara terbuka.':
-      'Donors deserve to know where funds go. Every donation is recorded, verified, and reported openly.',
-    'Legalitas yang jelas': 'Clear legal standing',
-    'Program dikelola oleh yayasan berbadan hukum. Dokumen legalitas tersedia dan dapat ditunjukkan kepada donatur maupun calon mitra.':
-      'Programs are managed by a legally established foundation. Legal documents are available to donors and prospective partners.',
     'Profil yayasan': 'Foundation profile',
-    'Laporan penyaluran publik': 'Public distribution reports',
-    'Setiap program memiliki catatan penerima manfaat dan bukti penyaluran yang dirangkum dalam laporan berkala dan dapat diakses siapa saja.':
-      'Each program keeps beneficiary records and distribution evidence, summarized in periodic reports open to anyone.',
-    'Lihat laporan dampak': 'View impact reports',
-    'Donasi diverifikasi admin': 'Donations verified by admin',
-    'Setiap donasi dicocokkan dengan bukti transfer sebelum dicatat. Angka pada halaman ini mencerminkan dana yang benar-benar masuk.':
-      'Every donation is matched against transfer proof before it is recorded. The figures on this page reflect funds actually received.',
-    'Cara berdonasi': 'How to donate',
-    'Lihat laporan per program': 'View the per-program report',
     'Prinsip kami': 'Our principles',
     'Setiap rupiah harus bisa dipertanggungjawabkan.': 'Every rupiah must be accountable.',
     'Kami tidak menggabungkan dana antarprogram tanpa catatan. Donasi masuk per program, diverifikasi admin, lalu dilaporkan kepada publik — termasuk ketika ada dana yang belum tersalurkan.':
@@ -321,8 +304,8 @@
     'Program yang sedang berjalan': 'Programs currently running',
     'Rincian program': 'Program details',
     'Laporan per program': 'Report by program',
-    'Setiap program memiliki target dan catatan donasi sendiri. Pilih program untuk melihat cerita lengkap dan status penyalurannya.':
-      'Each program has its own goal and donation records. Choose a program to see its full story and distribution status.',
+    'Pilih program untuk melihat cerita lengkap dan status penyalurannya.':
+      'Open a program to see its full story and distribution status.',
     'Cara kami melaporkan': 'How we report',
     'Dari donasi menjadi laporan': 'From donation to report',
     'Kami tidak menyalurkan dana tanpa catatan. Setiap tahap punya bukti, dan ringkasannya bisa dicek di halaman ini tanpa perlu mendaftar.':
@@ -646,9 +629,9 @@
     noDeadline: ['Tanpa batas waktu', 'No deadline'],
     finished: ['Program selesai', 'Program completed'],
     funded: ['{n}% tercapai', '{n}% funded'],
+    fundedFrom: ['{n}% dari {target}', '{n}% of {target}'],
     progressAria: ['Progres donasi {title}', 'Donation progress: {title}'],
     collected: ['Terkumpul', 'Raised'],
-    target: ['Target', 'Goal'],
     defaultCampaign: ['Program pilihan', 'Selected program'],
     copyGopay: ['Salin nomor GoPay', 'Copy GoPay number'],
     copied: ['Nomor tersalin', 'Number copied'],

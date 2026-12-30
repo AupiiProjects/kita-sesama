@@ -153,37 +153,6 @@
     renderPrograms();
   };
 
-  /* ---------- Kutipan ---------- */
-
-  const voiceGrid = $('#voiceGrid');
-  const voiceSection = $('#voicesWrap');
-
-  const voiceMarkup = (item) => `
-    <figure class="m-voice">
-      <blockquote>&ldquo;${DK.escapeHtml(item.quote)}&rdquo;</blockquote>
-      <figcaption>
-        ${item.image_url
-          ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy" width="38" height="38">`
-          : `<span class="m-faces"><b>${DK.escapeHtml(initials(item.name))}</b></span>`}
-        <span>
-          <span class="m-voice-name">${DK.escapeHtml(item.name)}</span><br>
-          ${item.role ? `<span class="m-voice-role">${DK.escapeHtml(item.role)}</span>` : ''}
-        </span>
-      </figcaption>
-    </figure>`;
-
-  const loadVoices = async () => {
-    if (!voiceGrid) return;
-    try {
-      const data = await DK.request('/api/testimonials');
-      const list = Array.isArray(data?.items) ? data.items : [];
-      voiceGrid.innerHTML = list.map(voiceMarkup).join('');
-      if (voiceSection) voiceSection.hidden = list.length === 0;
-    } catch {
-      if (voiceSection) voiceSection.hidden = true;
-    }
-  };
-
   /* ---------- Mitra ---------- */
 
   const partnerSection = $('#mitra');
@@ -210,12 +179,10 @@
   };
 
   loadCampaigns();
-  loadVoices();
   loadPartners();
 
   document.addEventListener('dks:langchange', () => {
     loadCampaigns();
-    loadVoices();
     loadPartners();
   });
 })();

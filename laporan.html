@@ -129,10 +129,12 @@
             <span class="eyebrow">Rincian program</span>
             <h2 id="reportListTitle">Laporan per program</h2>
           </div>
-          <p class="section-lead">Setiap program memiliki target dan catatan donasi sendiri. Pilih program untuk melihat cerita lengkap dan status penyalurannya.</p>
+          <p class="section-lead">Pilih program untuk melihat cerita lengkap dan status penyalurannya.</p>
         </div>
 
+        <div class="report-filter" id="reportFilter" role="group" aria-label="Filter kategori program" hidden></div>
         <div class="report-grid" id="reportList" aria-live="polite"></div>
+        <p class="report-more"><button type="button" class="btn btn-outline btn-sm" id="reportMoreBtn" hidden></button></p>
         <p class="report-note" id="reportNote" hidden></p>
       </div>
     </section>
@@ -178,48 +180,7 @@
       </div>
     </section>
 
-    <section class="section transparency" id="transparansi" aria-labelledby="transparansiTitle">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Transparansi &amp; Akuntabilitas</span>
-            <h2 id="transparansiTitle">Kepercayaan dibangun dari keterbukaan</h2>
-          </div>
-          <p class="section-lead">Donatur berhak tahu ke mana dana mengalir. Karena itu setiap donasi dicatat, diverifikasi, dan dilaporkan secara terbuka.</p>
-        </div>
-
-        <div class="transparency-grid">
-          <article class="transparency-card">
-            <span class="transparency-icon"><svg class="icon"><use href="#icon-shield"/></svg></span>
-            <h3>Legalitas yang jelas</h3>
-            <p>Program dikelola oleh yayasan berbadan hukum. Dokumen legalitas tersedia dan dapat ditunjukkan kepada donatur maupun calon mitra.</p>
-            <a class="transparency-link" href="about.html">Profil yayasan
-              <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-            </a>
-          </article>
-
-          <article class="transparency-card">
-            <span class="transparency-icon"><svg class="icon"><use href="#icon-doc"/></svg></span>
-            <h3>Laporan penyaluran publik</h3>
-            <p>Setiap program memiliki catatan penerima manfaat dan bukti penyaluran yang dirangkum dalam laporan berkala dan dapat diakses siapa saja.</p>
-            <a class="transparency-link" href="#reportListTitle">Lihat laporan per program
-              <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-            </a>
-          </article>
-
-          <article class="transparency-card">
-            <span class="transparency-icon"><svg class="icon"><use href="#icon-chart"/></svg></span>
-            <h3>Donasi diverifikasi admin</h3>
-            <p>Setiap donasi dicocokkan dengan bukti transfer sebelum dicatat. Angka pada halaman ini mencerminkan dana yang benar-benar masuk.</p>
-            <a class="transparency-link" href="faq.html#cara-donasi">Cara berdonasi
-              <svg class="icon"><use href="#icon-arrow-up-right"/></svg>
-            </a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="reportFlowTitle">
+    <section class="section transparency" id="transparansi" aria-labelledby="reportFlowTitle">
       <div class="container">
         <div class="transparency-panel">
           <div class="transparency-copy">
