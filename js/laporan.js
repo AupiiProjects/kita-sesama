@@ -33,7 +33,7 @@
 
   const initial = (name) => (String(name || '?').trim().charAt(0) || '?').toUpperCase();
 
-  const programUrl = (slug) => `program.html?slug=${encodeURIComponent(slug || '')}`;
+  const programUrl = (slug) => `program?slug=${encodeURIComponent(slug || '')}`;
 
   const isFinished = (deadline) => {
     if (!deadline) return false;

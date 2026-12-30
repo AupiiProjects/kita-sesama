@@ -50,7 +50,7 @@
 
   const cardMarkup = (item, urgentFlag = false) => {
     const progress = DK.progressOf(item);
-    const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
+    const href = `program?slug=${encodeURIComponent(item.slug)}`;
     const days = daysText(item.deadline);
     const meta = [catLabel(item.category), item.location].filter(Boolean).join(' · ');
     const foot = [`${item.donor_count || 0} ${t('donatur')}`, days].filter(Boolean).join(' · ');

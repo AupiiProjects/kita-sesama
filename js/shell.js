@@ -33,25 +33,25 @@
 </svg>`;
 
   const NAV = [
-    { id: 'beranda', href: 'index.html', label: 'Beranda', icon: 'sh-home' },
-    { id: 'program', href: 'program.html', label: 'Program', icon: 'sh-grid' },
-    { id: 'laporan', href: 'laporan.html', label: 'Laporan', icon: 'sh-chart' },
+    { id: 'beranda', href: './', label: 'Beranda', icon: 'sh-home' },
+    { id: 'program', href: 'program', label: 'Program', icon: 'sh-grid' },
+    { id: 'laporan', href: 'laporan', label: 'Laporan', icon: 'sh-chart' },
   ];
 
   const MENU = [
     { group: 'Jelajah', items: [
-      { href: 'program.html', label: 'Semua program', icon: 'sh-grid' },
-      { href: 'laporan.html', label: 'Laporan & transparansi', icon: 'sh-chart' },
-      { href: 'about.html', label: 'Tentang kami', icon: 'sh-info' },
-      { href: 'faq.html', label: 'FAQ & cara donasi', icon: 'sh-doc' },
+      { href: 'program', label: 'Semua program', icon: 'sh-grid' },
+      { href: 'laporan', label: 'Laporan & transparansi', icon: 'sh-chart' },
+      { href: 'about', label: 'Tentang kami', icon: 'sh-info' },
+      { href: 'faq', label: 'FAQ & cara donasi', icon: 'sh-doc' },
     ] },
     { group: 'Hubungi', items: [
       { href: 'https://wa.me/6287720546507', label: 'WhatsApp: +62 877 2054 6507', icon: 'sh-wa', ext: true },
       { href: 'mailto:aupii.projects@gmail.com', label: 'Email kami', icon: 'sh-mail' },
     ] },
     { group: 'Lainnya', items: [
-      { href: 'kebijakan-privasi.html', label: 'Kebijakan privasi', icon: 'sh-shield' },
-      { href: 'syarat-ketentuan.html', label: 'Syarat & ketentuan', icon: 'sh-lock' },
+      { href: 'kebijakan-privasi', label: 'Kebijakan privasi', icon: 'sh-shield' },
+      { href: 'syarat-ketentuan', label: 'Syarat & ketentuan', icon: 'sh-lock' },
     ] },
   ];
 
@@ -79,7 +79,7 @@
     frame.insertAdjacentHTML('afterbegin', `
       <header class="app-top">
         <div class="app-top-row">
-          <a class="app-brand" href="index.html" aria-label="DariKitaUntukSesama">
+          <a class="app-brand" href="./" aria-label="DariKitaUntukSesama">
             <span class="app-brand-mark" aria-hidden="true">DK</span>
           </a>
           <div class="app-top-actions">
@@ -216,7 +216,7 @@
 
   function resultCard(item) {
     const pct = DK.progressOf(item);
-    const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
+    const href = `program?slug=${encodeURIComponent(item.slug)}`;
     return `
       <article class="m-card">
         <a class="m-card-media" href="${href}" tabindex="-1" aria-hidden="true">
@@ -302,7 +302,7 @@
 
     if (!document.getElementById('donateModal') && event.target.closest('[data-open-donate]')) {
       event.preventDefault();
-      window.location.href = 'program.html';
+      window.location.href = 'program';
       return;
     }
 

@@ -153,7 +153,7 @@
 
     const history = gifts.length
       ? gifts.slice(0, 6).map((gift) => `
-          <a class="menu-item" href="program.html?slug=${encodeURIComponent(gift.slug || '')}">
+          <a class="menu-item" href="program?slug=${encodeURIComponent(gift.slug || '')}">
             <svg class="icon"><use href="#sh-heart"/></svg>
             <span>${DK.escapeHtml(gift.campaign || t('Program pilihan'))}<br>
               <span class="m-card-meta">${new Date(gift.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>

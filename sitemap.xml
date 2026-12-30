@@ -7,31 +7,31 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.kita-sesama.com/about.html</loc>
+    <loc>https://www.kita-sesama.com/about</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.kita-sesama.com/laporan.html</loc>
+    <loc>https://www.kita-sesama.com/laporan</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kita-sesama.com/faq.html</loc>
+    <loc>https://www.kita-sesama.com/faq</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kita-sesama.com/kebijakan-privasi.html</loc>
+    <loc>https://www.kita-sesama.com/kebijakan-privasi</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://www.kita-sesama.com/syarat-ketentuan.html</loc>
+    <loc>https://www.kita-sesama.com/syarat-ketentuan</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>

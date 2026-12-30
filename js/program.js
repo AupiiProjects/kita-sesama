@@ -22,13 +22,13 @@
   let donorBusy = false;
   let payouts = [];
 
-  const goToPrograms = () => window.location.replace('index.html#program');
+  const goToPrograms = () => window.location.replace('./#program');
 
   /* ---------- Daftar semua program (halaman tanpa ?slug=) ---------- */
 
   const listCard = (item) => {
     const progress = DK.progressOf(item);
-    const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
+    const href = `program?slug=${encodeURIComponent(item.slug)}`;
     const meta = [catLabel(item.category), item.location].filter(Boolean).join(' · ');
     const foot = [`${item.donor_count || 0} ${t('donatur')}`, daysText(item.deadline)].filter(Boolean).join(' · ');
     return `
@@ -375,7 +375,7 @@
     shareButton.dataset.title = item.title;
     setShareLabel(shareButton, t('share'));
 
-    const reportUrl = `laporan.html?slug=${encodeURIComponent(item.slug)}`;
+    const reportUrl = `laporan?slug=${encodeURIComponent(item.slug)}`;
     $$('[data-report-link]').forEach((link) => { link.href = reportUrl; });
 
     $('#detailContent').hidden = false;

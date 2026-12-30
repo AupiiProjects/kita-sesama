@@ -22,17 +22,35 @@ js/donate.js          formulir donasi + instruksi GoPay + konfirmasi WhatsApp
 js/api.js             pemanggil Supabase (PostgREST, GoTrue, Storage)
 js/i18n.js            teks Indonesia/Inggris
 supabase/schema.sql   tabel, Row Level Security, dan bucket Storage
+vercel.json           alamat bersih tanpa .html (cleanUrls)
 functions/            backend lama Qoder Sites, sudah tidak dipakai
 ```
 
 ## Jalankan lokal
 
-Buka `index.html` di browser, atau serve folder ini:
+Semua tautan ditulis tanpa `.html` (`program`, `laporan`, `admin`). Hanya Vercel yang
+mengerti alamat itu; server file biasa tidak bisa. Jadi uji tampilan lewat
+`https://www.kita-sesama.com`, bukan dengan membuka berkas di laptop.
 
-```bash
-python -m http.server 8123
-# lalu buka http://127.0.0.1:8123
-```
+Kalau terpaksa menelusuri berkas langsung (`index.html` dua klik), halaman pertama
+terbuka tapi tautan menunya kosong, dan `python -m http.server` menjawab 404 untuk
+`/program`. Tulis alamat lengkapnya manual: `http://127.0.0.1:8123/program.html`.
+
+## Alamat tanpa .html
+
+`vercel.json` berisi `cleanUrls: true` dan `trailingSlash: false`:
+
+- `https://www.kita-sesama.com/` = beranda, `/program` = daftar program,
+  `/program?slug=nama-program` = cerita satu program, `/admin` = dashboard.
+- Alamat lama yang masih berakhiran `.html` tidak mati: Vercel mengirim
+  pengalihan 301 ke alamat bersih, jadi tautan yang sudah terlanjur dikirim lewat
+  WhatsApp tetap sampai.
+- `canonical`, `og:url`, `sitemap.xml`, dan `robots.txt` sudah memakai alamat bersih,
+  jadi Google hanya melihat satu bentuk.
+- Tautan di dalam kode ditulis relatif (`program`, `./` untuk beranda). Kalau
+  someday menaruh situs ini di subfolder, bentuk relatif itu tetap benar;
+  `sync-dist.sh` untuk mirror Qoder Sites tidak dapat `cleanUrls`, jadi alamat
+  bersih hanya berlaku di Vercel.
 
 ## Deploy ke Vercel
 

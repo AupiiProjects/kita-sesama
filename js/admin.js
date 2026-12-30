@@ -141,7 +141,7 @@
     const official = (window.DKS_CONFIG && window.DKS_CONFIG.backendUrl) || '';
     const link = $('#mirrorNoticeLink');
     if (official && link) {
-      link.href = official.replace(/\/+$/, '') + '/admin.html';
+      link.href = official.replace(/\/+$/, '') + '/admin';
       link.textContent = 'Buka dashboard di ' + link.hostname + ' →';
     }
     notice.hidden = false;
@@ -477,7 +477,7 @@
             <button type="button" class="row-btn" data-action="edit" data-id="${item.id}" title="Edit program" aria-label="Edit program">
               <svg class="icon"><use href="#i-edit"/></svg>
             </button>
-            <a class="row-btn" href="program.html?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener" title="Lihat di situs" aria-label="Lihat program di situs">
+            <a class="row-btn" href="program?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener" title="Lihat di situs" aria-label="Lihat program di situs">
               <svg class="icon"><use href="#i-eye"/></svg>
             </a>
             <button type="button" class="row-btn" data-action="${toggleAction}" data-id="${item.id}" title="${toggleTitle}" aria-label="${toggleTitle} program">

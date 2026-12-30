@@ -981,11 +981,13 @@
     return `${diff} hari lagi`;
   }
 
+  /* Persentase boleh lebih dari 100 saat donasi melewati target. Batang progress
+       dipotong pembungkusnya (overflow:hidden), angkanya tetap tampil apa adanya. */
   function progressOf(item) {
     const target = Number(item.target_amount) || 0;
     const raised = Number(item.raised_amount) || 0;
     if (!target) return 0;
-    return Math.min(100, Math.round((raised / target) * 100));
+    return Math.round((raised / target) * 100);
   }
 
   function formatDate(iso) {

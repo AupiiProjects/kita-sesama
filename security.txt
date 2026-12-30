@@ -3,4 +3,4 @@ Contact: https://wa.me/6287720546507
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: id, en
 Canonical: https://www.kita-sesama.com/security.txt
-Policy: https://www.kita-sesama.com/about.html
+Policy: https://www.kita-sesama.com/about

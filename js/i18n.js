@@ -690,37 +690,37 @@
         description: 'A transparent donation platform for education, health, environment, food, and clean water programs in Indonesia.',
       },
     },
-    '/about.html': {
+    '/about': {
       en: {
         title: 'Foundation Profile — DariKitaUntukSesama',
         description: 'Profile, vision, and governance of DariKitaUntukSesama: a legally established foundation running social programs with open records and reporting.',
       },
     },
-    '/program.html': {
+    '/program': {
       en: {
         title: 'Program Story — DariKitaUntukSesama',
         description: 'Read the full story, latest updates, and funding report of a DariKitaUntukSesama program.',
       },
     },
-    '/laporan.html': {
+    '/laporan': {
       en: {
         title: 'Reports & Transparency — DariKitaUntukSesama',
         description: 'Per-program funding report for DariKitaUntukSesama: funds raised, donors, progress, and distribution commitments open to anyone.',
       },
     },
-    '/faq.html': {
+    '/faq': {
       en: {
         title: 'Frequently Asked Questions — DariKitaUntukSesama',
         description: 'Short answers about how to donate, distribution transparency, and data security at DariKitaUntukSesama.',
       },
     },
-    '/kebijakan-privasi.html': {
+    '/kebijakan-privasi': {
       en: {
         title: 'Privacy Policy — DariKitaUntukSesama',
         description: 'How DariKitaUntukSesama handles the data you provide when donating and visiting this site.',
       },
     },
-    '/syarat-ketentuan.html': {
+    '/syarat-ketentuan': {
       en: {
         title: 'Terms & Conditions — DariKitaUntukSesama',
         description: 'Terms that apply when you use the DariKitaUntukSesama website and donation services.',
@@ -821,7 +821,10 @@
   const applyMeta = () => {
     const detail = document.getElementById('detailContent');
     if (detail && !detail.hidden) return;
-    const path = window.location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '') || '/';
+    const path = window.location.pathname
+      .replace(/\/index(\.html)?$/, '')
+      .replace(/\.html$/, '')
+      .replace(/\/$/, '') || '/';
     const entry = META[path] || null;
     const titleEl = document.querySelector('meta[name="description"]');
     if (lang === 'en' && entry && entry.en) {
