@@ -1,5 +1,5 @@
 /* Lapisan data situs. Semua halaman (publik + dashboard) bicara lewat DK.request,
-   jadi pemanggil tidak perlu tahu datanya berasal dari Supabase atau dari data demo.
+   dan seluruhnya dijawab Supabase.
 
    Supabase dipakai langsung dari browser: PostgREST untuk tabel, GoTrue untuk login
    admin, Storage untuk gambar. Keamanan tidak bergantung pada kode ini, melainkan pada
@@ -792,62 +792,10 @@
     };
   }
 
-  /* ---------- mode demo: dipakai selama Supabase belum terpasang ---------- */
-
-  const demo = () => window.DKS_DEMO || null;
-  let backendProbe = null;
-  let usingDemo = false;
-
-  function backendAvailable() {
-    if (!backendProbe) {
-      if (!READY) return Promise.resolve(false);
-      backendProbe = rest('campaigns', [['select', 'id'], ['limit', '1']])
-        .then(() => true)
-        .catch(() => false);
-    }
-    return backendProbe;
-  }
-
   function intParam(search, key, fallback) {
     const raw = new URLSearchParams(search).get(key);
     const value = Number.parseInt(raw, 10);
     return Number.isFinite(value) && value >= 0 ? value : fallback;
-  }
-
-  function demoResolve(path) {
-    const data = demo();
-    if (!data) return null;
-    const [route, query] = path.split('?');
-    const search = query || '';
-
-    if (route === '/api/health') return { ok: true, demo: true };
-    if (route === '/api/campaigns') return { items: data.campaigns };
-    if (route === '/api/stats') return data.stats;
-    if (route === '/api/recap') return data.recap;
-    if (route === '/api/testimonials') return { items: data.testimonials };
-    if (route === '/api/partners') return { items: data.partners };
-
-    const detail = route.match(/^\/api\/campaigns\/([^/]+)$/);
-    if (detail) {
-      const slug = decodeURIComponent(detail[1]);
-      const found = data.campaigns.find((item) => item.slug === slug);
-      return found ? { campaign: found } : null;
-    }
-
-    const donations = route.match(/^\/api\/campaigns\/([^/]+)\/donations$/);
-    if (donations) {
-      const items = data.donationsByCampaign[decodeURIComponent(donations[1])] || [];
-      const offset = intParam(search, 'offset', 0);
-      const limit = intParam(search, 'limit', 12);
-      return { items: items.slice(offset, offset + limit), total: items.length, hasMore: offset + limit < items.length };
-    }
-
-    const disbursements = route.match(/^\/api\/campaigns\/([^/]+)\/disbursements$/);
-    if (disbursements) {
-      return { items: data.disbursementByCampaign[decodeURIComponent(disbursements[1])] || [] };
-    }
-
-    return null;
   }
 
   /* ---------- router ---------- */
@@ -983,15 +931,6 @@
   }
 
   async function request(path, options = {}) {
-    const method = (options.method || 'GET').toUpperCase();
-    if (method === 'GET' && demo() && !(await backendAvailable())) {
-      const cached = demoResolve(path);
-      if (cached !== null) {
-        usingDemo = true;
-        window.dispatchEvent(new Event('dks:demo-mode'));
-        return cached;
-      }
-    }
     if (!READY) {
       const error = new Error('backend_unavailable');
       error.code = 'backend_unavailable';
@@ -1067,9 +1006,6 @@
   window.DK = {
     BASE, request, escapeHtml, formatRupiah, formatCompact, formatDate, imageUrl,
     categoryLabel, daysLeft, progressOf, CATEGORY_LABELS, setSessionToken,
-    isDemo: () => usingDemo,
-    demoData: demo,
-    backendAvailable,
     supabaseReady: READY,
   };
 })();

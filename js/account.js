@@ -37,7 +37,7 @@
 
   function recordGift(gift) {
     if (!gift || !gift.amount) return;
-    gifts.unshift({ ...gift, at: new Date().toISOString(), demo: Boolean(DK && DK.isDemo()) });
+    gifts.unshift({ ...gift, at: new Date().toISOString() });
     gifts = gifts.slice(0, 30);
     save();
   }
@@ -156,7 +156,7 @@
           <a class="menu-item" href="program.html?slug=${encodeURIComponent(gift.slug || '')}">
             <svg class="icon"><use href="#sh-heart"/></svg>
             <span>${DK.escapeHtml(gift.campaign || t('Program pilihan'))}<br>
-              <span class="m-card-meta">${new Date(gift.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}${gift.demo ? ` · ${t('catatan demo')}` : ''}</span>
+              <span class="m-card-meta">${new Date(gift.at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </span>
             <strong class="menu-tail">${DK.formatRupiah(gift.amount)}</strong>
           </a>`).join('')

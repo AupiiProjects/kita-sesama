@@ -47,7 +47,7 @@
     ] },
     { group: 'Hubungi', items: [
       { href: 'https://wa.me/6287720546507', label: 'WhatsApp: +62 877 2054 6507', icon: 'sh-wa', ext: true },
-      { href: 'mailto:hello@darikitauntuk-sesama.id', label: 'Email kami', icon: 'sh-mail' },
+      { href: 'mailto:aupii.projects@gmail.com', label: 'Email kami', icon: 'sh-mail' },
     ] },
     { group: 'Lainnya', items: [
       { href: 'kebijakan-privasi.html', label: 'Kebijakan privasi', icon: 'sh-shield' },
@@ -152,7 +152,6 @@
             <button type="button" data-lang-set="en">English</button>
           </div>
           ${groups}
-          <p class="m-note" data-demo-note hidden><strong>${t('Mode demo')}</strong> — ${t('Program, donasi, dan laporan di layar ini adalah contoh untuk pratinjau.')}</p>
         </div>
       </div>`;
   }
@@ -333,9 +332,6 @@
     syncLangButtons();
     if (openName === 'account') renderAccount();
   });
-  document.addEventListener('dks:demo-mode', () => {
-    document.querySelectorAll('[data-demo-note]').forEach((el) => { el.hidden = false; });
-  });
 
   /* ---------- Dokumen FAQ / privasi / syarat ---------- */
 
@@ -354,7 +350,6 @@
     const frame = wrapContent();
     build(frame);
     syncLangButtons();
-    if (DK.isDemo()) document.querySelectorAll('[data-demo-note]').forEach((el) => { el.hidden = false; });
     openFromHash();
     window.DKShell = { openSheet, closeSheet, renderAccount };
   }

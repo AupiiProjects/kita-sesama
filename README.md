@@ -19,10 +19,10 @@ css/admin.css         dashboard
 js/shell.js           bilah atas, tab bawah, menu ke bawah, pencarian, akun
 js/account.js         login Google untuk donatur (riwayat di perangkat)
 js/donate.js          formulir donasi + instruksi GoPay + konfirmasi WhatsApp
-js/demo-data.js       data contoh (dipakai kalau backend tidak ada)
-js/api.js             pemanggil API + mode demo
+js/api.js             pemanggil Supabase (PostgREST, GoTrue, Storage)
 js/i18n.js            teks Indonesia/Inggris
-functions/            backend (dipakai saat di-host di Qoder Sites)
+supabase/schema.sql   tabel, Row Level Security, dan bucket Storage
+functions/            backend lama Qoder Sites, sudah tidak dipakai
 ```
 
 ## Jalankan lokal
@@ -36,7 +36,7 @@ python -m http.server 8123
 
 ## Deploy ke Vercel
 
-1. Push folder ini ke repo GitHub (`Myyuspiani14/kita-sesama`).
+1. Push folder ini ke repo GitHub (`AupiiProjects/kita-sesama`).
 2. Di [vercel.com/new](https://vercel.com/new) pilih repo tersebut, **Import**.
 3. *Framework Preset*: **Other**, *Build Command*: kosong, *Output Directory*: kosong.
 4. Deploy. Situs statis langsung jalan.
@@ -56,18 +56,30 @@ python -m http.server 8123
 
 Kalau `googleClientId` dibiarkan kosong, tombol tidak muncul tapi sisa situs tetap jalan, dan donatur bisa lanjut dengan nama manual.
 
-## Data: demo vs backend
+## Data
 
-`js/api.js` mengecek `/api/health` sekali. Kalau backend tidak ada (Vercel hanya melayani file statis), semua halaman memakai `js/demo-data.js` dan muncul catatan **Mode demo**. Artinya:
+Semua halaman membaca dan menulis langsung ke Supabase yang alamatnya tertulis di
+`js/site-config.js` (`supabaseUrl` dan `supabaseAnonKey`). Tidak ada lagi data contoh:
+kalau database kosong, beranda memang menampilkan "belum ada program".
 
-- Program, donasi, dan laporan yang tampil adalah **contoh**, uang sungguhan tidak tercatat.
-- Donasi nyata tetap lewat GoPay + konfirmasi WhatsApp (nomor ada di `js/donate.js`, `index.html`, `js/shell.js`, dan `admin`).
-- Dashboard `admin.html` (tambah program, verifikasi donasi, catat penyaluran) butuh backend; backend ini berjalan di Qoder Sites (`functions/`). Untuk hosting mandiri, backend perlu dipindahkan ke penyedia database/API sendiri.
+- Pengunjung hanya melihat `campaigns` berstatus `published`, `donations` berstatus
+  `verified`, `disbursements` berstatus `distributed`, serta mitra dan kutipan dengan
+  `is_active = true`. Aturan ini dijaga Row Level Security di `supabase/schema.sql`,
+  bukan oleh kode JavaScript, jadi kunci publishable memang aman dipublikasikan.
+- Kalau Supabase tidak terjawab, halaman menampilkan keadaan kosong atau error
+  `backend_unavailable`. Angka tidak pernah diganti contoh.
+- Donasi nyata tetap lewat GoPay + konfirmasi WhatsApp (nomor ada di `js/donate.js`,
+  `index.html`, `js/shell.js`, dan `admin.html`).
+- Dashboard `admin.html` login lewat Supabase Auth; pengelola terdaftar di tabel
+  `public.admins`.
 
-Untuk memperbarui data demo: edit `js/demo-data.js`.
+Siapkan dari nol: jalankan seluruh `supabase/schema.sql` di Supabase → **SQL Editor**,
+buat akun di **Authentication → Users**, lalu masukkan `id` user itu ke
+`public.admins` lewat SQL. Mencocokkan lewat email bisa gagal diam-diam kalau user
+belum dibuat, jadi pakai UUID-nya.
 
 ## Catatan penting sebelum rilis publik
 
-- Nomor GoPay dan WhatsApp masih nomor pribadi pengelola; angka-angka di beranda/laporan adalah angka contoh selama mode demo aktif.
-- Ganti nama mitra dan testimoni di `js/demo-data.js` dengan data asli sebelum dipublikasikan luas.
+- Nomor GoPay dan WhatsApp masih nomor pribadi pengelola.
+- Isi mitra dan testimoni lewat dashboard → **Kutipan & Mitra** dengan data asli.
 - `CSP` dipasang lewat `<meta>` di tiap halaman. Kalau menambah layanan eksternal (analytics, payment), tambahkan domainnya ke `script-src`, `connect-src`, dan `frame-src`.

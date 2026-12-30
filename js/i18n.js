@@ -419,8 +419,8 @@
       'Contact us via WhatsApp or email before the funds are distributed. We will check the donation status and explain the next steps under the Terms & Conditions.',
     'Bagaimana cara memastikan ini situs resmi?':
       'How do I make sure this is the official site?',
-    'Situs resmi hanya www.kita-sesama.com. Laporkan tautan, nomor, atau rekening lain yang mengatasnamakan DariKitaUntukSesama ke hello@darikitauntuk-sesama.id.':
-      'The official site is only www.kita-sesama.com. Report any other link, number, or account using the DariKitaUntukSesama name to hello@darikitauntuk-sesama.id.',
+    'Situs resmi hanya www.kita-sesama.com. Laporkan tautan, nomor, atau rekening lain yang mengatasnamakan DariKitaUntukSesama ke aupii.projects@gmail.com.':
+      'The official site is only www.kita-sesama.com. Report any other link, number, or account using the DariKitaUntukSesama name to aupii.projects@gmail.com.',
     'Bagaimana DariKitaUntukSesama mengelola data yang kamu berikan saat berdonasi dan mengunjungi situs ini.':
       'How DariKitaUntukSesama handles the data you provide when donating and visiting this site.',
     'Data yang kami kumpulkan':
@@ -449,8 +449,8 @@
       'The site uses localStorage to remember the language choice and the admin session on the operator’s device. You can delete this data at any time through your browser settings.',
     'Hak kamu':
       'Your rights',
-    'Kamu berhak meminta salinan, koreksi, atau penghapusan data pribadi, serta menarik persetujuan pemrosesan. Ajukan permintaan melalui hello@darikitauntuk-sesama.id atau WhatsApp +62 877 2054 6507.':
-      'You have the right to request a copy, correction, or deletion of your personal data, and to withdraw consent for processing. Submit requests via hello@darikitauntuk-sesama.id or WhatsApp +62 877 2054 6507.',
+    'Kamu berhak meminta salinan, koreksi, atau penghapusan data pribadi, serta menarik persetujuan pemrosesan. Ajukan permintaan melalui aupii.projects@gmail.com atau WhatsApp +62 877 2054 6507.':
+      'You have the right to request a copy, correction, or deletion of your personal data, and to withdraw consent for processing. Submit requests via aupii.projects@gmail.com or WhatsApp +62 877 2054 6507.',
     'Perubahan kebijakan':
       'Policy changes',
     'Kebijakan ini dapat diperbarui mengikuti perubahan layanan atau aturan yang berlaku. Perubahan akan ditampilkan di halaman ini dengan tanggal pembaruan terbaru.':
@@ -491,8 +491,8 @@
       'The name, logo, text, and photos on this site belong to DariKitaUntukSesama or the parties who granted permission. Content may not be reused for commercial purposes without written permission.',
     'Situs resmi dan penipuan':
       'Official site and fraud',
-    'Situs resmi hanya www.kita-sesama.com. Waspadai pihak yang mengatasnamakan yayasan melalui tautan, nomor, atau rekening lain, dan laporkan ke hello@darikitauntuk-sesama.id.':
-      'The official site is only www.kita-sesama.com. Be wary of parties using the foundation’s name through other links, numbers, or accounts, and report them to hello@darikitauntuk-sesama.id.',
+    'Situs resmi hanya www.kita-sesama.com. Waspadai pihak yang mengatasnamakan yayasan melalui tautan, nomor, atau rekening lain, dan laporkan ke aupii.projects@gmail.com.':
+      'The official site is only www.kita-sesama.com. Be wary of parties using the foundation’s name through other links, numbers, or accounts, and report them to aupii.projects@gmail.com.',
     'Batasan tanggung jawab':
       'Limitation of liability',
     'Situs disediakan apa adanya. Kami berupaya menjaga ketersediaan dan keakuratan catatan, tetapi tidak bertanggung jawab atas gangguan teknis atau kerugian yang timbul di luar kendali kami.':
@@ -516,9 +516,6 @@
     'Syarat & ketentuan': 'Terms & conditions',
     'Pilih bahasa': 'Choose language',
     'Bahasa Indonesia': 'Bahasa Indonesia',
-    'Mode demo': 'Demo mode',
-    'Program, donasi, dan laporan di layar ini adalah contoh untuk pratinjau.':
-      'The programs, donations, and reports on this screen are samples for preview.',
     'Cari program yang ingin kamu bantu': 'Search the program you want to support',
     'Cari program': 'Search programs',
     'Ketik nama program, bidang, atau kota': 'Type a program name, field, or city',
@@ -541,7 +538,6 @@
     'Riwayat donasi': 'Donation history',
     'Total donasi tersimpan': 'Total donated',
     'Donasi tercatat': 'Donations recorded',
-    'catatan demo': 'demo note',
     'Belum ada donasi tersimpan di perangkat ini.': 'No donations saved on this device yet.',
     'Keluar': 'Sign out',
     'Nama dan email hanya tersimpan di perangkat kamu. Konfirmasi pembayaran tetap lewat WhatsApp.':
@@ -582,8 +578,6 @@
       'We safeguard what people entrust to us, managing it honestly and measurably until it grows into collaborative programs with lasting impact — from our immediate surroundings to beyond borders.',
     'Privasi': 'Privacy',
     'Syarat': 'Terms',
-    '— program, donasi, dan laporan di layar ini adalah contoh untuk pratinjau.':
-      '— programs, donations, and reports on this screen are samples for preview.',
   };
 
   const PLACEHOLDERS = {
