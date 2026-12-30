@@ -589,6 +589,7 @@
   const PLACEHOLDERS = {
     'Nominal lain': 'Other amount',
     'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
+    'Ketik nama program, bidang, atau kota': 'Type a program name, field, or city',
   };
 
   const ARIA = {
@@ -613,13 +614,13 @@
     'Hasil pencarian program': 'Program search results',
     'Daftar program donasi': 'Donation program list',
     'Filter bidang program': 'Filter programs by field',
-    'Bentuk tampilan': 'Layout style',
-    'Tampilan daftar': 'List view',
-    'Tampilan kotak': 'Grid view',
+    'Cari program': 'Search programs',
   };
 
   const DYN = {
     donors: ['{n} donatur', '{n} donors'],
+    toGridView: ['Ganti ke tampilan kotak', 'Switch to grid view'],
+    toListView: ['Ganti ke tampilan daftar', 'Switch to list view'],
     daysLeft: ['{n} hari lagi', '{n} days left'],
     noDeadline: ['Tanpa batas waktu', 'No deadline'],
     finished: ['Program selesai', 'Program completed'],

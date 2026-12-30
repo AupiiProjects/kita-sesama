@@ -101,11 +101,8 @@
     <div class="container">
       <section class="pl-wrap" id="programList" hidden aria-label="Daftar program donasi">
         <div class="pl-bar">
-          <div class="m-rail m-chips" id="plFilter" aria-label="Filter bidang program"></div>
-          <div class="pl-views" role="group" aria-label="Bentuk tampilan">
-            <button type="button" class="pl-view is-on" data-view="list" aria-pressed="true" aria-label="Tampilan daftar"><svg class="icon"><use href="#icon-list"/></svg></button>
-            <button type="button" class="pl-view" data-view="grid" aria-pressed="false" aria-label="Tampilan kotak"><svg class="icon"><use href="#icon-grid"/></svg></button>
-          </div>
+          <div class="pl-cats" id="plFilter" aria-label="Filter bidang program"></div>
+          <button type="button" class="pl-view" id="plViewBtn" data-view="grid" aria-label="Ganti ke tampilan kotak"><svg class="icon"><use href="#icon-grid"/></svg></button>
         </div>
         <div class="m-list" id="plList" aria-live="polite"></div>
         <p class="campaign-empty" id="plEmpty" hidden>Belum ada program yang dibuka saat ini. Silakan cek lagi nanti.</p>

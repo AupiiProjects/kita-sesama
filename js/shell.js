@@ -82,13 +82,22 @@
           <a class="app-brand" href="index.html" aria-label="DariKitaUntukSesama">
             <span class="app-brand-mark" aria-hidden="true">DK</span>
           </a>
-          <button type="button" class="app-search" data-open-sheet="search" aria-label="${t('Cari program yang ingin kamu bantu')}">
+          <div class="app-top-actions">
+            <button type="button" class="app-icon-btn" id="appSearchBtn" aria-expanded="false" aria-controls="appSearchPop" aria-label="Cari program">
+              <svg class="icon"><use href="#sh-search"/></svg>
+            </button>
+            <button type="button" class="app-icon-btn" data-open-sheet="account" aria-label="${t('Masuk dengan Google')}">
+              <svg class="icon"><use href="#sh-user"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="app-search-pop" id="appSearchPop" hidden>
+          <div class="app-search-pop-field">
             <svg class="icon"><use href="#sh-search"/></svg>
-            <span>${t('Cari program yang ingin kamu bantu')}</span>
-          </button>
-          <button type="button" class="app-icon-btn" data-open-sheet="account" aria-label="${t('Masuk dengan Google')}">
-            <svg class="icon"><use href="#sh-user"/></svg>
-          </button>
+            <input type="search" id="appSearchInput" placeholder="Ketik nama program, bidang, atau kota" autocomplete="off" aria-label="Cari program">
+            <button type="button" class="app-search-pop-x" id="appSearchClose" aria-label="Tutup"><svg class="icon"><use href="#sh-close"/></svg></button>
+          </div>
+          <div class="m-list" id="appSearchResults"></div>
         </div>
       </header>
     `);
@@ -112,7 +121,6 @@
         </button>
       </nav>
       ${menuSheet()}
-      ${searchSheet()}
       ${accountSheet()}
     `);
   }
@@ -149,25 +157,6 @@
       </div>`;
   }
 
-  function searchSheet() {
-    return `
-      <div class="sheet" id="sheetSearch" role="dialog" aria-modal="true" aria-labelledby="sheetSearchTitle">
-        <div class="sheet-backdrop" data-close-sheet></div>
-        <div class="sheet-panel">
-          <div class="sheet-grip"></div>
-          <div class="sheet-head">
-            <h2 id="sheetSearchTitle">${t('Cari program')}</h2>
-            <button type="button" class="sheet-close" data-close-sheet aria-label="${t('Tutup')}"><svg class="icon"><use href="#sh-close"/></svg></button>
-          </div>
-          <label class="app-search" style="height:44px">
-            <svg class="icon"><use href="#sh-search"/></svg>
-            <input type="search" id="sheetSearchInput" placeholder="${t('Ketik nama program, bidang, atau kota')}" autocomplete="off">
-          </label>
-          <div class="m-list" id="sheetSearchResults" style="margin-top:14px"></div>
-        </div>
-      </div>`;
-  }
-
   function accountSheet() {
     return `
       <div class="sheet" id="sheetAccount" role="dialog" aria-modal="true" aria-labelledby="sheetAccountTitle">
@@ -194,7 +183,6 @@
     sheet.classList.add('is-open');
     openName = name;
     document.body.classList.add('modal-open');
-    if (name === 'search') window.setTimeout(() => $('#sheetSearchInput')?.focus(), 60);
     if (name === 'account') renderAccount();
     if (name === 'menu') syncLangButtons();
   }
@@ -252,7 +240,7 @@
   }
 
   async function runSearch(term) {
-    const box = $('#sheetSearchResults');
+    const box = $('#appSearchResults');
     if (!box) return;
     const items = await campaigns();
     const query = term.trim().toLowerCase();
@@ -262,6 +250,27 @@
     box.innerHTML = found.length
       ? found.map(resultCard).join('')
       : `<p class="m-card-meta">${t('Program tidak ketemu. Coba kata lain, misalnya “air” atau “beasiswa”.')}</p>`;
+  }
+
+  /* ---------- Popup pencarian (muncul di kiri, bukan dari bawah) ---------- */
+
+  function searchOpen() {
+    const pop = $('#appSearchPop');
+    if (!pop) return;
+    closeSheet();
+    pop.hidden = false;
+    const btn = $('#appSearchBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    runSearch($('#appSearchInput')?.value || '');
+    window.setTimeout(() => $('#appSearchInput')?.focus(), 40);
+  }
+
+  function searchClose() {
+    const pop = $('#appSearchPop');
+    if (!pop || pop.hidden) return;
+    pop.hidden = true;
+    const btn = $('#appSearchBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
   /* ---------- Akun ---------- */
@@ -281,6 +290,17 @@
   /* ---------- Events ---------- */
 
   document.addEventListener('click', (event) => {
+    if (event.target.closest('#appSearchBtn')) {
+      const pop = $('#appSearchPop');
+      if (pop && pop.hidden) searchOpen(); else searchClose();
+      return;
+    }
+    if (event.target.closest('#appSearchPop')) {
+      if (event.target.closest('#appSearchClose')) searchClose();
+      return;
+    }
+    searchClose();
+
     if (!document.getElementById('donateModal') && event.target.closest('[data-open-donate]')) {
       event.preventDefault();
       window.location.href = 'program.html';
@@ -299,11 +319,13 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && openName) closeSheet();
+    if (event.key !== 'Escape') return;
+    searchClose();
+    if (openName) closeSheet();
   });
 
   document.addEventListener('input', (event) => {
-    if (event.target.id === 'sheetSearchInput') runSearch(event.target.value);
+    if (event.target.id === 'appSearchInput') runSearch(event.target.value);
   });
 
   document.addEventListener('dks:account', () => { if (openName === 'account') renderAccount(); });

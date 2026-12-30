@@ -81,60 +81,82 @@ body:not(.app-mobile) .app-frame { width: 100%; max-width: none; }
 .app-brand .app-brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 11px;
   background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
   color: #fff;
   font-weight: 800;
-  font-size: .78rem;
+  font-size: .74rem;
   letter-spacing: -.02em;
 }
 
-.app-search {
-  flex: 1;
+.app-top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* Popup pencarian menempel di kiri atas, bukan sheet dari bawah. */
+body.app-mobile .app-search-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 12px;
+  z-index: 45;
+  width: min(78%, 320px);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(10, 31, 68, .16);
+}
+body.app-mobile .app-search-pop-field {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  height: 38px;
-  padding: 0 14px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
   border-radius: 999px;
   background: #F1F5FC;
   border: 1px solid var(--line);
   color: var(--ink-500);
 }
-.app-search .icon { font-size: 17px; }
-.app-search input {
+body.app-mobile .app-search-pop-field .icon { flex-shrink: 0; font-size: 16px; }
+body.app-mobile .app-search-pop-field input {
   flex: 1;
   min-width: 0;
   border: 0;
   background: none;
   font: inherit;
-  font-size: .9rem;
+  font-size: .82rem;
   color: var(--ink-900);
 }
-.app-search input:focus { outline: none; }
-button.app-search { text-align: left; }
-.app-search > span {
-  font-size: .82rem;
+body.app-mobile .app-search-pop-field input:focus { outline: none; }
+body.app-mobile .app-search-pop-x {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
   color: var(--ink-500);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 14px;
 }
+/* Kartu hasil di dalam popup dibuat lebih ramping dari kartu halaman. */
+body.app-mobile .app-search-pop .m-list { max-height: clamp(160px, 56vh, 380px); overflow-y: auto; margin-top: 8px; }
+body.app-mobile .app-search-pop .m-card { padding: 7px 0; }
+body.app-mobile .app-search-pop .m-card-media { flex-basis: 96px; width: 96px; border-radius: 9px; }
+body.app-mobile .app-search-pop .m-card-body h3 { font-size: .8rem; }
 
 .app-icon-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--blue-700);
-  font-size: 18px;
+  font-size: 16px;
 }
 .app-icon-btn:active { transform: scale(.94); }
 
@@ -1051,20 +1073,49 @@ body.app-mobile .value-card p { grid-column: 2; margin: 2px 0 0; font-size: .78r
 /* ---------- Halaman daftar program ---------- */
 
 body.app-mobile .pl-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-body.app-mobile .pl-bar .m-chips { flex: 1 1 auto; min-width: 0; padding-inline: 0; }
-body.app-mobile .pl-views { display: flex; gap: 6px; flex: 0 0 auto; }
+
+/* Semua bidang ada dalam satu baris kecil yang bisa digeser ke kiri-kanan. */
+body.app-mobile .pl-cats {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body.app-mobile .pl-cats::-webkit-scrollbar { display: none; }
+body.app-mobile .pl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-700);
+  font-size: .66rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+body.app-mobile .pl-chip .icon { font-size: 15px; color: var(--blue-600); }
+body.app-mobile .pl-chip.is-on { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+body.app-mobile .pl-chip.is-on .icon { color: #fff; }
+
+/* Tombol pengalih list/kotak: ukuran ikon sama, warna dibedakan dari chip bidang. */
 body.app-mobile .pl-view {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: #fff;
-  color: var(--ink-500);
-  font-size: 17px;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink-900);
+  color: #fff;
+  font-size: 15px;
 }
-body.app-mobile .pl-view.is-on { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
 body.app-mobile .pl-wrap .campaign-empty { margin-top: 18px; padding: 18px; font-size: .8rem; }
 
 /* Mode kotak: dua kolom, foto di atas, tanpa garis bawah */

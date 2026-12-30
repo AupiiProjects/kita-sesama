@@ -67,14 +67,13 @@
 
   const shownItems = () => (activeCat ? listItems.filter((item) => item.category === activeCat) : listItems);
 
+  /* Semua bidang selalu ditampilkan, bukan hanya yang sedang punya campaign. */
   const renderChips = () => {
     const rail = $('#plFilter');
     if (!rail) return;
-    const present = Object.keys(DK.CATEGORY_LABELS)
-      .filter((key) => listItems.some((item) => item.category === key));
-    rail.innerHTML = present.map((key) => `
-      <button type="button" class="m-chip${key === activeCat ? ' is-on' : ''}" data-cat="${key}" aria-pressed="${key === activeCat}">
-        <span><svg class="icon"><use href="#${CATEGORY_ICONS[key] || 'icon-heart'}"/></svg></span>${DK.escapeHtml(catLabel(key))}
+    rail.innerHTML = Object.keys(DK.CATEGORY_LABELS).map((key) => `
+      <button type="button" class="pl-chip${key === activeCat ? ' is-on' : ''}" data-cat="${key}" aria-pressed="${key === activeCat}">
+        <svg class="icon"><use href="#${CATEGORY_ICONS[key] || 'icon-heart'}"/></svg>${DK.escapeHtml(catLabel(key))}
       </button>`).join('');
     rail.querySelectorAll('[data-cat]').forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -85,12 +84,16 @@
     });
   };
 
+  /* Satu tombol saja: isinya selalu tampilan yang akan dipakai berikutnya. */
   const renderView = () => {
-    $$('.pl-views [data-view]').forEach((btn) => {
-      const on = btn.dataset.view === viewMode;
-      btn.classList.toggle('is-on', on);
-      btn.setAttribute('aria-pressed', String(on));
-    });
+    const btn = $('#plViewBtn');
+    const next = viewMode === 'list' ? 'grid' : 'list';
+    if (btn) {
+      btn.dataset.view = next;
+      const use = btn.querySelector('use');
+      if (use) use.setAttribute('href', next === 'grid' ? '#icon-grid' : '#icon-list');
+      btn.setAttribute('aria-label', t(next === 'grid' ? 'toGridView' : 'toListView'));
+    }
     const box = $('#plList');
     if (box) box.classList.toggle('is-grid', viewMode === 'grid');
   };
@@ -119,11 +122,12 @@
   };
 
   if (!slug) {
-    const rerender = () => { renderChips(); renderList(); };
+    const rerender = () => { renderChips(); renderList(); renderView(); };
     document.addEventListener('dks:langchange', rerender);
-    $$('.pl-views [data-view]').forEach((btn) => {
-      btn.addEventListener('click', () => { viewMode = btn.dataset.view; renderView(); });
-    });
+    const viewBtn = $('#plViewBtn');
+    if (viewBtn) {
+      viewBtn.addEventListener('click', () => { viewMode = viewBtn.dataset.view; renderView(); });
+    }
     renderView();
     loadList();
     return;
