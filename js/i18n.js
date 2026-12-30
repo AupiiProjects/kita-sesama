@@ -618,7 +618,6 @@
     daysLeft: ['{n} hari lagi', '{n} days left'],
     noDeadline: ['Tanpa batas waktu', 'No deadline'],
     finished: ['Program selesai', 'Program completed'],
-    funded: ['{n}% tercapai', '{n}% funded'],
     fundedFrom: ['{n}% dari {target}', '{n}% of {target}'],
     progressAria: ['Progres donasi {title}', 'Donation progress: {title}'],
     collected: ['Terkumpul', 'Raised'],

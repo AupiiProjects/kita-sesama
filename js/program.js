@@ -24,6 +24,38 @@
 
   const goToPrograms = () => window.location.replace('./#program');
 
+  /* ---------- Batang capaian ----------
+     Angka boleh lewat 100%, tapi gelembung persen berhenti di ujung batang. */
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shownPercent = 0;
+
+  const paintProgress = (bar, badge, percent) => {
+    const value = Math.round(percent);
+    const tip = Math.min(100, value);
+    bar.querySelector('span').style.width = `${tip}%`;
+    bar.setAttribute('aria-valuenow', String(tip));
+    badge.style.left = `clamp(20px, ${tip}%, calc(100% - 20px))`;
+    badge.textContent = `${value}%`;
+  };
+
+  const animateProgress = (percent) => {
+    const bar = $('#detailProgress');
+    const badge = $('#detailPercent');
+    if (!bar || !badge) return;
+    const from = shownPercent;
+    shownPercent = percent;
+    if (reducedMotion || from === percent) { paintProgress(bar, badge, percent); return; }
+    const start = performance.now();
+    const step = (now) => {
+      const tick = Math.min(1, (now - start) / 900);
+      const eased = 1 - Math.pow(1 - tick, 3);
+      paintProgress(bar, badge, from + (percent - from) * eased);
+      if (tick < 1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+  };
+
   /* ---------- Daftar semua program (halaman tanpa ?slug=) ---------- */
 
   const listCard = (item) => {
@@ -358,10 +390,6 @@
     setField('#statDisbursed', compactRupiah(disbursedTotal()));
     setField('#statDonors', donorCount);
     setField('#statTarget', compactRupiah(item.target_amount));
-    setField('#detailPercent', t('funded', { n: progress }));
-    const bar = $('#detailProgress');
-    bar.setAttribute('aria-valuenow', String(progress));
-    bar.querySelector('span').style.width = `${progress}%`;
 
     const story = $('#detailStory');
     story.innerHTML = paragraphs(item.story) || `<p>${DK.escapeHtml(item.excerpt || '')}</p>`;
@@ -379,6 +407,7 @@
     $$('[data-report-link]').forEach((link) => { link.href = reportUrl; });
 
     $('#detailContent').hidden = false;
+    animateProgress(progress);
     renderDonors();
     renderPayouts();
 

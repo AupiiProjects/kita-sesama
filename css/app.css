@@ -883,10 +883,10 @@ body.app-mobile .cd-progress .progress { height: 6px; background: var(--blue-100
 body.app-mobile .cd-progress .progress span { background: linear-gradient(90deg, var(--blue-600), #0B84FF); }
 body.app-mobile .cd-percent {
   position: absolute;
-  top: -10px;
+  top: -13px;
   left: 0;
   z-index: 1;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   border: 2px solid #fff;
   background: var(--blue-600);
@@ -894,6 +894,23 @@ body.app-mobile .cd-percent {
   font-size: .68rem;
   font-weight: 800;
   letter-spacing: -.01em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+/* Ekor gelembung: js/program.js menggeser left supaya selalu di ujung biru. */
+body.app-mobile .cd-percent::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--blue-600);
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  border-bottom-right-radius: 3px;
+  transform: rotate(45deg);
 }
 
 body.app-mobile .cd-stats {
