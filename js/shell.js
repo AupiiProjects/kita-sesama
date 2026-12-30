@@ -9,6 +9,7 @@
   const DK = window.DK;
   const t = (key, vars) => (window.DKI18n ? window.DKI18n.t(key, vars) : key);
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const catLabel = (value) => (window.DKI18n && window.DKI18n.category(value)) || DK.categoryLabel(value);
 
   const ICONS = `
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
@@ -216,7 +217,7 @@
         </a>
         <div class="m-card-body">
           <h3><a href="${href}">${DK.escapeHtml(item.title)}</a></h3>
-          <p class="m-card-meta">${DK.escapeHtml(`${t(DK.categoryLabel(item.category))}${item.location ? ` · ${item.location}` : ''}`)}</p>
+          <p class="m-card-meta">${DK.escapeHtml(`${catLabel(item.category)}${item.location ? ` · ${item.location}` : ''}`)}</p>
           <div class="m-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
             <i style="width:${pct}%"></i>
           </div>
@@ -272,7 +273,7 @@
   function searchItems(query, items) {
     const rows = items.map((item) => ({
       item,
-      text: clean(`${item.title} ${item.location} ${item.excerpt} ${DK.categoryLabel(item.category)}`),
+      text: clean(`${item.title} ${item.location} ${item.excerpt} ${DK.categoryLabel(item.category)} ${catLabel(item.category)}`),
     }));
     rows.forEach((row) => { row.words = row.text.split(' '); });
 
