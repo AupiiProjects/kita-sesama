@@ -90,6 +90,11 @@ kalau database kosong, beranda memang menampilkan "belum ada program".
   `index.html`, `js/shell.js`, dan `admin.html`).
 - Dashboard `admin.html` login lewat Supabase Auth; pengelola terdaftar di tabel
   `public.admins`.
+- Kolom **Slug URL** di dashboard wajib diisi manual (minimal 3 karakter). Slug tidak
+  pernah diturunkan dari judul program, jadi alamat halaman persis seperti isian itu.
+  Kalau slug sudah dipakai program lain, otomatis diberi akhiran `-2`, `-3`.
+- Kotak **Pesan atau doa** di formulir donasi ikut masuk ke pesan WhatsApp saat tombol
+  konfirmasi ditekan; donasi tetap diverifikasi dan dicatat manual oleh admin.
 
 Siapkan dari nol: jalankan seluruh `supabase/schema.sql` di Supabase → **SQL Editor**,
 buat akun di **Authentication → Users**, lalu masukkan `id` user itu ke
