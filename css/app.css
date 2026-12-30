@@ -59,21 +59,44 @@ body:not(.app-mobile) .app-frame { width: 100%; max-width: none; }
 /* ---------- Top bar ---------- */
 
 .app-top {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   background: rgba(255, 255, 255, .94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 
-/* Bilah atas ditandai melayang: bayangan lembut + logo mengecil saat ditekan. */
-.app-top.is-float {
-  border-bottom-color: transparent;
-  box-shadow: 0 8px 20px rgba(10, 31, 68, .12);
+/* Jalan pulang: hanya logo yang ikut melayang saat halaman sudah tergulung
+   cukup dalam, pencarian dan bahasa tetap mengalir bersama isi halaman. */
+.app-home-fab {
+  position: fixed;
+  top: 12px;
+  left: max(14px, calc(50% - (var(--frame) / 2) + 14px));
+  z-index: 42;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 10px 24px rgba(10, 31, 68, .18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px) scale(.9);
+  transition: opacity .18s ease, transform .22s cubic-bezier(.22, .8, .3, 1), visibility .18s;
 }
+@media (min-width: 900px) {
+  .app-home-fab { top: 38px; }
+}
+.app-home-fab.is-show { opacity: 1; visibility: visible; transform: none; }
+.app-home-fab .app-brand-mark { width: 30px; height: 30px; border-radius: 10px; font-size: .7rem; }
+/* Saat kolom cari dibuka, tombol pulang mundur supaya fokus tetap ke pencarian. */
+body.app-mobile.search-open .app-home-fab { opacity: 0; visibility: hidden; pointer-events: none; }
+
 .app-brand-mark { transition: transform .15s ease; }
-.app-brand:active .app-brand-mark { transform: scale(.92); }
+.app-brand:active .app-brand-mark,
+.app-home-fab:active .app-brand-mark { transform: scale(.92); }
 
 .app-top-row {
   display: flex;
@@ -416,6 +439,9 @@ body.app-mobile .nav-toggle { display: none; }
 }
 .m-chip.is-on span { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
 .m-chip:active span { transform: scale(.93); }
+/* "Semua" bukan bidang, jadi dibedakan: kotak empat berwarna oranye. */
+.m-chip.is-all span { background: var(--orange-50); border-color: var(--orange-100); color: var(--orange-500); }
+.m-chip.is-all.is-on span { background: var(--orange-500); border-color: var(--orange-500); color: #fff; }
 
 /* ---------- Section ---------- */
 

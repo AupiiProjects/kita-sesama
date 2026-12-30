@@ -93,6 +93,9 @@
     `);
 
     document.body.insertAdjacentHTML('beforeend', `
+      <a class="app-home-fab" href="./" id="homeFab" aria-label="${t('DariKitaUntukSesama — kembali ke beranda')}">
+        <span class="app-brand-mark" aria-hidden="true">DK</span>
+      </a>
       <nav class="app-tabs" aria-label="Navigasi utama">
         <button type="button" class="app-tab${page === NAV[0].id ? ' is-active' : ''}" data-go="${NAV[0].href}">
           <svg class="icon"><use href="#${NAV[0].icon}"/></svg>${t(NAV[0].label)}
@@ -397,13 +400,19 @@
     if (pop && !pop.hidden) runSearch($('#appSearchInput')?.value || '');
   });
 
-  /* Bilah atas ditandai "melayang" begitu halaman digulir supaya logo tetap
-     terbaca sebagai jalan pintas ke beranda. */
-  function watchTopBar() {
-    const top = $('.app-top');
-    if (!top) return;
-    const sync = () => top.classList.toggle('is-float', window.scrollY > 6);
+  /* Hanya logo yang ikut melayang sebagai jalan pulang; pencarian dan pilihan
+     bahasa tetap tergulung bersama halaman. Muncul setelah digulir cukup dalam. */
+  function watchHomeFab() {
+    const fab = $('#homeFab');
+    if (!fab) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sync = () => fab.classList.toggle('is-show', window.scrollY > 200);
     window.addEventListener('scroll', sync, { passive: true });
+    fab.addEventListener('click', (event) => {
+      if (document.body.dataset.page !== 'beranda') return;
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
     sync();
   }
 
@@ -425,7 +434,7 @@
     build(frame);
     syncLangButtons();
     openFromHash();
-    watchTopBar();
+    watchHomeFab();
     window.DKShell = { openSheet, closeSheet, renderAccount };
   }
 

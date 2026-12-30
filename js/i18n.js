@@ -540,8 +540,8 @@
     'Semua': 'All',
     'Air Bersih': 'Clean Water',
     'Butuh segera': 'Needed now',
-    'Penggalangan mendesak': 'Urgent appeals',
-    'Program yang berjalan': 'Programs running now',
+    'Penggalangan Mendesak': 'Urgent appeals',
+    'Kebaikan Berkelanjutan': 'Kindness that keeps going',
     'Semua program yang berjalan': 'Every program running now',
     'Setiap program dibuka dengan target dan cerita yang jelas, dicatat per program, lalu ditutup dengan laporan penyaluran.':
       'Every program opens with a clear target and story, is recorded per program, and closes with a distribution report.',
@@ -551,11 +551,13 @@
       'No programs in this category yet. Please pick another field.',
     'Jaringan Kolaborasi': 'Collaboration network',
     'Mitra yang berjalan bersama': 'Partners walking alongside us',
-    'Mulai dari yang kamu punya': 'Start with what you have',
-    'Rp 10.000 hari ini lebih berarti daripada menunggu nanti. Setiap rupiah tercatat dan dilaporkan.':
-      'Rp 10,000 today means more than waiting for later. Every rupiah is recorded and reported.',
+    'Mulai dari saat ini': 'Start from right now',
+    'Rp 10.000 yang #TemanBaik hari ini titipkan, kami pertanggungjawabkan dengan bijaksana. Setiap rupiah tercatat dan terlaporkan.':
+      'The Rp 10,000 you entrust today as #TemanBaik, we account for wisely. Every rupiah is recorded and reported.',
     'Kami menjaga titipan kebaikan masyarakat supaya dikelola secara amanah dan terukur, lalu tumbuh jadi program kolaboratif yang berdampak panjang — dari lingkungan terdekat hingga lintas negara.':
       'We safeguard what people entrust to us, managing it honestly and measurably until it grows into collaborative programs with lasting impact — from our immediate surroundings to beyond borders.',
+    'Kita-Sesama berkomitmen menerapkan Sistem Manajemen Anti Penyuapan sehingga tidak membolehkan segala bentuk penyuapan dan gratifikasi, serta tidak akan mendukung atau menyediakan dana/material untuk individu maupun organisasi yang dikenal menganjurkan, mendukung, atau terlibat dalam aktivitas melanggar hukum, kekerasan, pencucian uang ataupun terorisme.':
+      'Kita-Sesama is committed to an Anti-Bribery Management System: no form of bribery or gratification is permitted, and we will not support or fund any individual or organisation known to advocate, support, or take part in unlawful activity, violence, money laundering, or terrorism.',
     'Privasi': 'Privacy',
     'Syarat': 'Terms',
   };
