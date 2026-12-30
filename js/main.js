@@ -91,7 +91,6 @@
 
   let items = [];
   let activeCategory = 'all';
-  let expanded = false;
 
   const renderPrograms = () => {
     if (!grid) return;
@@ -99,15 +98,14 @@
     const showUrgent = activeCategory === 'all' && urgent.length > 0;
     const pool = showUrgent ? items.filter((item) => !urgent.includes(item)) : items;
     const matches = activeCategory === 'all' ? pool : pool.filter((item) => item.category === activeCategory);
-    const shown = expanded || activeCategory !== 'all' ? matches : matches.slice(0, PREVIEW);
+    const shown = activeCategory === 'all' ? matches.slice(0, PREVIEW) : matches;
 
     grid.innerHTML = shown.map((item) => cardMarkup(item)).join('');
     if (emptyState) emptyState.hidden = (activeCategory === 'all' ? items : matches).length !== 0;
 
-    const collapsible = activeCategory === 'all' && matches.length > PREVIEW;
     if (moreBtn) {
-      moreBtn.hidden = !collapsible;
-      moreBtn.textContent = t(expanded ? 'showFewerPrograms' : 'showAllPrograms');
+      moreBtn.hidden = !(activeCategory === 'all' && matches.length > PREVIEW);
+      moreBtn.textContent = t('showAllPrograms');
     }
 
     if (noteEl) {
@@ -125,7 +123,6 @@
 
   const setCategory = (value) => {
     activeCategory = value;
-    expanded = value !== 'all';
     $$('#categoryRail .m-chip').forEach((chip) => chip.classList.toggle('is-on', chip.dataset.filterLink === value));
     renderPrograms();
     if (value !== 'all') $('#program')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -134,8 +131,6 @@
   $$('#categoryRail [data-filter-link]').forEach((chip) => {
     chip.addEventListener('click', () => setCategory(chip.dataset.filterLink));
   });
-
-  if (moreBtn) moreBtn.addEventListener('click', () => { expanded = !expanded; renderPrograms(); });
 
   if (noteEl) {
     noteEl.addEventListener('click', (event) => {

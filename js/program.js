@@ -19,7 +19,64 @@
   let payouts = [];
 
   const goToPrograms = () => window.location.replace('index.html#program');
-  if (!slug) { goToPrograms(); return; }
+
+  /* ---------- Daftar semua program (halaman tanpa ?slug=) ---------- */
+
+  const listCard = (item) => {
+    const progress = DK.progressOf(item);
+    const href = `program.html?slug=${encodeURIComponent(item.slug)}`;
+    const meta = [catLabel(item.category), item.location].filter(Boolean).join(' · ');
+    const foot = [`${item.donor_count || 0} ${t('donatur')}`, daysText(item.deadline)].filter(Boolean).join(' · ');
+    return `
+      <article class="m-card${item.urgent ? ' is-urgent' : ''}">
+        <a class="m-card-media" href="${href}" tabindex="-1" aria-hidden="true">
+          <img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">
+        </a>
+        <div class="m-card-body">
+          <h3><a href="${href}">${DK.escapeHtml(item.title)}</a></h3>
+          <p class="m-card-meta">${DK.escapeHtml(meta)}</p>
+          <div class="m-progress" role="progressbar" aria-label="${DK.escapeHtml(t('progressAria', { title: item.title }))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+            <i style="width:${progress}%"></i>
+          </div>
+          <div class="m-card-foot">
+            <div class="m-card-sum">
+              <span class="m-card-raised">${DK.formatRupiah(item.raised_amount)}</span>
+              <span class="m-card-sub">${DK.escapeHtml(t('collected'))} · ${DK.escapeHtml(foot)}</span>
+            </div>
+            <a class="btn btn-primary btn-sm" href="${href}#donasi">${DK.escapeHtml(t('Donasi'))}</a>
+          </div>
+        </div>
+      </article>`;
+  };
+
+  let listItems = [];
+
+  const renderList = () => {
+    const box = $('#plList');
+    if (!box) return;
+    box.innerHTML = listItems.map(listCard).join('');
+    const empty = $('#plEmpty');
+    if (empty) empty.hidden = listItems.length !== 0;
+  };
+
+  const loadList = async () => {
+    const wrap = $('#programList');
+    if (!wrap) { goToPrograms(); return; }
+    wrap.hidden = false;
+    try {
+      const data = await DK.request('/api/campaigns');
+      listItems = Array.isArray(data?.items) ? data.items : [];
+    } catch {
+      listItems = [];
+    }
+    renderList();
+  };
+
+  if (!slug) {
+    document.addEventListener('dks:langchange', renderList);
+    loadList();
+    return;
+  }
 
   const paragraphs = (text) => String(text || '')
     .split(/\n{2,}/)

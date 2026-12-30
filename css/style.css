@@ -790,15 +790,6 @@ p { margin: 0; }
 .about-copy h2 { margin-bottom: 18px; }
 .about-copy > p { margin-bottom: 24px; color: var(--ink-500); }
 
-.check-list { display: grid; gap: 14px; margin-bottom: 30px; }
-.check-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  font-size: .94rem;
-  font-weight: 500;
-  color: var(--ink-700);
-}
 .check-icon {
   flex-shrink: 0;
   width: 24px;
@@ -1935,16 +1926,6 @@ body.modal-open { overflow: hidden; }
 .transparency-icon .icon { width: 22px; height: 22px; }
 .transparency-card h3 { font-size: 1.08rem; }
 .transparency-card p { flex: 1; font-size: .9rem; color: var(--ink-500); }
-.transparency-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: .85rem;
-  font-weight: 700;
-  color: var(--blue-700);
-}
-.transparency-link .icon { width: 15px; height: 15px; transition: transform .2s ease; }
-.transparency-link:hover .icon { transform: translate(2px, -2px); }
 
 .transparency-panel {
   display: grid;
@@ -2102,16 +2083,6 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 860px) {
   .doc-layout { grid-template-columns: 1fr; gap: 22px; }
   .doc-toc { position: static; }
-}
-
-.focus-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.focus-chip {
-  padding: 9px 16px;
-  border-radius: 999px;
-  background: var(--blue-50);
-  color: var(--blue-700);
-  font-size: .85rem;
-  font-weight: 700;
 }
 
 .page-cta {

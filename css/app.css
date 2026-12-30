@@ -489,7 +489,6 @@ body.app-mobile .footer-bottom .container > .payments { display: none; }
 .m-foot-narr { font-size: .78rem; color: var(--ink-500); line-height: 1.65; }
 .m-foot-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .m-foot-links a { font-size: .78rem; font-weight: 700; color: var(--blue-700); }
-.m-foot-note { font-size: .72rem; color: var(--ink-500); line-height: 1.6; }
 .m-foot .m-note { margin: 0; }
 
 /* ---------- Bottom sheet ---------- */
@@ -823,6 +822,33 @@ body.app-mobile .transparency-panel {
   border-radius: var(--radius-md);
 }
 body.app-mobile .transparency-panel h3 { margin: 8px 0 10px; }
+
+/* ---------- Halaman tentang ---------- */
+
+body.app-mobile .value-grid { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+body.app-mobile .value-card {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+body.app-mobile .value-card .transparency-icon { width: 34px; height: 34px; border-radius: 11px; }
+body.app-mobile .value-card .transparency-icon .icon { width: 18px; height: 18px; }
+body.app-mobile .value-card h3 { grid-column: 2; margin: 0; font-size: .93rem; }
+body.app-mobile .value-card p { grid-column: 2; margin: 2px 0 0; font-size: .82rem; line-height: 1.55; }
+
+/* ---------- Halaman daftar program ---------- */
+
+body.app-mobile .pl-wrap .eyebrow { display: block; margin-bottom: 6px; }
+body.app-mobile .pl-wrap h1 { font-size: 1.4rem; line-height: 1.24; letter-spacing: -.02em; }
+body.app-mobile .pl-lead { margin: 8px 0 16px; font-size: .85rem; line-height: 1.6; color: var(--ink-500); }
+body.app-mobile .pl-wrap .campaign-empty { margin-top: 18px; padding: 18px; font-size: .84rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel, body.app-mobile .modal-panel { animation: none; }

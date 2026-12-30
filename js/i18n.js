@@ -361,26 +361,11 @@
       'Copies of legal documents (deed, ministerial decree, and foundation tax ID) are available on request via',
     'untuk keperluan verifikasi donatur, mitra, atau lembaga.':
       'for donor, partner, or institutional verification.',
-    'Fokus program': 'Program focus',
-    'Enam bidang, satu tujuan': 'Six fields, one goal',
-    'Kami memilih bidang yang paling dekat dengan kebutuhan dasar dan masa depan penerima manfaat. Setiap program dibuka dengan target yang jelas dan ditutup dengan laporan.':
-      'We choose fields closest to basic needs and the future of beneficiaries. Every program opens with a clear target and closes with a report.',
-    'Pangan / Sembako': 'Food / Groceries',
-    'Cara kami bekerja': 'How we work',
-    'Dari donasi menjadi dampak': 'From donation to impact',
-    'Program dibuka dengan target, cerita, dan kebutuhan yang jelas.':
-      'A program opens with a clear target, story, and needs.',
-    'Donasi masuk dan diverifikasi admin, lalu dicatat per program.':
-      'Donations come in, are verified by an admin, and recorded per program.',
     'Penyaluran dilakukan bersama relawan lokal dan didokumentasikan.':
       'Distribution is carried out with local volunteers and documented.',
-    'Hasil dan laporan dipublikasikan untuk donatur dan publik.':
-      'Results and reports are published for donors and the public.',
-    'Pelajari komitmen transparansi': 'Read our transparency commitment',
     'Ingin menjadi bagian dari perubahan ini?': 'Want to be part of this change?',
     'Mulai dari Rp 10.000, atau ajak komunitas Anda berkolaborasi untuk program yang lebih besar.':
       'Start with Rp 10,000, or invite your community to collaborate on a bigger program.',
-    'Hubungi pengelola': 'Contact the team',
     'Kebijakan Privasi':
       'Privacy Policy',
     'Syarat & Ketentuan':
@@ -578,6 +563,11 @@
     'Butuh segera': 'Needed now',
     'Penggalangan mendesak': 'Urgent appeals',
     'Program yang berjalan': 'Programs running now',
+    'Semua program yang berjalan': 'Every program running now',
+    'Setiap program dibuka dengan target dan cerita yang jelas, dicatat per program, lalu ditutup dengan laporan penyaluran.':
+      'Every program opens with a clear target and story, is recorded per program, and closes with a distribution report.',
+    'Belum ada program yang dibuka saat ini. Silakan cek lagi nanti.':
+      'No program is open right now. Please check back later.',
     'Belum ada program pada kategori ini. Silakan pilih bidang lain.':
       'No programs in this category yet. Please pick another field.',
     'Jaringan Kolaborasi': 'Collaboration network',
@@ -585,11 +575,8 @@
     'Mulai dari yang kamu punya': 'Start with what you have',
     'Rp 10.000 hari ini lebih berarti daripada menunggu nanti. Setiap rupiah tercatat dan dilaporkan.':
       'Rp 10,000 today means more than waiting for later. Every rupiah is recorded and reported.',
-    'Tanya dulu via WhatsApp': 'Ask us on WhatsApp first',
     'Kami menjaga titipan kebaikan masyarakat supaya dikelola secara amanah dan terukur, lalu tumbuh jadi program kolaboratif yang berdampak panjang — dari lingkungan terdekat hingga lintas negara.':
       'We safeguard what people entrust to us, managing it honestly and measurably until it grows into collaborative programs with lasting impact — from our immediate surroundings to beyond borders.',
-    'Donasi disalurkan manual oleh pengelola dan dikonfirmasi lewat WhatsApp.':
-      'Donations are distributed manually by our team and confirmed through WhatsApp.',
     'Privasi': 'Privacy',
     'Syarat': 'Terms',
     '— program, donasi, dan laporan di layar ini adalah contoh untuk pratinjau.':
