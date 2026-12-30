@@ -7,8 +7,8 @@ window.DKS_CONFIG = {
   backendUrl: 'https://dari-kita-untuk-sesama-igpy6fyrs08.qoder.website',
   /* Sumber data asli: Supabase. Kunci publishable memang dibuat untuk browser; yang
      rahasia (service_role) tidak boleh masuk file ini. */
-  supabaseUrl: 'https://ypzrgudcwtmimepyksrn.supabase.co',
-  supabaseAnonKey: 'sb_publishable_2JSd5zS6Pf0jeKh_Jq4scg_c9LDxrrI',
+  supabaseUrl: 'https://kyeacmmerfuucetsqstz.supabase.co',
+  supabaseAnonKey: 'sb_publishable_jYZc8AcFrAcx-uxIUZ1K3Q_2uM8tZuq',
   gtmId: '', // contoh: 'GTM-ABC1234'
   ga4Id: '', // contoh: 'G-XXXXXXXXXX' (dipakai jika gtmId kosong)
   /* Login Google: buat OAuth Client ID tipe "Web application" di
