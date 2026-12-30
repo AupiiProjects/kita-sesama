@@ -494,23 +494,15 @@
     /* App shell: bilah bawah, sheet menu, pencarian */
     'Cerita': 'Story',
     'Menu': 'Menu',
-    'Jelajah': 'Explore',
     'Hubungi': 'Contact',
     'Lainnya': 'More',
-    'Laporan & transparansi': 'Reports & transparency',
-    'Tentang kami': 'About us',
-    'FAQ & cara donasi': 'FAQ & how to donate',
     'Email kami': 'Email us',
-    'Kebijakan privasi': 'Privacy policy',
-    'Syarat & ketentuan': 'Terms & conditions',
     'Pilih bahasa': 'Choose language',
-    'Bahasa Indonesia': 'Bahasa Indonesia',
     'Cari program yang ingin kamu bantu': 'Search the program you want to support',
     'Cari program': 'Search programs',
     'Ketik nama program, bidang, atau kota': 'Type a program name, field, or city',
     'Program tidak ketemu. Coba kata lain, misalnya “air” atau “beasiswa”.':
       'No program found. Try another word, like “water” or “scholarship”.',
-    'Masuk dengan Google': 'Sign in with Google',
     'Akun donatur': 'Donor account',
     'Masuk dengan Google belum diaktifkan pada salinan ini.':
       'Sign in with Google is not enabled in this copy.',

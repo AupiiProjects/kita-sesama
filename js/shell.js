@@ -23,11 +23,7 @@
   <symbol id="sh-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c1-3.6 3.8-5.4 7.2-5.4S18.2 16.4 19.2 20"/></symbol>
   <symbol id="sh-wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.7 19.4L4 20Z"/><path d="M9 10.5c.6 2.6 2.6 4.6 5.2 5.2l1-1.6 1.8.8v1.4c-3.9.6-8.6-4-8-8l1.4-.1.8 1.8-1.2.5Z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="sh-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.6 2.4 13.8 0 16.4-2.4-2.6-2.4-13.8 0-16.4Z"/></symbol>
-  <symbol id="sh-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
-  <symbol id="sh-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
-  <symbol id="sh-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="sh-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></symbol>
-  <symbol id="sh-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></symbol>
   <symbol id="sh-hand" viewBox="0 0 24 24"><path d="M7 11V5.6a1.6 1.6 0 0 1 3.2 0V11m0-1.2V4.4a1.6 1.6 0 0 1 3.2 0V11m0-1.4V6.4a1.6 1.6 0 0 1 3.2 0V14a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.3-2.5L4 14.6a1.7 1.7 0 0 1 2.7-2l1.4 1.8"/></symbol>
   <symbol id="sh-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 </svg>`;
@@ -38,20 +34,12 @@
     { id: 'laporan', href: 'laporan', label: 'Laporan', icon: 'sh-chart' },
   ];
 
+  /* Tautan halaman lain sudah ada di footer setiap halaman, jadi sheet Menu
+     hanya menyimpan akun dan kanal kontak langsung. */
   const MENU = [
-    { group: 'Jelajah', items: [
-      { href: 'program', label: 'Semua program', icon: 'sh-grid' },
-      { href: 'laporan', label: 'Laporan & transparansi', icon: 'sh-chart' },
-      { href: 'about', label: 'Tentang kami', icon: 'sh-info' },
-      { href: 'faq', label: 'FAQ & cara donasi', icon: 'sh-doc' },
-    ] },
     { group: 'Hubungi', items: [
       { href: 'https://wa.me/6287720546507', label: 'WhatsApp: +62 877 2054 6507', icon: 'sh-wa', ext: true },
       { href: 'mailto:aupii.projects@gmail.com', label: 'Email kami', icon: 'sh-mail' },
-    ] },
-    { group: 'Lainnya', items: [
-      { href: 'kebijakan-privasi', label: 'Kebijakan privasi', icon: 'sh-shield' },
-      { href: 'syarat-ketentuan', label: 'Syarat & ketentuan', icon: 'sh-lock' },
     ] },
   ];
 
@@ -86,9 +74,10 @@
             <button type="button" class="app-icon-btn" id="appSearchBtn" aria-expanded="false" aria-controls="appSearchPop" aria-label="Cari program">
               <svg class="icon"><use href="#sh-search"/></svg>
             </button>
-            <button type="button" class="app-icon-btn" data-open-sheet="account" aria-label="${t('Masuk dengan Google')}">
-              <svg class="icon"><use href="#sh-user"/></svg>
-            </button>
+            <div class="app-lang" role="group" aria-label="${t('Pilih bahasa')}">
+              <button type="button" class="app-lang-opt" data-lang-set="id">ID</button>
+              <button type="button" class="app-lang-opt" data-lang-set="en">EN</button>
+            </div>
           </div>
         </div>
         <div class="app-search-pop" id="appSearchPop" hidden>
@@ -147,9 +136,11 @@
             <h2 id="sheetMenuTitle">${t('Menu')}</h2>
             <button type="button" class="sheet-close" data-close-sheet aria-label="${t('Tutup')}"><svg class="icon"><use href="#sh-close"/></svg></button>
           </div>
-          <div class="menu-lang" role="group" aria-label="${t('Pilih bahasa')}">
-            <button type="button" data-lang-set="id">${t('Bahasa Indonesia')}</button>
-            <button type="button" data-lang-set="en">English</button>
+          <div class="menu-lead">
+            <button type="button" class="menu-item" data-open-sheet="account">
+              <svg class="icon"><use href="#sh-user"/></svg>${t('Akun donatur')}
+              <svg class="icon menu-tail"><use href="#sh-chevron"/></svg>
+            </button>
           </div>
           ${groups}
         </div>
@@ -183,7 +174,6 @@
     openName = name;
     document.body.classList.add('modal-open');
     if (name === 'account') renderAccount();
-    if (name === 'menu') syncLangButtons();
   }
 
   function closeSheet() {
@@ -194,8 +184,10 @@
 
   function syncLangButtons() {
     const lang = (window.DKI18n && window.DKI18n.lang) || 'id';
-    document.querySelectorAll('.menu-lang [data-lang-set]').forEach((btn) => {
-      btn.classList.toggle('is-on', btn.dataset.langSet === lang);
+    document.querySelectorAll('.app-lang [data-lang-set]').forEach((btn) => {
+      const on = btn.dataset.langSet === lang;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
 

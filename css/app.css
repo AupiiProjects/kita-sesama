@@ -160,6 +160,30 @@ body.app-mobile .app-search-pop .m-card-body h3 { font-size: .8rem; }
 }
 .app-icon-btn:active { transform: scale(.94); }
 
+/* Pemilih bahasa memakai slot kanan atas yang dulu dipakai tombol akun. */
+.app-lang {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+.app-lang-opt {
+  height: 100%;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--ink-500);
+}
+.app-lang-opt.is-on { background: var(--blue-600); color: #fff; }
+
 .app-avatar {
   width: 38px;
   height: 38px;
@@ -621,17 +645,8 @@ body.app-mobile .nav-toggle { display: none; }
 .menu-item .menu-tail { margin-left: auto; color: var(--ink-500); font-size: 15px; }
 .menu-item:active { background: var(--blue-50); }
 
-.menu-lang { display: flex; gap: 8px; padding: 4px 0 12px; }
-.menu-lang button {
-  flex: 1;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #fff;
-  font-weight: 800;
-  color: var(--ink-500);
-}
-.menu-lang button.is-on { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+/* Baris akun dipisah dari grup pertama agar tidak butuh judul sendiri. */
+.menu-lead { padding-bottom: 8px; }
 
 /* ---------- Akun / login Google ---------- */
 
