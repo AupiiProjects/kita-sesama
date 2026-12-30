@@ -315,7 +315,8 @@
     closeSheet();
     pop.hidden = false;
     document.body.classList.add('search-open');
-    window.requestAnimationFrame(() => pop.classList.add('is-open'));
+    void pop.offsetWidth; /* flush gaya dulu supaya transisi mulai dari posisi tertutup */
+    pop.classList.add('is-open');
     const btn = $('#appSearchBtn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
     runSearch($('#appSearchInput')?.value || '');
