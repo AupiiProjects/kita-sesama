@@ -57,9 +57,24 @@
     payment_not_configured: 'Payment gateway belum dikonfigurasi di server.',
     backend_unavailable: 'Dasbor data belum terhubung. Jalankan supabase/schema.sql di Supabase SQL Editor, lalu muat halaman ini.',
     schema_missing: 'Tabel data belum ada di Supabase. Jalankan supabase/schema.sql di SQL Editor, lalu muat halaman ini.',
+    /* Bukan salah isian: kolomnya sendiri belum ada di database. */
+    schema_outdated: 'Kolom baru belum ada di database Supabase, jadi data tidak bisa disimpan. '
+      + 'Jalankan supabase/schema.sql di SQL Editor, lalu muat ulang halaman ini dan simpan lagi.',
   };
 
   const errorText = (error) => MESSAGES[error?.code] || 'Terjadi kesalahan. Silakan coba lagi.';
+
+  /* Aturan ini harus sama persis dengan mediaOk() di js/api.js. Kalau tidak,
+       simpan gagal dengan pesan umum dan pengguna tidak tahu kolom mana yang salah. */
+  const mediaProblem = (raw) => {
+    const url = String(raw || '').trim();
+    if (!url) return '';
+    if (/\s/.test(url)) return 'URL gambar tidak boleh mengandung spasi atau baris kosong.';
+    if (url.startsWith('/api/media/') || url.startsWith('assets/') || url.startsWith('/')) return '';
+    if (!/^https:\/\//i.test(url)) return 'URL gambar harus diawali https:// (atau /api/media/…).';
+    if (url.length > 400) return `URL gambar terlalu panjang (${url.length} karakter, maksimal 400). Unggah fotonya saja.`;
+    return '';
+  };
 
   const STATUS_LABEL = { published: 'Dipublikasi', draft: 'Draft', archived: 'Diarsipkan' };
   const STATUS_CLASS = { published: 'is-published', draft: 'is-draft', archived: 'is-archived' };
@@ -767,6 +782,8 @@
     if (title.length < 3) return showError(programError, 'Judul program minimal 3 karakter.');
     const slug = $('#fSlug').value.trim();
     if (slug.length < 3) return showError(programError, 'Isi Slug URL manual, minimal 3 karakter. Contoh: peternakan-lele');
+    const coverProblem = mediaProblem($('#fImageUrl').value);
+    if (coverProblem) return showError(programError, coverProblem);
     const button = $('#programSubmit');
     button.disabled = true;
     button.textContent = 'Menyimpan…';
@@ -1399,6 +1416,8 @@
     const quote = $('#qQuote').value.trim();
     if (name.length < 2) return showError(quoteError, 'Nama narasumber minimal 2 karakter.');
     if (quote.length < 10) return showError(quoteError, 'Isi kutipan minimal 10 karakter.');
+    const photoProblem = mediaProblem($('#qImageUrl').value);
+    if (photoProblem) return showError(quoteError, photoProblem);
     const payload = {
       name,
       role: $('#qRole').value.trim(),
@@ -1438,6 +1457,8 @@
     if (website && !/^https:\/\/[^\s"'<>]+$/i.test(website)) {
       return showError(partnerError, 'Situs resmi harus diawali https:// atau dikosongkan.');
     }
+    const logoProblem = mediaProblem($('#pnLogoUrl').value);
+    if (logoProblem) return showError(partnerError, logoProblem.replace('gambar', 'logo'));
     const payload = {
       name,
       note: $('#pnNote').value.trim(),

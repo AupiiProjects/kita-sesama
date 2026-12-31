@@ -114,6 +114,10 @@
     try { data = await response.json(); } catch { data = null; }
     if (!response.ok) {
       if (data && data.code === 'PGRST205') fail('schema_missing', 503);
+      /* Kolom yang diminta/ditulis tidak ada di tabel = skema database ketinggalan
+         versi, bukan isian pengguna yang salah. Tanpa cabang ini errornya menyamar
+         jadi "data belum benar" sehingga pengguna tidak tahu harus ke SQL Editor. */
+      if (data && (data.code === 'PGRST204' || data.code === '42703')) fail('schema_outdated', 400);
       if (response.status === 401 || response.status === 403) fail('unauthorized', 401);
       if (response.status === 404) fail('not_found', 404);
       if (data && data.code === '23505') fail('email_taken', 409);
