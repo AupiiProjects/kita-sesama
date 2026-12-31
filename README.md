@@ -19,6 +19,8 @@ css/admin.css         dashboard
 js/shell.js           bilah atas, tab bawah, menu ke bawah, pencarian, akun
 js/account.js         login Google untuk donatur (riwayat di perangkat)
 js/donate.js          formulir donasi + instruksi GoPay + konfirmasi WhatsApp + Snap Midtrans
+js/qris.js            QRIS dinamis sementara: sisip tag nominal ke payload statis + CRC16
+js/vendor/qrcode-generator-1.4.4.js  gambar QR dibuat offline (MIT, tidak memanggil layanan luar)
 js/api.js             pemanggil Supabase (PostgREST, GoTrue, Storage)
 js/i18n.js            teks Indonesia/Inggris
 api/midtrans/charge.js  fungsi server: membuat token bayar Snap (pakai Server Key)
@@ -157,6 +159,42 @@ respons, dan tidak pernah di-commit. Fungsi server mengambilnya dari
 
 Selama `midtransClientKey` kosong, tombol bayar online tidak dirender sama sekali dan situs
 berperilaku persis seperti versi GoPay + WhatsApp.
+
+## QRIS dinamis sementara (jembatan sebelum Midtrans aktif)
+
+Situs bisa mengubah QRIS statis yayasan menjadi QRIS yang nominalnya terisi sendiri
+saat donatur menekan tombol donasi. Mesinnya `js/qris.js`: payload statis diurai per
+tag EMVCo, tag `54` (Amount) disisipkan pada urutan yang benar, lalu CRC16 di tag `63`
+dihitung ulang. Gambarnya dibuat lokal oleh `js/vendor/qrcode-generator-1.4.4.js`
+(MIT) — tidak ada layanan pihak ketiga dan tidak ada pembayaran yang lewat server luar.
+
+Cara mengaktifkan (hanya mengisi kolom di `js/site-config.js`):
+
+1. Buka QRIS statis yayasan lewat aplikasi bank / e-wallet yang biasa dipakai, pilih
+   menu **Decode / Lihat detail** sampai muncul teks payload panjang yang dimulai
+   dengan `000201...`. Yang diambil adalah teks itu, bukan foto QR-nya.
+2. Tempel ke `qrisPayload: '',` menjadi `qrisPayload: '000201...6304XXXX',`. Salin
+   sampai karakter terakhir — satu huruf hilang membuat CRC16 tidak cocok dan QR
+   tidak ditampilkan.
+3. `qrisNmid` sudah terisi `ID1026655388472`; biarkan. Kolom ini pengaman: kalau
+   nomor itu tidak ditemukan di dalam payload, QRIS itu bukan milik yayasan dan
+   kotak QRIS tetap sembunyi.
+4. `qrisMaxAmount` (bawaan 10.000.000) adalah batas nominal yang masih ditampilkan
+   sebagai QRIS. Di atas itu donatur otomatis kembali ke kotak nomor GoPay.
+5. Simpan dan muat ulang, lalu coba tombol donasi: kotak **QRIS** tampil di atas
+   tombol Konfirmasi WhatsApp dan nominalnya mengikuti angka yang dipilih donatur.
+
+Kalau kotak QRIS tidak muncul, tekan F12 → Console: `js/qris.js` menulis alasan
+singkatnya (CRC16 tidak cocok, NMID tidak ditemukan, atau payload memakai tag tanda
+tangan acquirer).
+
+Batas jujur cara ini — dan alasan Midtrans tetap jadi tujuan utama:
+
+- QR hasil modifikasi **tidak dijamin diterima semua aplikasi bank/e-wallet**; sebagian
+  acquirer menolak payload QRIS statis yang nominalnya diubah.
+- Tidak ada notifikasi otomatis: donatur tetap mengirim bukti lewat WhatsApp, lalu
+  admin menekan **Setujui** di dashboard supaya donasinya tampil publik.
+- Tidak ada pencocokan otomatis antara QR yang discan dan program yang dipilih.
 
 ## Data
 

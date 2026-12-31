@@ -44,7 +44,47 @@
   const snapNote = $('#snapNote', modal);
   const snapStatus = $('#snapStatus', modal);
   const formPayNote = $('#formPayNote');
-  const manualEls = [$('.paybox', modal), confirmWa].filter(Boolean);
+  const payboxEl = $('.paybox', modal);
+  const manualEls = [payboxEl, confirmWa].filter(Boolean);
+
+  /* QRIS dinamis sementara: qris.js hanya menyalakan dirinya kalau payload
+     yayasan diisi dan cocok dengan NMID-nya. Selama mati, tampilannya persis
+     seperti sebelumnya — nomor GoPay. Saat QRIS tampil, kotak GoPay disimpan
+     supaya donatur tidak melihat dua cara bayar sekaligus; tombol WhatsApp
+     tetap ada karena QRIS ini tidak punya rekonsiliasi otomatis. */
+  const QR = window.DKQRIS;
+  const qrisBox = $('#qrisBox', modal);
+  const qrisQr = $('#qrisQr', modal);
+  const qrisAmount = $('#qrisAmount', modal);
+  const qrisMerchant = $('#qrisMerchant', modal);
+  const qrisNmid = $('#qrisNmid', modal);
+
+  const setQris = (amount, online) => {
+    if (!qrisBox || !QR || !QR.ready) return false;
+    const payload = QR.build(amount);
+    const picture = payload ? QR.svg(payload) : '';
+    if (!picture) {
+      qrisBox.hidden = true;
+      qrisQr.innerHTML = '';
+      return false;
+    }
+    qrisQr.innerHTML = picture;
+    qrisAmount.textContent = `Rp ${rupiah.format(amount)}`;
+    qrisMerchant.textContent = QR.merchant;
+    qrisNmid.textContent = `NMID ${QR.nmid}`;
+    qrisBox.hidden = false;
+    if (payboxEl) payboxEl.hidden = !online;
+    return true;
+  };
+
+  const clearQris = () => {
+    if (!qrisBox) return;
+    qrisBox.hidden = true;
+    qrisQr.innerHTML = '';
+    if (payboxEl) payboxEl.hidden = false;
+  };
+
+  const payNoteKey = () => (clientKey ? 'payNoteBoth' : (QR && QR.ready ? 'payNoteQris' : 'payNoteManual'));
 
   let snapAmount = 0;
   let snapSlug = '';
@@ -239,7 +279,10 @@
     if (snapBtn) setSnapLabel(false);
     setStatus('', '');
     setManualVisible(true);
-    if (formPayNote) formPayNote.textContent = tr(clientKey ? 'payNoteBoth' : 'payNoteManual');
+    clearQris();
+    if (formPayNote) {
+      formPayNote.textContent = tr(payNoteKey());
+    }
     modalPanel.scrollTop = 0;
   };
 
@@ -351,6 +394,7 @@
       setOnlineVisible(Boolean(snapSlug));
     }
     const online = Boolean(snapSlug);
+    const qrisShown = setQris(amount, online);
 
     const name = nameInput.value.trim();
     const message = messageInput.value.trim();
@@ -360,13 +404,21 @@
     const lead = isEn()
       ? `A donation of <strong>Rp ${rupiah.format(amount)}</strong> for <strong>${escapeHtml(activeCampaign)}</strong>${donor} `
       : `Donasi <strong>Rp ${rupiah.format(amount)}</strong> untuk <strong>${escapeHtml(activeCampaign)}</strong>${donor} `;
-    successText.innerHTML = online
-      ? lead + (isEn()
+    let tail;
+    if (online) {
+      tail = isEn()
         ? 'is ready. Pay below with QRIS, e-wallet, virtual account, or card.'
-        : 'siap dibayar. Selesaikan di bawah lewat QRIS, e-wallet, virtual account, atau kartu.')
-      : lead + (isEn()
+        : 'siap dibayar. Selesaikan di bawah lewat QRIS, e-wallet, virtual account, atau kartu.';
+    } else if (qrisShown) {
+      tail = isEn()
+        ? 'is ready to process. Scan the QRIS below, the amount is already filled in, then send your proof via WhatsApp.'
+        : 'siap diproses. Pindai QRIS di bawah, nominalnya sudah terisi, lalu kirim bukti melalui WhatsApp.';
+    } else {
+      tail = isEn()
         ? 'is ready to process. Please transfer the exact amount, then send your proof via WhatsApp.'
-        : 'siap diproses. Silakan transfer sesuai nominal, lalu kirim bukti melalui WhatsApp.');
+        : 'siap diproses. Silakan transfer sesuai nominal, lalu kirim bukti melalui WhatsApp.';
+    }
+    successText.innerHTML = lead + tail;
 
     const blessing = message
       ? (isEn() ? `\nMy message or prayer: ${message}` : `\nPesan atau doa: ${message}`)
@@ -420,10 +472,10 @@
     if (!copyGopay.classList.contains('is-copied')) copyGopay.textContent = tr('copyGopay');
     if (snapBtn && !snapBtn.disabled) snapBtn.textContent = tr('snapPay');
     if (snapNote) snapNote.textContent = tr('snapNote');
-    if (formPayNote) formPayNote.textContent = tr(clientKey ? 'payNoteBoth' : 'payNoteManual');
+    if (formPayNote) formPayNote.textContent = tr(payNoteKey());
   });
 
   if (snapBtn) snapBtn.addEventListener('click', startSnap);
   if (snapNote) snapNote.textContent = tr('snapNote');
-  if (formPayNote) formPayNote.textContent = tr(clientKey ? 'payNoteBoth' : 'payNoteManual');
+  if (formPayNote) formPayNote.textContent = tr(payNoteKey());
 })();

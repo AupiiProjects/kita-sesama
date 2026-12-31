@@ -24,4 +24,17 @@ window.DKS_CONFIG = {
      dengan nama MIDTRANS_SERVER_KEY. Selama kolom ini kosong, tombol bayar online
      tidak muncul dan donatur memakai jalur GoPay + WhatsApp seperti biasa. */
   midtransClientKey: '',
+  /* QRIS dinamis sementara (jembatan sampai Midtrans selesai).
+     qrisPayload = TEKS payload QRIS statis yayasan, hasil "Decode" dari aplikasi
+     bank / e-wallet: string panjang yang dimulai dengan 000201... BUKAN foto
+     QR-nya dan BUKAN nomor HP. Salin sampai karakter terakhir, jangan sampai
+     ada yang terpotong — kalau CRC16-nya tidak cocok, QR tidak ditampilkan.
+     Kosong = kotak QRIS tidak muncul, donatur memakai GoPay + WhatsApp.
+     qrisNmid = NMID yang tercetak di bawah QR asli. Fungsinya cuma pengaman:
+     kalau nomornya tidak ada di dalam payload, QRIS itu bukan milik yayasan.
+     qrisMaxAmount = batas nominal yang kami tampilkan sebagai QRIS; di atas itu
+     donatur kembali ke kotak nomor GoPay. Sesuaikan dengan batas acquirer. */
+  qrisPayload: '',
+  qrisNmid: 'ID1026655388472',
+  qrisMaxAmount: 10000000,
 };

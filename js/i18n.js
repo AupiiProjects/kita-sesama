@@ -192,6 +192,11 @@
     'Tutup': 'Close',
     'Nominal dan nama program otomatis masuk ke pesan WhatsApp. Pembayaran diverifikasi manual oleh admin.':
       'The amount and program name are added to the WhatsApp message automatically. Payment is verified manually by an admin.',
+    'Pembayaran QRIS dengan nominal terisi otomatis, lalu konfirmasi lewat WhatsApp.':
+      'Pay with QRIS at an amount filled in for you, then confirm through WhatsApp.',
+    'Pindai dengan aplikasi apa pun yang mendukung QRIS. Nominal sudah terisi otomatis, tidak perlu diketik ulang.':
+      'Scan with any app that supports QRIS. The amount is already set, so there is nothing to type again.',
+    'atau transfer manual': 'or transfer manually',
     'Nomor tersalin': 'Number copied',
 
     /* Program detail page */
@@ -726,6 +731,7 @@
     copied: ['Nomor tersalin', 'Number copied'],
     minAmount: ['Masukkan nominal donasi minimal Rp 1.000.', 'Please enter a donation of at least Rp 1,000.'],
     payNoteManual: ['Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.', 'Pay manually via GoPay, then confirm through WhatsApp.'],
+    payNoteQris: ['Pembayaran QRIS dengan nominal terisi otomatis, lalu konfirmasi lewat WhatsApp.', 'Pay with QRIS at an amount filled in for you, then confirm through WhatsApp.'],
     payNoteBoth: ['Bayar online lewat QRIS, e-wallet, virtual account, atau kartu — atau transfer GoPay lalu konfirmasi WhatsApp.', 'Pay online with QRIS, e-wallet, virtual account, or card — or transfer via GoPay and confirm on WhatsApp.'],
     snapPay: ['Bayar sekarang (QRIS / e-wallet / VA / kartu)', 'Pay now (QRIS / e-wallet / VA / card)'],
     snapPaying: ['Membuka pembayaran…', 'Opening payment…'],

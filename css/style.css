@@ -1090,6 +1090,50 @@ body.modal-open { overflow: hidden; }
 .pay-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .pay-hidden { display: none !important; }
 
+/* ---------- Kotak QRIS dinamis ---------- */
+
+.qrisbox {
+  margin: 0 0 18px;
+  padding: 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+.qrisbox-label {
+  display: block;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+.qrisbox-amount {
+  margin: 6px 0 14px;
+  font-size: clamp(1.5rem, 5vw, 1.85rem);
+  font-weight: 800;
+  color: var(--ink-900);
+}
+.qrisbox-qr {
+  width: min(252px, 68vw);
+  margin: 0 auto;
+  padding: 10px;
+  background: #fff;
+}
+.qrisbox-qr svg { display: block; width: 100%; height: auto; }
+.qrisbox-meta {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+  word-break: break-word;
+}
+.qrisbox-hint { margin: 10px 0 0; font-size: .82rem; color: var(--ink-700); }
+
 .paybox {
   margin: 0 0 18px;
   padding: 20px;

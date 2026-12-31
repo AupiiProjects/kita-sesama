@@ -301,6 +301,14 @@
           <p class="pay-divider"><span>atau transfer manual</span></p>
         </div>
 
+        <div class="qrisbox" id="qrisBox" hidden>
+          <span class="qrisbox-label">QRIS</span>
+          <p class="qrisbox-amount" id="qrisAmount"></p>
+          <div class="qrisbox-qr" id="qrisQr"></div>
+          <p class="qrisbox-meta"><span id="qrisMerchant"></span><span id="qrisNmid"></span></p>
+          <p class="qrisbox-hint">Pindai dengan aplikasi apa pun yang mendukung QRIS. Nominal sudah terisi otomatis, tidak perlu diketik ulang.</p>
+        </div>
+
         <div class="paybox">
           <span class="paybox-label">Nomor GoPay tujuan</span>
           <p class="paybox-number" id="gopayNumber">0877-2054-6507</p>
@@ -318,6 +326,8 @@
   <script src="js/analytics.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/api.js" defer></script>
+  <script src="js/vendor/qrcode-generator-1.4.4.js" defer></script>
+  <script src="js/qris.js" defer></script>
   <script src="js/donate.js" defer></script>
   <script src="js/program.js" defer></script>
   <script src="js/account.js" defer></script>
