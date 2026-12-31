@@ -1,7 +1,8 @@
 /* =========================================================
    DariKitaUntukSesama — akun donatur (Masuk dengan Google)
    Identitas donatur disimpan di perangkat (localStorage).
-   Tidak memberi hak admin dan tidak mengirim data ke server.
+   Tidak memberi hak admin dan tidak mengirim data ke server: isi sheet cuma
+   kenyamanan isi-formulir, hak tulis tetap hanya milik akun admin di Supabase.
    ========================================================= */
 
 (() => {
@@ -47,18 +48,32 @@
   let gisReady = false;
   let gisFailed = false;
 
+  /* Token Google hanya dibelah, tanda tangannya tidak diverifikasi di browser (itu
+     kerja server). Yang dicek di sini: token memang ditujukan ke Client ID situs ini,
+     belum kedaluwarsa, dan tiap kolom dipotong sebelum sempat masuk HTML sheet. */
   function decode(credential) {
+    const id = clientId();
+    if (!id) return null;
+    let payload;
     try {
-      const payload = JSON.parse(atob(credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return {
-        name: payload.name || payload.given_name || 'Donatur',
-        email: payload.email || '',
-        picture: payload.picture || '',
-        verified: Boolean(payload.email_verified),
-      };
+      const parts = String(credential || '').split('.');
+      if (parts.length !== 3) return null;
+      payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
     } catch {
       return null;
     }
+    if (!payload || typeof payload !== 'object') return null;
+    const now = Math.floor(Date.now() / 1000);
+    if (payload.aud !== id) return null;
+    if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') return null;
+    if (Number(payload.exp) && Number(payload.exp) < now) return null;
+    if (Number(payload.iat) && Number(payload.iat) > now + 600) return null;
+    const pic = String(payload.picture || '');
+    return {
+      name: String(payload.name || payload.given_name || 'Donatur').slice(0, 80),
+      email: String(payload.email || '').slice(0, 160),
+      picture: pic.startsWith('https://') ? pic.slice(0, 500) : '',
+    };
   }
 
   function onGisLoad() {
@@ -77,7 +92,6 @@
     });
     gisReady = true;
     renderButton();
-    tryOneTap();
   }
 
   function renderButton() {
@@ -123,7 +137,8 @@
   /* ---------- Tampilan sheet ---------- */
 
   function initials(name) {
-    return String(name || '?').trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+    const letters = String(name || '?').trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+    return DK.escapeHtml(letters);
   }
 
   function renderSheet() {
@@ -148,7 +163,7 @@
     }
 
     const avatar = profile.picture
-      ? `<img src="${profile.picture}" alt="" referrerpolicy="no-referrer">`
+      ? `<img src="${DK.escapeHtml(profile.picture)}" alt="" referrerpolicy="no-referrer">`
       : `<span class="m-faces"><b>${initials(profile.name)}</b></span>`;
 
     const history = gifts.length
@@ -189,7 +204,7 @@
     if (guest) {
       guest.addEventListener('click', () => {
         const name = (container.querySelector('#guestName')?.value || '').trim();
-        profile = { name: name || 'Donatur', email: '', picture: '', guest: true };
+        profile = { name: (name || 'Donatur').slice(0, 80), email: '', picture: '', guest: true };
         save();
         closeIfOpen();
       });
@@ -197,6 +212,9 @@
     const out = container.querySelector('#accSignOut');
     if (out) out.addEventListener('click', signOut);
     renderButton();
+    /* Satu Tap baru dipanggil saat sheet Akun dibuka, bukan saat halaman dimuat:
+       popup Google tidak menyapa pengunjung yang belum berniat masuk. */
+    tryOneTap();
   }
 
   window.DKAccount = {
@@ -219,6 +237,5 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     loadGis();
-    tryOneTap();
   });
 })();
