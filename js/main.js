@@ -145,32 +145,16 @@
 
   loadCampaigns();
 
-  /* ---------- Suara kebaikan + mitra (di bawah tombol Donasi Sekarang) ---------- */
+  /* ---------- Suara kebaikan (di bawah tombol Donasi Sekarang) ---------- */
 
   const voicesSection = $('#voicesSection');
   const voicesHead = $('#voicesHead');
   const voiceList = $('#voiceList');
-  const partnerStrip = $('#partnerStrip');
-  const partnerRow = $('#partnerRow');
   const VOICE_LIMIT = 3;
-  const PARTNER_LIMIT = 8;
 
   const initials = (name) => DK.escapeHtml(
     String(name || '?').trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '?',
   );
-
-  /* Nama tidak lagi ditulis di ubin, jadi logo yang URL-nya mati akan tampak
-     sebagai kotak putih kosong. error() tidak gelembung, jadi didengar lewat
-     capture di wadahnya. */
-  if (partnerRow) partnerRow.addEventListener('error', (event) => {
-    const img = event.target;
-    if (!img || img.tagName !== 'IMG') return;
-    const tile = img.closest('.m-partner');
-    if (!tile) return;
-    const name = tile.getAttribute('aria-label') || img.alt || 'Mitra';
-    img.outerHTML = `<span class="m-partner-mark" aria-hidden="true">${initials(name)}</span>`;
-    if (!tile.hasAttribute('href')) tile.setAttribute('aria-label', name);
-  }, true);
 
   const voiceMarkup = (item) => {
     const photo = item.image_url
@@ -191,69 +175,15 @@
       </figure>`;
   };
 
-  /* Set kedua hanya hiasan untuk jalur berjalan, jadi tautannya tidak bisa
-     difokuskan lagi supaya pembaca layar dan tab tidak mendengarnya dua kali. */
-  const partnerMarkup = (item, cloned) => {
-    const name = DK.escapeHtml(item.name || 'Mitra');
-    /* Nama tidak ditampilkan lagi, jadi alt yang membawanya supaya pembaca
-       layar tetap bisa menyebut logonya. */
-    /* Tanpa loading="lazy": ubin yang belum masuk ke jendela tampil dianggap
-       browser masih di luar layar (pergeseran animasi tidak dihitung), jadi
-       logonya tidak pernah dimuat dan kotaknya kosong. */
-    const mark = item.image_url
-      ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${name}">`
-      : `<span class="m-partner-mark" aria-hidden="true">${initials(item.name)}</span>`;
-    /* Tanpa foto, inisial bukan teks yang bermakna: label dipasang di wadahnya. */
-    const label = item.image_url ? '' : ` aria-label="${name}"`;
-    const skip = cloned ? ' tabindex="-1"' : '';
-    return /^https:\/\/[^\s"'<>]+$/i.test(item.website || '')
-      ? `<a class="m-partner"${label} href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow"${skip} title="${name}">${mark}</a>`
-      : `<span class="m-partner"${label} title="${name}">${mark}</span>`;
-  };
-
-  const PARTNER_SPEED = 26; // piksel per detik, sengaja pelan supaya terasa halus
-
-  const runPartnerMarquee = (mitras) => {
-    const first = mitras.map((item) => partnerMarkup(item, false)).join('');
-    partnerRow.innerHTML = first;
-    /* Diukur lewat lebar baris itu sendiri karena .m-partner-row memakai
-       width: max-content. scrollWidth tidak selalu mengembalikan lebar isi
-       pada elemen yang overflow-nya visible. */
-    const setWidth = partnerRow.offsetWidth || partnerRow.scrollWidth || 0;
-    const viewWidth = partnerRow.parentElement?.clientWidth
-      || document.documentElement.clientWidth - 44 || 402;
-    /* Kalau section-nya masih tersembunyi saat diukur, semua lebar bernilai 0.
-       Perkiraan konservatif dipakai supaya kecepatannya tidak melompat. */
-    const estimate = mitras.length * 68; // ubin 58px + jarak 10px
-    const realSet = setWidth || estimate;
-    /* Satu set harus lebih lebar dari jendela tampil, kalau tidak ada celah
-       kosong saat animasi menyambung. */
-    const repeat = Math.max(1, Math.ceil((viewWidth * 1.25) / realSet));
-    const half = first.repeat(repeat);
-    const echo = mitras.map((item) => partnerMarkup(item, true)).join('').repeat(repeat);
-    partnerRow.innerHTML = half + echo;
-    const halfWidth = (partnerRow.offsetWidth || partnerRow.scrollWidth || realSet * repeat * 2) / 2;
-    partnerRow.style.setProperty('--m-dur', `${Math.min(90, Math.max(14, halfWidth / PARTNER_SPEED)).toFixed(1)}s`);
-  };
-
   const loadVoices = async () => {
     if (!voicesSection) return;
-    const [quotes, partners] = await Promise.all([
-      DK.request('/api/testimonials').catch(() => null),
-      DK.request('/api/partners').catch(() => null),
-    ]);
+    const quotes = await DK.request('/api/testimonials').catch(() => null);
     const voices = quotes?.items || [];
-    const mitras = partners?.items || [];
     const hasVoices = voices.length > 0;
-    /* Section ditampilkan dulu sebelum jalur mitra diukur: selama elemennya
-       masih display: none, semua lebar terbaca 0 dan kecepatannya salah. */
-    voicesSection.hidden = !hasVoices && mitras.length === 0;
+    voicesSection.hidden = !hasVoices;
     voicesHead.hidden = !hasVoices;
     voiceList.hidden = !hasVoices;
     voiceList.innerHTML = hasVoices ? voices.slice(0, VOICE_LIMIT).map(voiceMarkup).join('') : '';
-    partnerStrip.hidden = mitras.length === 0;
-    if (mitras.length) runPartnerMarquee(mitras.slice(0, PARTNER_LIMIT));
-    else partnerRow.innerHTML = '';
   };
 
   loadVoices();

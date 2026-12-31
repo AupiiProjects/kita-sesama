@@ -274,9 +274,7 @@
 
   const LIST_FIELDS = 'id,slug,title,category,location,excerpt,image_url,target_amount,raised_amount,donor_count,deadline,status,urgent,featured_order,created_at,updated_at';
   const CONTENT_FIELDS = 'id,name,role,quote,detail,image_url,sort_order,created_at';
-  const PARTNER_FIELDS = 'id,name,image_url,website,note,sort_order,created_at';
   const ADMIN_QUOTE_FIELDS = 'id,name,role,quote,detail,image_url,sort_order,is_active,created_at,updated_at';
-  const ADMIN_PARTNER_FIELDS = 'id,name,image_url,website,note,sort_order,is_active,created_at,updated_at';
 
   async function disbursedByCampaign() {
     const items = await rest('disbursements', [['select', 'campaign_id,amount,status'], ['limit', '1000']]) || [];
@@ -867,21 +865,6 @@
     };
   }
 
-  function partnerFields(body) {
-    const name = clamp(body?.name, 80);
-    if (name.length < 2) fail('invalid_input', 400);
-    const website = String(body?.website || '').trim();
-    if (website && (website.length > 300 || !/^https:\/\/[^\s"'<>]+$/i.test(website))) fail('invalid_input', 400);
-    return {
-      name,
-      image_url: mediaOk(body?.image_url),
-      website,
-      note: clamp(body?.note, 120),
-      sort_order: Math.min(999, num(body?.sort_order)),
-      is_active: body?.is_active === undefined ? true : Boolean(body.is_active),
-    };
-  }
-
   function intParam(search, key, fallback) {
     const raw = new URLSearchParams(search).get(key);
     const value = Number.parseInt(raw, 10);
@@ -903,9 +886,6 @@
     if (routePath === '/api/recap' && method === 'GET') return await publicRecap();
     if (routePath === '/api/testimonials' && method === 'GET') {
       return { items: await rest('testimonials', [['select', CONTENT_FIELDS], ['is_active', 'eq.true'], ['order', 'sort_order.asc'], ['limit', '24']]) || [] };
-    }
-    if (routePath === '/api/partners' && method === 'GET') {
-      return { items: await rest('partners', [['select', PARTNER_FIELDS], ['is_active', 'eq.true'], ['order', 'sort_order.asc'], ['limit', '24']]) || [] };
     }
 
     const donationList = routePath.match(/^\/api\/campaigns\/([^/]+)\/donations$/);
@@ -992,12 +972,6 @@
     if (routePath === '/api/admin/testimonials' && method === 'POST') {
       return await createRecord('testimonials', testimonialFields(body), body);
     }
-    if (routePath === '/api/admin/partners' && method === 'GET') {
-      return { items: await rest('partners', [['select', ADMIN_PARTNER_FIELDS], ['order', 'sort_order.asc'], ['limit', '60']]) || [] };
-    }
-    if (routePath === '/api/admin/partners' && method === 'POST') {
-      return await createRecord('partners', partnerFields(body), body);
-    }
 
     const statusRoute = routePath.match(/^\/api\/admin\/campaigns\/([^/]+)\/status$/);
     if (statusRoute && method === 'POST') return await setCampaignStatus(statusRoute[1], body);
@@ -1019,12 +993,11 @@
       return { ok: true };
     }
 
-    for (const table of ['testimonials', 'partners']) {
-      const record = routePath.match(new RegExp(`^\\/api\\/admin\\/${table}\\/([^/]+)$`));
-      if (!record) continue;
-      if (method === 'PUT') return await updateRecord(table, record[1], table === 'testimonials' ? testimonialFields(body) : partnerFields(body));
+    const adminQuote = routePath.match(/^\/api\/admin\/testimonials\/([^/]+)$/);
+    if (adminQuote) {
+      if (method === 'PUT') return await updateRecord('testimonials', adminQuote[1], testimonialFields(body));
       if (method === 'DELETE') {
-        await rest(table, [['id', `eq.${record[1]}`]], { method: 'DELETE' });
+        await rest('testimonials', [['id', `eq.${adminQuote[1]}`]], { method: 'DELETE' });
         return { ok: true };
       }
     }

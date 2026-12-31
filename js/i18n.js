@@ -123,7 +123,6 @@
     /* Voices */
     'Suara Kebaikan': 'Voices of Kindness',
     'Kata mereka yang ikut bergerak.': 'Words from the people who joined in.',
-    'Berjalan bersama': 'Walking together with',
     'Mereka yang sudah bergerak': 'People already taking action',
     '\u201CAwalnya saya hanya menyisihkan sedikit gaji tiap bulan. Setelah melihat laporan penyaluran yang rutin, saya yakin donasi saya benar-benar sampai.\u201D':
       '\u201CAt first I only set aside a little of my salary each month. After seeing the regular distribution reports, I know my donation truly arrives.\u201D',
@@ -134,12 +133,6 @@
     '\u201CAnak saya jadi semangat sekolah lagi setelah menerima perlengkapan belajar. Terima kasih untuk semua kebaikannya.\u201D':
       '\u201CMy child is excited about school again after receiving school supplies. Thank you for all the kindness.\u201D',
     'Orang tua penerima manfaat': 'Parent of a beneficiary',
-
-    /* Partners */
-    'Jaringan Kolaborasi': 'Collaboration Network',
-    'Mitra yang berjalan bersama kami': 'Partners walking alongside us',
-    'Perusahaan, komunitas, dan lembaga yang ikut mendukung penyaluran program.':
-      'Companies, communities, and institutions that help us deliver the programs.',
 
     /* Transparency */
     'Profil yayasan': 'Foundation profile',
@@ -551,8 +544,6 @@
       'No program is open right now. Please check back later.',
     'Belum ada program pada kategori ini. Silakan pilih bidang lain.':
       'No programs in this category yet. Please pick another field.',
-    'Jaringan Kolaborasi': 'Collaboration network',
-    'Mitra yang berjalan bersama': 'Partners walking alongside us',
     'Mulai dari saat ini': 'Start from right now',
     'Rp 10.000 yang #TemanBaik hari ini titipkan, kami pertanggungjawabkan dengan bijaksana. Setiap rupiah tercatat dan terlaporkan.':
       'The Rp 10,000 you entrust today as #TemanBaik, we account for wisely. Every rupiah is recorded and reported.',

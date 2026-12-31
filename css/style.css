@@ -1149,7 +1149,6 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 1080px) {
   .campaign-grid { grid-template-columns: repeat(2, 1fr); }
   .voice-grid { grid-template-columns: repeat(2, 1fr); }
-  .partner-grid { grid-template-columns: repeat(3, 1fr); }
   .about-grid { gap: 44px; }
   .cta-band { padding: 48px; }
 }
@@ -1193,7 +1192,6 @@ body.modal-open { overflow: hidden; }
   .hero-controls { right: 18px; bottom: 18px; }
 
   .section { padding: 72px 0; }
-  .partner-grid { grid-template-columns: repeat(3, 1fr); }
 
   .about-grid { grid-template-columns: 1fr; }
   .about-media img { height: 380px; }
@@ -1228,9 +1226,6 @@ body.modal-open { overflow: hidden; }
   .campaign-grid { grid-template-columns: 1fr; }
   .voice-grid { grid-template-columns: 1fr; }
   .steps-grid { grid-template-columns: 1fr; }
-  .partner-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .partner { min-height: 58px; padding: 10px 12px; font-size: .8rem; gap: 10px; }
-  .partner-logo, .partner-mark { width: 48px; height: 34px; }
 
   .about-media img { height: 320px; }
 

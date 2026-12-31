@@ -578,7 +578,7 @@ body.app-mobile .nav-toggle { display: none; }
 .m-cta p { font-size: .8rem; color: var(--ink-700); }
 .m-cta .btn { width: 100%; }
 
-/* ---------- Suara kebaikan + mitra ---------- */
+/* ---------- Suara kebaikan ---------- */
 
 .m-voices { display: grid; gap: 12px; }
 .m-voices[hidden] { display: none; }
@@ -637,66 +637,6 @@ body.app-mobile .nav-toggle { display: none; }
   background: var(--orange-500);
 }
 .m-voice-body figcaption span { font-size: .69rem; color: var(--ink-500); }
-.m-partners { margin-top: 18px; display: grid; gap: 10px; }
-.m-partners[hidden] { display: none; }
-.m-partners-label {
-  font-size: .66rem;
-  font-weight: 800;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--ink-500);
-}
-/* Jalur mitra: dua set identik berdampingan, digeser -50% → 0 tanpa henti,
-   jadi saat set pertama keluar kanan, set kedua sudah berada di posisi sama. */
-.m-partner-view {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
-.m-partner-row {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: dks-marquee var(--m-dur, 40s) linear infinite;
-}
-@keyframes dks-marquee {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-partner-row { animation: none; }
-}
-/* Ubin logo: ukuran kunci sama persis untuk semua mitra supaya jalur terlihat
-   rata, nama tidak ditulis lagi karena logo yang jadi penanda. */
-.m-partner {
-  flex: none;
-  box-sizing: border-box;
-  width: 58px;
-  height: 58px;
-  margin-right: 10px;
-  padding: 10px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(10, 31, 68, .06);
-  transition: border-color .18s ease, background-color .18s ease;
-}
-a.m-partner:hover { border-color: var(--blue-200); background: var(--blue-50); }
-/* contain, bukan cover: logo apa pun utuh, hanya jarak amannya yang seragam. */
-.m-partner img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
-.m-partner-mark {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: var(--blue-50);
-  color: var(--blue-700);
-  font-size: .8rem;
-  font-weight: 800;
-}
 
 /* ---------- Footer ringkas ---------- */
 

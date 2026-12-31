@@ -108,7 +108,7 @@
         <div class="side-group">
           <span class="side-label">Konten Situs</span>
           <a class="side-link" href="#voices" data-view="voices">
-            <svg class="icon"><use href="#i-quote"/></svg>Kutipan &amp; Mitra
+            <svg class="icon"><use href="#i-quote"/></svg>Suara Kebaikan
           </a>
         </div>
         <div class="side-group">
@@ -396,7 +396,7 @@
           </div>
         </section>
 
-        <!-- Kutipan & mitra -->
+        <!-- Suara kebaikan -->
         <section class="panel" data-panel="voices" hidden>
           <div class="list-toolbar">
             <div class="toolbar-info">
@@ -426,36 +426,6 @@
             </table>
             <div class="table-empty" id="quoteEmpty" hidden>
               Belum ada kutipan. Klik <strong>Tambah Kutipan</strong> untuk menampilkan testimoni sendiri; kutipan contoh di beranda otomatis tergantikan.
-            </div>
-          </div>
-
-          <div class="list-toolbar is-spaced">
-            <div class="toolbar-info">
-              <strong>Logo mitra</strong>
-              <span>Perusahaan, komunitas, atau lembaga yang benar-benar berkolaborasi. Logo tampil di bawah kutipan pada beranda.</span>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="newPartnerBtn">
-              <svg class="icon"><use href="#i-plus"/></svg>Tambah Mitra
-            </button>
-          </div>
-
-          <div class="panel-card table-card">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Logo</th>
-                  <th>Nama mitra</th>
-                  <th>Keterangan</th>
-                  <th>Situs</th>
-                  <th>Urutan</th>
-                  <th>Status</th>
-                  <th class="th-actions">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="partnerRows"></tbody>
-            </table>
-            <div class="table-empty" id="partnerEmpty" hidden>
-              Belum ada mitra. Tambahkan logo mitra yang benar-benar bekerja sama agar tidak menyesatkan donatur.
             </div>
           </div>
         </section>
@@ -720,62 +690,6 @@
         <div class="admin-modal-foot">
           <button type="button" class="btn btn-outline" data-close-quote>Batal</button>
           <button type="submit" class="btn btn-primary" id="quoteSubmit">Simpan kutipan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Editor mitra -->
-  <div class="admin-modal" id="partnerModal" aria-hidden="true">
-    <div class="admin-modal-backdrop" data-close-partner></div>
-    <div class="admin-modal-panel is-medium" role="dialog" aria-modal="true" aria-labelledby="partnerModalTitle">
-      <div class="admin-modal-head">
-        <div>
-          <h2 id="partnerModalTitle">Tambah mitra</h2>
-          <p>Logo mitra tampil di bawah kutipan pada beranda.</p>
-        </div>
-        <button type="button" class="icon-btn" data-close-partner aria-label="Tutup form mitra">
-          <svg class="icon"><use href="#i-close"/></svg>
-        </button>
-      </div>
-
-      <form id="partnerForm" class="admin-modal-body">
-        <input type="hidden" id="pnId">
-        <div class="form-grid">
-          <label>Nama mitra<input type="text" id="pnName" maxlength="80" required placeholder="Nama perusahaan, komunitas, atau lembaga"></label>
-          <label>Keterangan <span class="label-optional">(opsional)</span><input type="text" id="pnNote" maxlength="120" placeholder="Contoh: Donatur korporat"></label>
-        </div>
-
-        <div class="image-field">
-          <div class="image-preview is-small" id="pnLogoPreview"><span>Belum ada logo</span></div>
-          <div class="image-controls">
-            <label class="btn btn-outline btn-sm upload-btn">
-              <svg class="icon"><use href="#i-upload"/></svg>Unggah logo
-              <input type="file" id="pnLogoFile" accept="image/png,image/webp,image/jpeg" hidden>
-            </label>
-            <button type="button" class="link-btn" id="pnLogoClear">Hapus logo</button>
-            <label class="image-url">atau tempel URL logo
-              <input type="url" id="pnLogoUrl" placeholder="https://… atau /api/media/…">
-            </label>
-            <p class="field-hint">PNG atau WebP dengan latar transparan hasilnya paling rapi.</p>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <label>Situs resmi <span class="label-optional">(opsional)</span><input type="url" id="pnWebsite" maxlength="300" placeholder="https://…"></label>
-          <label>Urutan tampil<input type="number" id="pnOrder" min="0" max="999" step="1" value="0"></label>
-          <label>Status
-            <select id="pnActive">
-              <option value="1">Tampil di beranda</option>
-              <option value="0">Disembunyikan</option>
-            </select>
-          </label>
-        </div>
-
-        <p class="form-error" id="partnerError" role="alert" hidden></p>
-        <div class="admin-modal-foot">
-          <button type="button" class="btn btn-outline" data-close-partner>Batal</button>
-          <button type="submit" class="btn btn-primary" id="partnerSubmit">Simpan mitra</button>
         </div>
       </form>
     </div>

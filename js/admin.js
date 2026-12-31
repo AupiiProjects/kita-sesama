@@ -26,10 +26,8 @@
     payments: [],
     paymentsReady: false,
     testimonials: [],
-    partners: [],
     editingId: '',
     editingQuote: '',
-    editingPartner: '',
     pendingImage: null,
   };
 
@@ -267,7 +265,6 @@
       '/api/admin/donors',
       '/api/admin/disbursements',
       '/api/admin/testimonials',
-      '/api/admin/partners',
       '/api/admin/payments',
     ];
     const settled = await Promise.allSettled(paths.map((path) => DK.request(path)));
@@ -285,13 +282,12 @@
     state.donors = items(3);
     state.payouts = items(4);
     state.testimonials = items(5);
-    state.partners = items(6);
     /* Pembayaran adalah jalur tambahan: kalau tablenya belum dibuat, panelnya
        cukup disembunyikan tanpa mengganggu sisa dashboard. */
-    state.paymentsReady = settled[7].status === 'fulfilled';
-    state.payments = items(7);
+    state.paymentsReady = settled[6].status === 'fulfilled';
+    state.payments = items(6);
     renderAll();
-    const failed = settled.slice(0, 7).find((entry) => entry.status === 'rejected');
+    const failed = settled.slice(0, 6).find((entry) => entry.status === 'rejected');
     if (failed) toast(errorText(failed.reason), 'error');
   }
 
@@ -304,7 +300,6 @@
     renderPayouts();
     renderDonors();
     renderTestimonials();
-    renderPartners();
   }
 
   /* ---------- navigasi ---------- */
@@ -315,7 +310,7 @@
     donations: ['Donasi', 'Catat dan pantau donasi yang masuk'],
     payouts: ['Penyaluran', 'Catat dan pantau pencairan dana program'],
     donors: ['Donatur', 'Rekap donatur dari donasi terverifikasi'],
-    voices: ['Kutipan & Mitra', 'Atur testimoni dan logo mitra yang tampil di beranda'],
+    voices: ['Suara Kebaikan', 'Atur kutipan yang tampil di beranda'],
     settings: ['Pengaturan', 'Profil admin dan keamanan akun'],
   };
 
@@ -1223,7 +1218,7 @@
       </tr>`).join('');
   }
 
-  /* ---------- kutipan & mitra ---------- */
+  /* ---------- suara kebaikan ---------- */
 
   const initials = (value) => String(value || '')
     .split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || '?';
@@ -1270,41 +1265,9 @@
       </tr>`).join('');
   }
 
-  function renderPartners() {
-    const rows = state.partners;
-    $('#partnerEmpty').hidden = rows.length !== 0;
-    $('#partnerRows').innerHTML = rows.map((item) => `
-      <tr>
-        <td>${item.image_url
-          ? `<img class="thumb-square" src="${escape(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
-          : '<span class="thumb-none is-blank">-</span>'}</td>
-        <td><strong>${escape(item.name)}</strong></td>
-        <td class="quote-cell">${escape(item.note || '-')}</td>
-        <td>${item.website
-          ? `<a class="slug-code" href="${escape(item.website)}" target="_blank" rel="noopener nofollow">Buka situs</a>`
-          : '-'}</td>
-        <td class="order-cell">${Number(item.sort_order || 0)}</td>
-        <td>${visiblePill(item.is_active)}</td>
-        <td class="td-actions">
-          <button type="button" class="row-btn" data-partner-edit="${item.id}" title="Edit mitra" aria-label="Edit mitra ${escape(item.name)}">
-            <svg class="icon"><use href="#i-edit"/></svg>
-          </button>
-          <button type="button" class="row-btn" data-partner-toggle="${item.id}" title="${item.is_active ? 'Sembunyikan' : 'Tampilkan'}" aria-label="${item.is_active ? 'Sembunyikan' : 'Tampilkan'} mitra ${escape(item.name)}">
-            <svg class="icon"><use href="${item.is_active ? '#i-eye' : '#i-check'}"/></svg>
-          </button>
-          <button type="button" class="row-btn" data-partner-delete="${item.id}" title="Hapus mitra" aria-label="Hapus mitra ${escape(item.name)}">
-            <svg class="icon"><use href="#i-trash"/></svg>
-          </button>
-        </td>
-      </tr>`).join('');
-  }
-
   const quoteModal = $('#quoteModal');
   const quoteForm = $('#quoteForm');
   const quoteError = $('#quoteError');
-  const partnerModal = $('#partnerModal');
-  const partnerForm = $('#partnerForm');
-  const partnerError = $('#partnerError');
 
   function openQuote(item) {
     quoteForm.reset();
@@ -1324,37 +1287,13 @@
     window.setTimeout(() => $('#qName').focus(), 60);
   }
 
-  function openPartner(item) {
-    partnerForm.reset();
-    clearError(partnerError);
-    state.editingPartner = item?.id || '';
-    $('#pnOrder').value = Number(item?.sort_order || 0);
-    $('#pnActive').value = item && !item.is_active ? '0' : '1';
-    $('#pnName').value = item?.name || '';
-    $('#pnNote').value = item?.note || '';
-    $('#pnWebsite').value = item?.website || '';
-    $('#pnLogoUrl').value = item?.image_url || '';
-    $('#partnerModalTitle').textContent = item ? 'Edit mitra' : 'Tambah mitra';
-    $('#partnerSubmit').textContent = item ? 'Simpan perubahan' : 'Simpan mitra';
-    setFieldPreview($('#pnLogoPreview'), item?.image_url || '', 'Belum ada logo');
-    openModal(partnerModal);
-    window.setTimeout(() => $('#pnName').focus(), 60);
-  }
-
   $('#newQuoteBtn').addEventListener('click', () => openQuote(null));
-  $('#newPartnerBtn').addEventListener('click', () => openPartner(null));
   $$('[data-close-quote]').forEach((el) => el.addEventListener('click', () => closeModal(quoteModal)));
-  $$('[data-close-partner]').forEach((el) => el.addEventListener('click', () => closeModal(partnerModal)));
 
   $('#qImageUrl').addEventListener('input', (event) => setFieldPreview($('#qImagePreview'), event.target.value.trim(), 'Belum ada foto'));
-  $('#pnLogoUrl').addEventListener('input', (event) => setFieldPreview($('#pnLogoPreview'), event.target.value.trim(), 'Belum ada logo'));
   $('#qImageClear').addEventListener('click', () => {
     $('#qImageUrl').value = '';
     setFieldPreview($('#qImagePreview'), '', 'Belum ada foto');
-  });
-  $('#pnLogoClear').addEventListener('click', () => {
-    $('#pnLogoUrl').value = '';
-    setFieldPreview($('#pnLogoPreview'), '', 'Belum ada logo');
   });
 
   $('#qImageFile').addEventListener('change', async (event) => {
@@ -1373,39 +1312,6 @@
       toast('Foto berhasil diunggah.');
     } catch {
       toast('Gagal mengunggah foto. Coba gambar lain.', 'error');
-    }
-  });
-
-  async function compressLogo(file) {
-    if (/^image\/(png|webp)$/.test(file.type) && file.size <= 900000) {
-      return { mime: file.type, data: await readFileBase64(file) };
-    }
-    const image = await loadImage(file);
-    const scale = Math.min(1, 480 / Math.max(image.width, image.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    return { mime: 'image/png', data: canvas.toDataURL('image/png').split(',')[1] };
-  }
-
-  $('#pnLogoFile').addEventListener('change', async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('Format logo harus PNG, WebP, atau JPG.', 'error');
-    try {
-      toast('Mengunggah logo…');
-      const logo = await compressLogo(file);
-      const data = await DK.request('/api/admin/media', {
-        method: 'POST',
-        body: { mime: logo.mime, data_base64: logo.data },
-      });
-      $('#pnLogoUrl').value = data.url;
-      setFieldPreview($('#pnLogoPreview'), data.url, 'Belum ada logo');
-      toast('Logo berhasil diunggah.');
-    } catch {
-      toast('Gagal mengunggah logo. Coba file lain.', 'error');
     }
   });
 
@@ -1448,46 +1354,6 @@
     }
   });
 
-  partnerForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    clearError(partnerError);
-    const name = $('#pnName').value.trim();
-    const website = $('#pnWebsite').value.trim();
-    if (name.length < 2) return showError(partnerError, 'Nama mitra minimal 2 karakter.');
-    if (website && !/^https:\/\/[^\s"'<>]+$/i.test(website)) {
-      return showError(partnerError, 'Situs resmi harus diawali https:// atau dikosongkan.');
-    }
-    const logoProblem = mediaProblem($('#pnLogoUrl').value);
-    if (logoProblem) return showError(partnerError, logoProblem.replace('gambar', 'logo'));
-    const payload = {
-      name,
-      note: $('#pnNote').value.trim(),
-      website,
-      image_url: $('#pnLogoUrl').value.trim(),
-      sort_order: Number($('#pnOrder').value) || 0,
-      is_active: $('#pnActive').value === '1',
-    };
-    const button = $('#partnerSubmit');
-    button.disabled = true;
-    button.textContent = 'Menyimpan…';
-    try {
-      if (state.editingPartner) {
-        await DK.request(`/api/admin/partners/${state.editingPartner}`, { method: 'PUT', body: payload });
-        toast('Data mitra diperbarui.');
-      } else {
-        await DK.request('/api/admin/partners', { method: 'POST', body: payload });
-        toast('Mitra baru ditambahkan.');
-      }
-      closeModal(partnerModal);
-      await refreshAll();
-    } catch (error) {
-      showError(partnerError, errorText(error));
-    } finally {
-      button.disabled = false;
-      button.textContent = state.editingPartner ? 'Simpan perubahan' : 'Simpan mitra';
-    }
-  });
-
   $('#quoteRows').addEventListener('click', async (event) => {
     const edit = event.target.closest('[data-quote-edit]');
     if (edit) {
@@ -1525,50 +1391,6 @@
     try {
       await DK.request(`/api/admin/testimonials/${item.id}`, { method: 'DELETE' });
       toast('Kutipan dihapus.');
-      await refreshAll();
-    } catch (error) {
-      toast(errorText(error), 'error');
-      remove.disabled = false;
-    }
-  });
-
-  $('#partnerRows').addEventListener('click', async (event) => {
-    const edit = event.target.closest('[data-partner-edit]');
-    if (edit) {
-      const item = state.partners.find((row) => row.id === edit.dataset.partnerEdit);
-      if (item) openPartner(item);
-      return;
-    }
-    const toggle = event.target.closest('[data-partner-toggle]');
-    if (toggle) {
-      const item = state.partners.find((row) => row.id === toggle.dataset.partnerToggle);
-      if (!item) return;
-      toggle.disabled = true;
-      try {
-        await DK.request(`/api/admin/partners/${item.id}`, {
-          method: 'PUT',
-          body: {
-            name: item.name, note: item.note, website: item.website,
-            image_url: item.image_url, sort_order: item.sort_order, is_active: !item.is_active,
-          },
-        });
-        toast(item.is_active ? 'Logo mitra disembunyikan.' : 'Logo mitra ditampilkan.');
-        await refreshAll();
-      } catch (error) {
-        toast(errorText(error), 'error');
-        toggle.disabled = false;
-      }
-      return;
-    }
-    const remove = event.target.closest('[data-partner-delete]');
-    if (!remove) return;
-    const item = state.partners.find((row) => row.id === remove.dataset.partnerDelete);
-    if (!item) return;
-    if (!window.confirm(`Hapus mitra "${item.name}"?`)) return;
-    remove.disabled = true;
-    try {
-      await DK.request(`/api/admin/partners/${item.id}`, { method: 'DELETE' });
-      toast('Mitra dihapus.');
       await refreshAll();
     } catch (error) {
       toast(errorText(error), 'error');

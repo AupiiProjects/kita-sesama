@@ -5,7 +5,7 @@ Situs galang dana (HTML + CSS + JavaScript biasa, tanpa build step). Tampilan di
 ## Struktur
 
 ```
-index.html            beranda (sorotan, dampak, program, testimoni, mitra)
+index.html            beranda (sorotan, dampak, program, testimoni)
 program.html          cerita program + donatur + penyaluran
 laporan.html          rekap transparansi semua program
 about.html            profil yayasan
@@ -165,7 +165,7 @@ Semua halaman membaca dan menulis langsung ke Supabase yang alamatnya tertulis d
 kalau database kosong, beranda memang menampilkan "belum ada program".
 
 - Pengunjung hanya melihat `campaigns` berstatus `published`, `donations` berstatus
-  `verified`, `disbursements` berstatus `distributed`, serta mitra dan kutipan dengan
+  `verified`, `disbursements` berstatus `distributed`, serta kutipan dengan
   `is_active = true`. Aturan ini dijaga Row Level Security di `supabase/schema.sql`,
   bukan oleh kode JavaScript, jadi kunci publishable memang aman dipublikasikan.
 - Kalau Supabase tidak terjawab, halaman menampilkan keadaan kosong atau error
@@ -190,5 +190,5 @@ belum dibuat, jadi pakai UUID-nya.
 ## Catatan penting sebelum rilis publik
 
 - Nomor GoPay dan WhatsApp masih nomor pribadi pengelola.
-- Isi mitra dan testimoni lewat dashboard → **Kutipan & Mitra** dengan data asli.
+- Isi testimoni lewat dashboard → **Suara Kebaikan** dengan data asli.
 - `CSP` dipasang lewat `<meta>` di tiap halaman. Kalau menambah layanan eksternal (analytics, payment), tambahkan domainnya ke `script-src`, `connect-src`, dan `frame-src`.
