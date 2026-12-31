@@ -11,8 +11,10 @@ window.DKS_CONFIG = {
   supabaseAnonKey: 'sb_publishable_jYZc8AcFrAcx-uxIUZ1K3Q_2uM8tZuq',
   gtmId: '', // contoh: 'GTM-ABC1234'
   ga4Id: '', // contoh: 'G-XXXXXXXXXX' (dipakai jika gtmId kosong)
-  /* Login Google: buat OAuth Client ID tipe "Web application" di
-     https://console.cloud.google.com/apis/credentials , tambahkan domain kamu
-     ke Authorized JavaScript origins, lalu tempel nilai .apps.googleusercontent.com di bawah. */
-  googleClientId: '',
+  /* Login Google: OAuth Client ID tipe "Web application" dari project Google Cloud
+     "kita-sesama" (https://console.cloud.google.com/auth/clients). Origin yang sudah
+     didaftarkan di Authorized JavaScript origins: https://www.kita-sesama.com dan
+     https://kita-sesama.com — kalau alamat situs berubah, origin barunya harus
+     ditambahkan di console juga, tidak cukup ganti di file ini. */
+  googleClientId: '1075958874367-1nfiabvof0dsda36bmm6bkg8mbh0ev74.apps.googleusercontent.com',
 };
