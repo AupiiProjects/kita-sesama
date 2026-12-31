@@ -356,88 +356,178 @@
       'Privacy Policy',
     'Syarat & Ketentuan':
       'Terms & Conditions',
-    'Daftar isi':
-      'Contents',
-    'Terakhir diperbarui: Desember 2026':
-      'Last updated: December 2026',
     'Kirim email':
       'Send email',
     'Chat WhatsApp':
       'Chat on WhatsApp',
-    'Tanya Jawab':
-      'Q&A',
-    'Hal yang sering ditanyakan sebelum berdonasi.':
-      'Things people often ask before donating.',
-    'Penjelasan singkat tentang cara berdonasi, transparansi penyaluran, dan keamanan data di DariKitaUntukSesama.':
-      'Short answers about how to donate, distribution transparency, and data security at DariKitaUntukSesama.',
+    'Pertanyaan Umum':
+      'FAQ',
     'Belum menemukan jawaban yang kamu cari? Tim kami siap membantu.':
       'Haven’t found the answer you’re looking for? Our team is ready to help.',
     'Bagaimana cara berdonasi di DariKitaUntukSesama?':
       'How do I donate to DariKitaUntukSesama?',
-    'Pilih program, tentukan nominal di formulir donasi, lalu transfer ke nomor GoPay yang tertera. Setelah itu kirim bukti transfer melalui WhatsApp agar dicatat dan diverifikasi admin.':
-      'Choose a program, set the amount in the donation form, then transfer to the GoPay number shown. After that, send the transfer proof via WhatsApp so an admin can record and verify it.',
+    'Pilih program di halaman Beranda, isi nominal pada formulir donasi, lalu transfer ke nomor GoPay yang tampil. Setelah itu kirim bukti transfer lewat WhatsApp supaya admin bisa mencatat dan menyetujuinya.':
+      'Pick a program on the homepage, set the amount in the donation form, then transfer to the GoPay number shown. After that, send the transfer proof via WhatsApp so an admin can record and approve it.',
+    'Seluruh proses selesai di bawah lima menit dan kamu tidak perlu punya akun. Kalau donasi ingin tercatat atas nama orang lain atau komunitas, tuliskan namanya di kolom nama donatur.':
+      'The whole thing takes under five minutes and you do not need an account. If the donation should be listed under someone else’s name or a community, type that name in the donor name field.',
+    'Metode pembayaran apa yang tersedia?':
+      'Which payment methods are available?',
+    'Saat ini donasi masuk melalui transfer GoPay dan dikonfirmasi manual oleh admin. Kami sedang menyelesaikan pembayaran otomatis lewat Midtrans agar QRIS, e-wallet lain, dan kartu debit bisa dipakai langsung dari formulir tanpa konfirmasi tambahan.':
+      'Right now donations arrive through a GoPay transfer and are confirmed manually by an admin. We are finishing automated payment through Midtrans so QRIS, other e-wallets, and debit cards can be used straight from the form without extra confirmation.',
+    'Nomor di luar yang tampil di situs ini tidak pernah kami gunakan. Jangan mentransfer dana ke nomor yang dikirim orang lewat pesan pribadi, meski menyebut nama kami.':
+      'We never use a number other than the one shown on this site. Do not transfer funds to a number someone sends you in a private message, even if it claims to be ours.',
+    'Berapa donasi minimal?':
+      'Is there a minimum donation?',
+    'Mulai dari Rp 10.000. Ada tombol nominal cepat, tetapi kamu bebas mengisi angka berapa pun sesuai kemampuan.':
+      'Starting at Rp 10,000. There are quick amount buttons, but you are free to enter any figure you can afford.',
+    'Tidak ada batas atas dan tidak ada kewajiban menambah. Donasi kecil yang berulang sama berharganya dengan donasi besar sekali waktu — yang membedakan hanya seberapa rapi keduanya dilaporkan.':
+      'There is no upper limit and no obligation to add more. Small repeated gifts are worth as much as one large gift — the only difference is how neatly both get reported.',
     'Apakah bisa berdonasi tanpa mencantumkan nama?':
       'Can I donate without giving my name?',
     'Bisa. Kosongkan kolom nama donatur, dan donasi akan tampil sebagai “Hamba Allah” di halaman program serta laporan.':
       'Yes. Leave the donor name blank and the donation will appear as “Hamba Allah” (Anonymous) on the program and report pages.',
+    'Nama yang kamu isi tetap kami perlukan untuk pencatatan internal bila suatu saat ada pertanyaan soal transfer, dan tidak pernah kami tampilkan bersama kontakmu.':
+      'The name you fill in is still needed for internal records in case a question about the transfer comes up later, and we never display it alongside your contact details.',
     'Kapan donasi saya muncul di halaman publik?':
       'When does my donation appear on the public page?',
-    'Donasi tampil setelah admin mencocokkan bukti transfer dan menandainya terverifikasi. Donasi yang belum terverifikasi tidak ditampilkan.':
-      'A donation appears once an admin matches the transfer proof and marks it verified. Unverified donations are not shown.',
+    'Donasi tampil setelah admin mencocokkan bukti transfer dan menandainya disetujui. Donasi yang belum diverifikasi tidak ditampilkan, termasuk nilainya.':
+      'A donation appears once an admin matches the transfer proof and marks it approved. Unverified donations are not shown, including their amounts.',
+    'Bila lewat dari sehari kerja belum juga muncul, kirim ulang bukti transfermu lewat WhatsApp. Biasanya hanya ada satu data yang perlu dicek ulang, bukan dana yang hilang.':
+      'If it has been more than a working day, resend your transfer proof via WhatsApp. Usually one detail simply needs rechecking — the money is not lost.',
     'Bagaimana dana disalurkan dan dilaporkan?':
       'How are funds distributed and reported?',
-    'Setiap penyaluran dicatat per program bersama tanggal, tujuan, jumlah penerima manfaat, narasi, dan dokumentasi foto atau PDF. Catatan tersebut terbuka di halaman program dan halaman Laporan & Transparansi.':
-      'Every distribution is recorded per program with the date, purpose, number of beneficiaries, a narrative, and photo or PDF documentation. These records are open on the program page and the Reports & Transparency page.',
+    'Setiap penyaluran dicatat per program bersama tanggal, tujuan, jumlah penerima manfaat, narasi singkat, dan dokumentasi foto atau PDF.':
+      'Every distribution is recorded per program with the date, purpose, number of beneficiaries, a short narrative, and photo or PDF documentation.',
+    'Catatan itu terbuka di halaman program dan halaman Laporan & Transparansi, jadi kamu bisa membandingkan dana yang masuk dengan dana yang sudah keluar untuk program yang sama.':
+      'Those records are open on the program page and the Reports & Transparency page, so you can compare money in against money out for the same program.',
     'Apakah tersedia laporan penggunaan dana?':
       'Are there reports on how funds are used?',
-    'Tersedia. Halaman Laporan & Transparansi merangkum dana terkumpul, total penyaluran, dan saldo yang belum tersalurkan untuk setiap program. Laporan dampak lengkap dapat diminta melalui email.':
-      'Yes. The Reports & Transparency page summarizes funds raised, total distributed, and undistributed balance for each program. Full impact reports can be requested by email.',
+    'Tersedia. Halaman Laporan & Transparansi merangkum dana terkumpul, total penyaluran, dan saldo yang belum tersalurkan untuk setiap program.':
+      'Yes. The Reports & Transparency page summarizes funds raised, total distributed, and the undistributed balance for each program.',
+    'Untuk laporan dampak yang lebih rinci — dokumentasi lapangan dan rincian biaya — minta lewat email, atau buka tautan arsip yang kami tempel pada program tertentu.':
+      'For a more detailed impact report — field documentation and a cost breakdown — request it by email, or open the archive link we attach to certain programs.',
     'Apakah data saya aman?':
       'Is my data safe?',
-    'Hanya nama donatur dan nominal yang ditampilkan ke publik. Data kontak yang kamu kirim lewat WhatsApp atau email hanya dipakai untuk verifikasi donasi dan tidak dijual atau dibagikan. Rinciannya ada di Kebijakan Privasi.':
-      'Only the donor name and amount are shown publicly. Contact details you send via WhatsApp or email are used solely to verify donations and are never sold or shared. Details are in the Privacy Policy.',
+    'Yang tampil ke publik hanya nama donatur, nominal, dan tanggal. Nomor telepon, email, dan bukti transfer tidak pernah ditampilkan di halaman mana pun.':
+      'Only the donor name, amount, and date appear publicly. Phone numbers, emails, and transfer proofs are never shown on any page.',
+    'Data kontak dipakai untuk verifikasi dan komunikasi seputar donasimu, tidak dijual atau dibagikan. Rincian lengkapnya ada di Kebijakan Privasi.':
+      'Contact data is used for verification and for messages about your donation; it is not sold or shared. The full details are in the Privacy Policy.',
     'Bagaimana jika saya ingin membatalkan donasi?':
       'What if I want to cancel a donation?',
-    'Hubungi kami lewat WhatsApp atau email sebelum dana disalurkan. Kami akan mengecek status donasi dan menjelaskan langkah berikutnya sesuai Syarat & Ketentuan.':
-      'Contact us via WhatsApp or email before the funds are distributed. We will check the donation status and explain the next steps under the Terms & Conditions.',
+    'Hubungi kami lewat WhatsApp atau email selama dana belum disalurkan. Kami akan mengecek status donasi dan menjelaskan langkah berikutnya sesuai Syarat & Ketentuan.':
+      'Contact us via WhatsApp or email while the funds have not yet been distributed. We will check the donation status and explain the next steps under the Terms & Conditions.',
+    'Kalau dana sudah sampai ke penerima manfaat, donasi tidak bisa ditarik kembali. Batas ini kami tulis di bagian Pengembalian dana supaya jelas sejak awal.':
+      'Once the funds have reached the beneficiaries, a donation cannot be taken back. We state that limit in the Refunds section so it is clear from the start.',
+    'Apakah ada donasi otomatis bulanan?':
+      'Is there an automatic monthly donation?',
+    'Belum ada. Setiap donasi saat ini adalah transaksi sekali jalan yang kamu mulai sendiri, tanpa penarikan berulang.':
+      'Not yet. Every donation today is a one-off transaction that you start yourself, with no recurring charge.',
+    'Kalau kamu ingin mendukung rutin, simpan tautan programnya dan ulangi nominal yang sama tiap bulan. Donasinya tercatat terpisah dan tetap muncul di laporan.':
+      'If you want to support us regularly, save the program link and repeat the same amount each month. Each gift is recorded separately and still shows up in the reports.',
     'Bagaimana cara memastikan ini situs resmi?':
       'How do I make sure this is the official site?',
-    'Situs resmi hanya www.kita-sesama.com. Laporkan tautan, nomor, atau rekening lain yang mengatasnamakan DariKitaUntukSesama ke hello@kita-sesama.com.':
-      'The official site is only www.kita-sesama.com. Report any other link, number, or account using the DariKitaUntukSesama name to hello@kita-sesama.com.',
-    'Bagaimana DariKitaUntukSesama mengelola data yang kamu berikan saat berdonasi dan mengunjungi situs ini.':
-      'How DariKitaUntukSesama handles the data you provide when donating and visiting this site.',
+    'Situs resmi kami hanya www.kita-sesama.com. Alamat itu juga yang kami pakai di media sosial resmi dan pada tanda tangan email balasan.':
+      'Our only official site is www.kita-sesama.com. That is also the address we use on official social media and in the signature of our reply emails.',
+    'Laporkan tautan, nomor, atau rekening lain yang mengatasnamakan DariKitaUntukSesama ke hello@kita-sesama.com. Kami tidak pernah meminta kata sandi maupun kode OTP.':
+      'Report any other link, number, or account using the DariKitaUntukSesama name to hello@kita-sesama.com. We never ask for your password or an OTP code.',
+    'Ringkasan singkat':
+      'In short',
+    'Kebijakan ini menjelaskan data apa yang kami catat saat kamu membuka www.kita-sesama.com atau berdonasi, untuk apa data itu dipakai, dan bagaimana kamu bisa mengelolanya. Isinya sengaja ditulis dengan bahasa sehari-hari supaya mudah dipahami tanpa harus menebak makna istilah hukum.':
+      'This policy explains what we record when you open www.kita-sesama.com or make a donation, what that data is used for, and how you can manage it. It is written in everyday language on purpose, so you never have to guess what a legal term means.',
+    'Yang kami kumpulkan: nama (boleh dikosongkan), nominal, program tujuan, tanggal, serta pesan dan bukti transfer yang kamu kirim.':
+      'What we collect: your name (you may leave it blank), the amount, the chosen program, the date, plus any message and transfer proof you send.',
+    'Yang kami pakai: mencatat donasi, memverifikasi pembayaran, menyusun laporan, dan menjawab pertanyaanmu.':
+      'What we use it for: recording donations, verifying payments, preparing reports, and answering your questions.',
+    'Yang tidak kami lakukan: menjual data, menayangkan iklan pihak ketiga, dan meminta kata sandi atau kode OTP.':
+      'What we never do: sell data, run third-party advertising, or ask for your password or an OTP code.',
     'Data yang kami kumpulkan':
       'Data we collect',
-    'Saat kamu berdonasi, kami mengumpulkan nama donatur (boleh dikosongkan), nominal, program tujuan, tanggal donasi, serta bukti transfer dan pesan yang kamu kirim melalui WhatsApp atau email. Jika analitik diaktifkan, kami juga mencatat data teknis ringkas seperti halaman yang dibuka dan jenis peramban.':
-      'When you donate, we collect the donor name (optional), amount, chosen program, donation date, and the transfer proof and messages you send via WhatsApp or email. If analytics is enabled, we also record basic technical data such as pages opened and browser type.',
+    'Kami hanya meminta keterangan yang benar-benar dibutuhkan supaya sebuah donasi bisa tercatat dan dipertanggungjawabkan.':
+      'We only ask for details a donation genuinely needs in order to be recorded and accounted for.',
+    'Data donasi: nama donatur (boleh dikosongkan), nominal, program tujuan, dan tanggal donasi.':
+      'Donation data: donor name (optional), amount, chosen program, and donation date.',
+    'Data komunikasi: pesan, bukti transfer, serta nomor atau email yang kamu pakai saat menghubungi admin.':
+      'Communication data: messages, transfer proofs, and the phone number or email you use to reach an admin.',
+    'Data akun: jika kamu masuk dengan Google, kami menerima nama, alamat email, dan foto profil dari Google.':
+      'Account data: if you sign in with Google, we receive your name, email address, and profile photo from Google.',
+    'Data teknis: halaman yang dibuka, jenis peramban, dan perkiraan wilayah, bila analitik sedang aktif.':
+      'Technical data: pages opened, browser type, and approximate region, when analytics is active.',
+    'Kami tidak pernah meminta nomor kartu, kata sandi rekening, atau kode OTP. Kalau ada pihak yang memintanya atas nama kami, itu penipuan dan tolong laporkan.':
+      'We never ask for card numbers, bank account passwords, or OTP codes. If anyone requests those using our name, it is a scam — please report it.',
     'Cara kami menggunakan data':
       'How we use data',
-    'Data dipakai untuk mencatat dan memverifikasi donasi, menampilkan dinding donatur untuk donasi terverifikasi, menyusun laporan program dan penyaluran, menanggapi pertanyaan atau permintaan pengembalian dana, serta menjaga keandalan dan keamanan situs.':
-      'Data is used to record and verify donations, display the donor wall for verified donations, compile program and distribution reports, respond to questions or refund requests, and keep the site reliable and secure.',
+    'Setiap keterangan yang masuk dipakai untuk tiga keperluan: memproses donasi, menampilkannya di laporan, dan berkomunikasi kembali dengan kamu.':
+      'Everything that comes in is used for three purposes: processing the donation, showing it in reports, and getting back to you.',
+    'Nomor atau email kamu dipakai untuk keperluan itu saja, misalnya mengonfirmasi donasi yang belum terverifikasi atau menjawab pertanyaan. Kami tidak menambahkannya ke daftar promosi dan tidak mengirim pesan berantai.':
+      'Your phone number or email is used only for that, for example to confirm a donation that is still unverified or to answer a question. We do not add you to marketing lists and we do not send blast messages.',
     'Yang tampil ke publik':
       'What appears publicly',
-    'Halaman publik hanya menampilkan nama donatur, nominal, dan tanggal donasi yang sudah terverifikasi. Nama yang dikosongkan otomatis tampil sebagai “Hamba Allah”. Nomor telepon, email, dan bukti transfer tidak pernah ditampilkan ke publik.':
-      'Public pages only show the donor name, amount, and date of verified donations. A blank name is automatically shown as “Hamba Allah” (Anonymous). Phone numbers, emails, and transfer proofs are never shown publicly.',
+    'Dinding donatur hanya memuat nama, nominal, dan tanggal donasi yang sudah disetujui. Nama yang dikosongkan otomatis tampil sebagai “Hamba Allah”.':
+      'The donor wall only lists the name, amount, and date of approved donations. A blank name is shown automatically as “Hamba Allah” (Anonymous).',
+    'Nomor telepon, alamat email, tangkapan layar bukti transfer, dan identitas penerima manfaat tidak pernah ditampilkan di halaman publik. Dokumentasi penyaluran hanya memuat foto kegiatan dan ringkasan biaya.':
+      'Phone numbers, email addresses, screenshots of transfer proofs, and beneficiary identities are never shown on public pages. Distribution documentation only contains activity photos and a cost summary.',
+    'Layanan yang kami pakai':
+      'Services we rely on',
+    'Situs ini dijalankan bersama beberapa layanan pihak ketiga. Masing-masing hanya menerima data yang dibutuhkan untuk perannya.':
+      'This site runs on a few third-party services. Each one only receives the data needed for its role.',
+    'Vercel dan Cloudflare: menyajikan situs dan menjaga lalu lintas tetap aman.':
+      'Vercel and Cloudflare: serve the site and keep traffic safe.',
+    'Supabase: menyimpan data donasi, program, dan laporan.':
+      'Supabase: stores donation, program, and report data.',
+    'Midtrans: memproses QRIS, e-wallet, dan kartu debit saat metode itu sudah dibuka.':
+      'Midtrans: processes QRIS, e-wallet, and debit card payments once those methods are open.',
+    'Google: masuk dengan akun Google serta analitik kunjungan.':
+      'Google: sign-in with a Google account and visit analytics.',
+    'WhatsApp dan email: jalur komunikasi antara kamu dan admin.':
+      'WhatsApp and email: the communication channel between you and an admin.',
+    'Penyedia tersebut bisa memproses data di luar Indonesia, misalnya di Singapura, mengikuti kebijakan masing-masing layanan.':
+      'These providers may process data outside Indonesia, for example in Singapore, under their own policies.',
     'Penyimpanan dan keamanan':
       'Storage and security',
-    'Data tersimpan di server aplikasi milik pengelola situs. Kata sandi admin disimpan dalam bentuk hash, akses dashboard memakai sesi yang dapat dicabut kapan saja, dan dokumen pendukung penyaluran hanya dapat diunggah oleh admin.':
-      'Data is stored on the application server managed by the site operator. Admin passwords are stored as hashes, dashboard access uses sessions that can be revoked at any time, and distribution supporting documents can only be uploaded by admins.',
-    'Pembagian data':
-      'Data sharing',
-    'Kami tidak menjual atau menyewakan data pribadi. Data hanya dibagikan kepada penyedia layanan yang dibutuhkan situs, seperti layanan hosting, atau jika diwajibkan oleh hukum yang berlaku.':
-      'We do not sell or rent personal data. Data is only shared with service providers needed to run the site, such as hosting services, or when required by applicable law.',
-    'Penyimpanan lokal di peramban':
-      'Local storage in your browser',
-    'Situs memakai localStorage untuk mengingat pilihan bahasa dan sesi admin di perangkat pengelola. Kamu dapat menghapus data tersebut kapan saja melalui pengaturan peramban.':
-      'The site uses localStorage to remember the language choice and the admin session on the operator’s device. You can delete this data at any time through your browser settings.',
+    'Data disimpan di basis data dengan kontrol akses. Pengunjung hanya bisa membaca donasi yang sudah disetujui, sedangkan perubahan dilakukan dari dashboard admin setelah masuk.':
+      'Data sits in a database with access controls. Visitors can only read donations that have been approved, while changes happen from the admin dashboard after signing in.',
+    'Kata sandi admin disimpan sebagai hash, sesi dashboard bisa dicabut kapan saja, dan dokumen pendukung penyaluran hanya dapat diunggah oleh admin. Tidak ada sistem yang sepenuhnya bebas risiko, karena itu kami membatasi data yang dikumpulkan sedari awal.':
+      'Admin passwords are stored as hashes, dashboard sessions can be revoked at any time, and distribution supporting documents can only be uploaded by an admin. No system is entirely risk-free, which is why we limit what we collect in the first place.',
+    'Berapa lama data disimpan':
+      'How long we keep data',
+    'Catatan donasi dan laporan kami simpan selama yayasan wajib memegang riwayat keuangannya, mengikuti aturan pembukuan dan pemeriksaan.':
+      'Donation records and reports are kept for as long as the foundation must hold its financial history, following bookkeeping and audit rules.',
+    'Pesan serta bukti transfer yang sudah selesai diverifikasi dihapus bila tidak lagi dibutuhkan, kecuali masih diperlukan untuk pemeriksaan atau permintaan resmi.':
+      'Messages and transfer proofs that have finished verification are deleted once they are no longer needed, unless they are still required for an audit or an official request.',
+    'Cookie dan penyimpanan lokal':
+      'Cookies and local storage',
+    'Situs ini tidak memasang cookie iklan. Yang dipakai hanyalah penyimpanan lokal di peramban untuk mengingat pilihan bahasa ID atau EN, plus sesi admin di perangkat pengelola.':
+      'This site sets no advertising cookies. The only thing stored locally in your browser is your language choice (ID or EN), plus the admin session on the operator’s device.',
+    'Kamu bisa menghapusnya kapan saja lewat pengaturan peramban. Menghapus pilihan bahasa tidak menghapus catatan donasi kamu.':
+      'You can clear it at any time through your browser settings. Deleting the language choice does not delete your donation records.',
+    'Donasi yang menyangkut anak':
+      'Donations involving children',
+    'Sebagian program kami menyasar penerima manfaat anak. Yang kami publikasikan adalah kegiatan dan hasilnya, bukan identitas anak: tanpa nama lengkap, alamat, nama sekolah, atau wajah yang bisa ditelusuri ke seseorang.':
+      'Some of our programs serve child beneficiaries. What we publish is the activity and its result, not a child’s identity: no full name, address, school, or face that could be traced back to a person.',
+    'Situs ini ditujukan untuk dewasa. Jika kamu berusia di bawah 17 tahun, berdonasilah dengan sepengetahuan orang tua atau wali.':
+      'This site is intended for adults. If you are under 17, please donate with a parent or guardian’s knowledge.',
     'Hak kamu':
       'Your rights',
-    'Kamu berhak meminta salinan, koreksi, atau penghapusan data pribadi, serta menarik persetujuan pemrosesan. Ajukan permintaan melalui hello@kita-sesama.com atau WhatsApp +62 877 2054 6507.':
-      'You have the right to request a copy, correction, or deletion of your personal data, and to withdraw consent for processing. Submit requests via hello@kita-sesama.com or WhatsApp +62 877 2054 6507.',
+    'Kamu bisa mengajukan permintaan berikut melalui hello@kita-sesama.com atau WhatsApp +62 877 2054 6507.':
+      'You can submit the following requests through hello@kita-sesama.com or WhatsApp +62 877 2054 6507.',
+    'Melihat data apa saja yang kami simpan tentang kamu.':
+      'See what data we hold about you.',
+    'Meminta salinan catatan donasimu.':
+      'Request a copy of your donation record.',
+    'Memperbaiki nama, nominal, atau tanggal yang keliru.':
+      'Correct a wrong name, amount, or date.',
+    'Menghapus data pribadimu sepanjang tidak bertentangan dengan kewajiban pembukuan.':
+      'Delete your personal data as long as that does not conflict with bookkeeping duties.',
+    'Menarik persetujuan, misalnya tidak lagi dihubungi lewat nomor tertentu.':
+      'Withdraw consent, for example by asking not to be contacted on a certain number.',
+    'Sebelum memproses permintaan, kami memastikan dulu bahwa pemintanya benar pemilik data, biasanya dengan mencocokkan nomor atau email yang dipakai saat berdonasi.':
+      'Before processing a request, we first make sure the requester really owns the data, usually by matching the number or email used when donating.',
     'Perubahan kebijakan':
       'Policy changes',
-    'Kebijakan ini dapat diperbarui mengikuti perubahan layanan atau aturan yang berlaku. Perubahan akan ditampilkan di halaman ini dengan tanggal pembaruan terbaru.':
-      'This policy may be updated to reflect service or regulatory changes. Changes will be shown on this page with the latest update date.',
+    'Kebijakan ini bisa berubah saat layanan kami bertambah — misalnya ketika metode pembayaran baru dibuka — atau saat aturan perlindungan data pribadi diperbarui.':
+      'This policy can change as our services grow — for instance when a new payment method is opened — or when personal data protection rules are updated.',
+    'Perubahan selalu tampil di halaman ini beserta tanggalnya. Versi ini berlaku sejak Desember 2026.':
+      'Changes always appear on this page with their date. This version applies from December 2026.',
     'Ada pertanyaan tentang data pribadimu? Hubungi kami untuk meminta salinan, koreksi, atau penghapusan data.':
       'Questions about your personal data? Contact us to request a copy, correction, or deletion.',
     'Ada hal yang perlu diklarifikasi sebelum berdonasi? Hubungi kami lebih dulu.':

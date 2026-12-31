@@ -92,78 +92,121 @@
     <section class="page-hero">
       <div class="container">
         <h1>Kebijakan Privasi</h1>
-        <p>Bagaimana DariKitaUntukSesama mengelola data yang kamu berikan saat berdonasi dan mengunjungi situs ini.</p>
-        <span class="doc-updated">Terakhir diperbarui: Desember 2026</span>
       </div>
     </section>
 
     <section class="section">
-      <div class="container doc-layout">
-        <nav class="doc-toc" aria-label="Daftar isi">
-          <strong>Daftar isi</strong>
-          <a href="#data-yang-dikumpulkan">Data yang kami kumpulkan</a>
-          <a href="#penggunaan-data">Cara kami menggunakan data</a>
-          <a href="#yang-tampil-publik">Yang tampil ke publik</a>
-          <a href="#penyimpanan-keamanan">Penyimpanan dan keamanan</a>
-          <a href="#pembagian-data">Pembagian data</a>
-          <a href="#penyimpanan-lokal">Penyimpanan lokal di peramban</a>
-          <a href="#hak-kamu">Hak kamu</a>
-          <a href="#perubahan-kebijakan">Perubahan kebijakan</a>
-        </nav>
+      <div class="container doc-single">
         <div class="doc-body">
-          <details class="doc-card" open id="data-yang-dikumpulkan">
+          <details class="doc-card" open id="ringkasan">
+            <summary><h2>Ringkasan singkat</h2><i class="doc-sign" aria-hidden="true"></i></summary>
+            <div class="doc-a">
+            <p>Kebijakan ini menjelaskan data apa yang kami catat saat kamu membuka www.kita-sesama.com atau berdonasi, untuk apa data itu dipakai, dan bagaimana kamu bisa mengelolanya. Isinya sengaja ditulis dengan bahasa sehari-hari supaya mudah dipahami tanpa harus menebak makna istilah hukum.</p>
+            <ul>
+              <li>Yang kami kumpulkan: nama (boleh dikosongkan), nominal, program tujuan, tanggal, serta pesan dan bukti transfer yang kamu kirim.</li>
+              <li>Yang kami pakai: mencatat donasi, memverifikasi pembayaran, menyusun laporan, dan menjawab pertanyaanmu.</li>
+              <li>Yang tidak kami lakukan: menjual data, menayangkan iklan pihak ketiga, dan meminta kata sandi atau kode OTP.</li>
+            </ul>
+            </div>
+          </details>
+
+          <details class="doc-card" id="data-yang-dikumpulkan">
             <summary><h2>Data yang kami kumpulkan</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Saat kamu berdonasi, kami mengumpulkan nama donatur (boleh dikosongkan), nominal, program tujuan, tanggal donasi, serta bukti transfer dan pesan yang kamu kirim melalui WhatsApp atau email. Jika analitik diaktifkan, kami juga mencatat data teknis ringkas seperti halaman yang dibuka dan jenis peramban.</p>
+            <p>Kami hanya meminta keterangan yang benar-benar dibutuhkan supaya sebuah donasi bisa tercatat dan dipertanggungjawabkan.</p>
+            <ul>
+              <li>Data donasi: nama donatur (boleh dikosongkan), nominal, program tujuan, dan tanggal donasi.</li>
+              <li>Data komunikasi: pesan, bukti transfer, serta nomor atau email yang kamu pakai saat menghubungi admin.</li>
+              <li>Data akun: jika kamu masuk dengan Google, kami menerima nama, alamat email, dan foto profil dari Google.</li>
+              <li>Data teknis: halaman yang dibuka, jenis peramban, dan perkiraan wilayah, bila analitik sedang aktif.</li>
+            </ul>
+            <p>Kami tidak pernah meminta nomor kartu, kata sandi rekening, atau kode OTP. Kalau ada pihak yang memintanya atas nama kami, itu penipuan dan tolong laporkan.</p>
             </div>
           </details>
 
           <details class="doc-card" id="penggunaan-data">
             <summary><h2>Cara kami menggunakan data</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Data dipakai untuk mencatat dan memverifikasi donasi, menampilkan dinding donatur untuk donasi terverifikasi, menyusun laporan program dan penyaluran, menanggapi pertanyaan atau permintaan pengembalian dana, serta menjaga keandalan dan keamanan situs.</p>
+            <p>Setiap keterangan yang masuk dipakai untuk tiga keperluan: memproses donasi, menampilkannya di laporan, dan berkomunikasi kembali dengan kamu.</p>
+            <p>Nomor atau email kamu dipakai untuk keperluan itu saja, misalnya mengonfirmasi donasi yang belum terverifikasi atau menjawab pertanyaan. Kami tidak menambahkannya ke daftar promosi dan tidak mengirim pesan berantai.</p>
             </div>
           </details>
 
           <details class="doc-card" id="yang-tampil-publik">
             <summary><h2>Yang tampil ke publik</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Halaman publik hanya menampilkan nama donatur, nominal, dan tanggal donasi yang sudah terverifikasi. Nama yang dikosongkan otomatis tampil sebagai “Hamba Allah”. Nomor telepon, email, dan bukti transfer tidak pernah ditampilkan ke publik.</p>
+            <p>Dinding donatur hanya memuat nama, nominal, dan tanggal donasi yang sudah disetujui. Nama yang dikosongkan otomatis tampil sebagai “Hamba Allah”.</p>
+            <p>Nomor telepon, alamat email, tangkapan layar bukti transfer, dan identitas penerima manfaat tidak pernah ditampilkan di halaman publik. Dokumentasi penyaluran hanya memuat foto kegiatan dan ringkasan biaya.</p>
+            </div>
+          </details>
+
+          <details class="doc-card" id="pihak-ketiga">
+            <summary><h2>Layanan yang kami pakai</h2><i class="doc-sign" aria-hidden="true"></i></summary>
+            <div class="doc-a">
+            <p>Situs ini dijalankan bersama beberapa layanan pihak ketiga. Masing-masing hanya menerima data yang dibutuhkan untuk perannya.</p>
+            <ul>
+              <li>Vercel dan Cloudflare: menyajikan situs dan menjaga lalu lintas tetap aman.</li>
+              <li>Supabase: menyimpan data donasi, program, dan laporan.</li>
+              <li>Midtrans: memproses QRIS, e-wallet, dan kartu debit saat metode itu sudah dibuka.</li>
+              <li>Google: masuk dengan akun Google serta analitik kunjungan.</li>
+              <li>WhatsApp dan email: jalur komunikasi antara kamu dan admin.</li>
+            </ul>
+            <p>Penyedia tersebut bisa memproses data di luar Indonesia, misalnya di Singapura, mengikuti kebijakan masing-masing layanan.</p>
             </div>
           </details>
 
           <details class="doc-card" id="penyimpanan-keamanan">
             <summary><h2>Penyimpanan dan keamanan</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Data tersimpan di server aplikasi milik pengelola situs. Kata sandi admin disimpan dalam bentuk hash, akses dashboard memakai sesi yang dapat dicabut kapan saja, dan dokumen pendukung penyaluran hanya dapat diunggah oleh admin.</p>
+            <p>Data disimpan di basis data dengan kontrol akses. Pengunjung hanya bisa membaca donasi yang sudah disetujui, sedangkan perubahan dilakukan dari dashboard admin setelah masuk.</p>
+            <p>Kata sandi admin disimpan sebagai hash, sesi dashboard bisa dicabut kapan saja, dan dokumen pendukung penyaluran hanya dapat diunggah oleh admin. Tidak ada sistem yang sepenuhnya bebas risiko, karena itu kami membatasi data yang dikumpulkan sedari awal.</p>
             </div>
           </details>
 
-          <details class="doc-card" id="pembagian-data">
-            <summary><h2>Pembagian data</h2><i class="doc-sign" aria-hidden="true"></i></summary>
+          <details class="doc-card" id="jangka-waktu">
+            <summary><h2>Berapa lama data disimpan</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Kami tidak menjual atau menyewakan data pribadi. Data hanya dibagikan kepada penyedia layanan yang dibutuhkan situs, seperti layanan hosting, atau jika diwajibkan oleh hukum yang berlaku.</p>
+            <p>Catatan donasi dan laporan kami simpan selama yayasan wajib memegang riwayat keuangannya, mengikuti aturan pembukuan dan pemeriksaan.</p>
+            <p>Pesan serta bukti transfer yang sudah selesai diverifikasi dihapus bila tidak lagi dibutuhkan, kecuali masih diperlukan untuk pemeriksaan atau permintaan resmi.</p>
             </div>
           </details>
 
           <details class="doc-card" id="penyimpanan-lokal">
-            <summary><h2>Penyimpanan lokal di peramban</h2><i class="doc-sign" aria-hidden="true"></i></summary>
+            <summary><h2>Cookie dan penyimpanan lokal</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Situs memakai localStorage untuk mengingat pilihan bahasa dan sesi admin di perangkat pengelola. Kamu dapat menghapus data tersebut kapan saja melalui pengaturan peramban.</p>
+            <p>Situs ini tidak memasang cookie iklan. Yang dipakai hanyalah penyimpanan lokal di peramban untuk mengingat pilihan bahasa ID atau EN, plus sesi admin di perangkat pengelola.</p>
+            <p>Kamu bisa menghapusnya kapan saja lewat pengaturan peramban. Menghapus pilihan bahasa tidak menghapus catatan donasi kamu.</p>
+            </div>
+          </details>
+
+          <details class="doc-card" id="anak-dan-data-penerima-manfaat">
+            <summary><h2>Donasi yang menyangkut anak</h2><i class="doc-sign" aria-hidden="true"></i></summary>
+            <div class="doc-a">
+            <p>Sebagian program kami menyasar penerima manfaat anak. Yang kami publikasikan adalah kegiatan dan hasilnya, bukan identitas anak: tanpa nama lengkap, alamat, nama sekolah, atau wajah yang bisa ditelusuri ke seseorang.</p>
+            <p>Situs ini ditujukan untuk dewasa. Jika kamu berusia di bawah 17 tahun, berdonasilah dengan sepengetahuan orang tua atau wali.</p>
             </div>
           </details>
 
           <details class="doc-card" id="hak-kamu">
             <summary><h2>Hak kamu</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Kamu berhak meminta salinan, koreksi, atau penghapusan data pribadi, serta menarik persetujuan pemrosesan. Ajukan permintaan melalui hello@kita-sesama.com atau WhatsApp +62 877 2054 6507.</p>
+            <p>Kamu bisa mengajukan permintaan berikut melalui hello@kita-sesama.com atau WhatsApp +62 877 2054 6507.</p>
+            <ul>
+              <li>Melihat data apa saja yang kami simpan tentang kamu.</li>
+              <li>Meminta salinan catatan donasimu.</li>
+              <li>Memperbaiki nama, nominal, atau tanggal yang keliru.</li>
+              <li>Menghapus data pribadimu sepanjang tidak bertentangan dengan kewajiban pembukuan.</li>
+              <li>Menarik persetujuan, misalnya tidak lagi dihubungi lewat nomor tertentu.</li>
+            </ul>
+            <p>Sebelum memproses permintaan, kami memastikan dulu bahwa pemintanya benar pemilik data, biasanya dengan mencocokkan nomor atau email yang dipakai saat berdonasi.</p>
             </div>
           </details>
 
           <details class="doc-card" id="perubahan-kebijakan">
             <summary><h2>Perubahan kebijakan</h2><i class="doc-sign" aria-hidden="true"></i></summary>
             <div class="doc-a">
-            <p>Kebijakan ini dapat diperbarui mengikuti perubahan layanan atau aturan yang berlaku. Perubahan akan ditampilkan di halaman ini dengan tanggal pembaruan terbaru.</p>
+            <p>Kebijakan ini bisa berubah saat layanan kami bertambah — misalnya ketika metode pembayaran baru dibuka — atau saat aturan perlindungan data pribadi diperbarui.</p>
+            <p>Perubahan selalu tampil di halaman ini beserta tanggalnya. Versi ini berlaku sejak Desember 2026.</p>
             </div>
           </details>
 

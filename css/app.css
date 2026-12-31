@@ -953,7 +953,6 @@ body.app-mobile .section { padding: 20px 0; }
 body.app-mobile .section-head h2 { font-size: 1.06rem; }
 
 body.app-mobile .detail-grid,
-body.app-mobile .doc-layout,
 body.app-mobile .report-grid,
 body.app-mobile .recap-grid,
 body.app-mobile .split-grid,
@@ -1003,8 +1002,6 @@ body.app-mobile .doc-a p,
 body.app-mobile .doc-a li { font-size: .78rem; color: var(--ink-500); line-height: 1.62; }
 body.app-mobile .doc-a ul { margin: 6px 0 0; gap: 4px; font-size: .78rem; }
 body.app-mobile .doc-a p + p { margin-top: 8px; }
-body.app-mobile .doc-toc { position: static; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
-body.app-mobile .doc-toc a { white-space: nowrap; }
 body.app-mobile .doc-help { margin-top: 16px; padding: 16px; }
 body.app-mobile .doc-help p { font-size: .78rem; }
 
