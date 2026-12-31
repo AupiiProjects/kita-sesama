@@ -316,7 +316,12 @@
   }));
 
   customInput.addEventListener('input', () => {
-    clearAmountSelection();
+    /* Kotak nominal jadi angka terakhir yang berlaku; tombol preset hanya
+       ikut tersorot selama isinya masih persis sama dengan salah satunya. */
+    const typed = Math.floor(Number(customInput.value));
+    const match = amountButtons.find((btn) => Number(btn.dataset.amount) === typed);
+    amountButtons.forEach((btn) => btn.classList.toggle('is-selected', btn === match));
+    selectedAmount = match ? typed : 0;
     errorBox.hidden = true;
   });
 
