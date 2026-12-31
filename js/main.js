@@ -159,6 +159,19 @@
     String(name || '?').trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '?',
   );
 
+  /* Nama tidak lagi ditulis di ubin, jadi logo yang URL-nya mati akan tampak
+     sebagai kotak putih kosong. error() tidak gelembung, jadi didengar lewat
+     capture di wadahnya. */
+  if (partnerRow) partnerRow.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!img || img.tagName !== 'IMG') return;
+    const tile = img.closest('.m-partner');
+    if (!tile) return;
+    const name = tile.getAttribute('aria-label') || img.alt || 'Mitra';
+    img.outerHTML = `<span class="m-partner-mark" aria-hidden="true">${initials(name)}</span>`;
+    if (!tile.hasAttribute('href')) tile.setAttribute('aria-label', name);
+  }, true);
+
   const voiceMarkup = (item) => {
     const photo = item.image_url
       ? `<img class="m-voice-photo" src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
@@ -184,8 +197,11 @@
     const name = DK.escapeHtml(item.name || 'Mitra');
     /* Nama tidak ditampilkan lagi, jadi alt yang membawanya supaya pembaca
        layar tetap bisa menyebut logonya. */
+    /* Tanpa loading="lazy": ubin yang belum masuk ke jendela tampil dianggap
+       browser masih di luar layar (pergeseran animasi tidak dihitung), jadi
+       logonya tidak pernah dimuat dan kotaknya kosong. */
     const mark = item.image_url
-      ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${name}" loading="lazy">`
+      ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${name}">`
       : `<span class="m-partner-mark" aria-hidden="true">${initials(item.name)}</span>`;
     /* Tanpa foto, inisial bukan teks yang bermakna: label dipasang di wadahnya. */
     const label = item.image_url ? '' : ` aria-label="${name}"`;
