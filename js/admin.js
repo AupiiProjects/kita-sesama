@@ -1235,8 +1235,8 @@
         <td>${item.image_url
           ? `<img class="thumb-round" src="${escape(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
           : `<span class="thumb-none">${escape(initials(item.name))}</span>`}</td>
-        <td><div class="prog-cell"><div><strong>${escape(item.name)}</strong><span>${escape(item.role || 'Tanpa peran')}</span></div></div></td>
-        <td class="quote-cell">&ldquo;${escape(item.quote)}&rdquo;</td>
+        <td><div class="prog-cell"><div><strong>${escape(item.name)}</strong><span>${escape(item.role || 'Tanpa jabatan')}</span></div></div></td>
+        <td class="quote-cell">&ldquo;${escape(item.quote)}&rdquo;${item.detail ? `<span class="quote-detail">${escape(item.detail)}</span>` : ''}</td>
         <td class="order-cell">${Number(item.sort_order || 0)}</td>
         <td>${visiblePill(item.is_active)}</td>
         <td class="td-actions">
@@ -1299,6 +1299,7 @@
     $('#qName').value = item?.name || '';
     $('#qRole').value = item?.role || '';
     $('#qQuote').value = item?.quote || '';
+    $('#qDetail').value = item?.detail || '';
     $('#quoteModalTitle').textContent = item ? 'Edit kutipan' : 'Tambah kutipan';
     $('#quoteSubmit').textContent = item ? 'Simpan perubahan' : 'Simpan kutipan';
     setFieldPreview($('#qImagePreview'), item?.image_url || '', 'Belum ada foto');
@@ -1402,6 +1403,7 @@
       name,
       role: $('#qRole').value.trim(),
       quote,
+      detail: $('#qDetail').value.trim(),
       image_url: $('#qImageUrl').value.trim(),
       sort_order: Number($('#qOrder').value) || 0,
       is_active: $('#qActive').value === '1',
@@ -1481,7 +1483,7 @@
         await DK.request(`/api/admin/testimonials/${item.id}`, {
           method: 'PUT',
           body: {
-            name: item.name, role: item.role, quote: item.quote,
+            name: item.name, role: item.role, quote: item.quote, detail: item.detail,
             image_url: item.image_url, sort_order: item.sort_order, is_active: !item.is_active,
           },
         });

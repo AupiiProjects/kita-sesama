@@ -160,30 +160,52 @@
   );
 
   const voiceMarkup = (item) => {
-    const avatar = item.image_url
-      ? `<img class="m-voice-avatar" src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
-      : `<span class="m-voice-mark">${initials(item.name)}</span>`;
+    const photo = item.image_url
+      ? `<img class="m-voice-photo" src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
+      : `<span class="m-voice-photo is-mark">${initials(item.name)}</span>`;
+    const detail = String(item.detail || '').trim();
     return `
       <figure class="m-voice">
-        <blockquote>${DK.escapeHtml(item.quote || '')}</blockquote>
-        <figcaption>
-          ${avatar}
-          <span class="m-voice-who">
+        ${photo}
+        <div class="m-voice-body">
+          <blockquote>${DK.escapeHtml(item.quote || '')}</blockquote>
+          ${detail ? `<p>${DK.escapeHtml(detail)}</p>` : ''}
+          <figcaption>
             <strong>${DK.escapeHtml(item.name || 'Sahabat Kita')}</strong>
             ${item.role ? `<span>${DK.escapeHtml(item.role)}</span>` : ''}
-          </span>
-        </figcaption>
+          </figcaption>
+        </div>
       </figure>`;
   };
 
-  const partnerMarkup = (item) => {
+  /* Set kedua hanya hiasan untuk jalur berjalan, jadi tautannya tidak bisa
+     difokuskan lagi supaya pembaca layar dan tab tidak mendengarnya dua kali. */
+  const partnerMarkup = (item, cloned) => {
     const mark = item.image_url
       ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
       : `<span class="m-partner-mark">${initials(item.name)}</span>`;
     const inner = `${mark}<span>${DK.escapeHtml(item.name || 'Mitra')}</span>`;
+    const skip = cloned ? ' tabindex="-1"' : '';
     return /^https:\/\/[^\s"'<>]+$/i.test(item.website || '')
-      ? `<a class="m-partner" href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow">${inner}</a>`
+      ? `<a class="m-partner" href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow"${skip}>${inner}</a>`
       : `<span class="m-partner">${inner}</span>`;
+  };
+
+  const PARTNER_SPEED = 26; // piksel per detik, sengaja pelan supaya terasa halus
+
+  const runPartnerMarquee = (mitras) => {
+    const first = mitras.map((item) => partnerMarkup(item, false)).join('');
+    partnerRow.innerHTML = first;
+    const setWidth = partnerRow.scrollWidth || 0;
+    const viewWidth = partnerRow.parentElement?.clientWidth || 402;
+    /* Satu set harus lebih lebar dari jendela tampil, kalau tidak ada celah
+       kosong saat animasi menyambung. */
+    const repeat = setWidth > 0 ? Math.max(1, Math.ceil((viewWidth * 1.25) / setWidth)) : 1;
+    const half = first.repeat(repeat);
+    const echo = mitras.map((item) => partnerMarkup(item, true)).join('').repeat(repeat);
+    partnerRow.innerHTML = half + echo;
+    const halfWidth = (partnerRow.scrollWidth || viewWidth * 2) / 2;
+    partnerRow.style.setProperty('--m-dur', `${Math.min(90, Math.max(14, halfWidth / PARTNER_SPEED)).toFixed(1)}s`);
   };
 
   const loadVoices = async () => {
@@ -199,7 +221,8 @@
     voiceList.hidden = !hasVoices;
     voiceList.innerHTML = hasVoices ? voices.slice(0, VOICE_LIMIT).map(voiceMarkup).join('') : '';
     partnerStrip.hidden = mitras.length === 0;
-    partnerRow.innerHTML = mitras.slice(0, PARTNER_LIMIT).map(partnerMarkup).join('');
+    if (mitras.length) runPartnerMarquee(mitras.slice(0, PARTNER_LIMIT));
+    else partnerRow.innerHTML = '';
     voicesSection.hidden = !hasVoices && mitras.length === 0;
   };
 

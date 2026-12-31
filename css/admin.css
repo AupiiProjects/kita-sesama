@@ -826,6 +826,7 @@ input::placeholder, textarea::placeholder { color: #9AA9C2; font-weight: 500; }
   border-radius: 11px;
 }
 .quote-cell { max-width: 400px; font-size: 12.5px; line-height: 1.55; color: var(--ink-700); }
+.quote-detail { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-500); }
 .order-cell { font-variant-numeric: tabular-nums; color: var(--ink-500); }
 
 .admin-modal-foot {

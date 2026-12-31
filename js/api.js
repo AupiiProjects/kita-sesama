@@ -269,9 +269,9 @@
   /* ---------- baca publik ---------- */
 
   const LIST_FIELDS = 'id,slug,title,category,location,excerpt,image_url,target_amount,raised_amount,donor_count,deadline,status,urgent,featured_order,created_at,updated_at';
-  const CONTENT_FIELDS = 'id,name,role,quote,image_url,sort_order,created_at';
+  const CONTENT_FIELDS = 'id,name,role,quote,detail,image_url,sort_order,created_at';
   const PARTNER_FIELDS = 'id,name,image_url,website,note,sort_order,created_at';
-  const ADMIN_QUOTE_FIELDS = 'id,name,role,quote,image_url,sort_order,is_active,created_at,updated_at';
+  const ADMIN_QUOTE_FIELDS = 'id,name,role,quote,detail,image_url,sort_order,is_active,created_at,updated_at';
   const ADMIN_PARTNER_FIELDS = 'id,name,image_url,website,note,sort_order,is_active,created_at,updated_at';
 
   async function disbursedByCampaign() {
@@ -856,6 +856,7 @@
       name,
       role: clamp(body?.role, 60),
       quote,
+      detail: String(body?.detail ?? '').trim().slice(0, 400),
       image_url: mediaOk(body?.image_url),
       sort_order: Math.min(999, num(body?.sort_order)),
       is_active: body?.is_active === undefined ? true : Boolean(body.is_active),

@@ -79,12 +79,18 @@ create table if not exists public.testimonials (
   name       text not null default '',
   role       text not null default '',
   quote      text not null default '',
+  detail     text not null default '',
   image_url  text not null default '',
   sort_order integer not null default 0,
   is_active  boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- `create table if not exists` tidak menambah kolom ke tabel yang sudah ada,
+-- jadi setiap kolom baru wajib di ALTER di sini supaya script lama tetap bisa
+-- dijalankan ulang tanpa kehilangan data.
+alter table public.testimonials add column if not exists detail text not null default '';
 
 -- Penghubung akun Supabase Auth ↔ hak kelola. Bukan tempat menyimpan password.
 create table if not exists public.admins (

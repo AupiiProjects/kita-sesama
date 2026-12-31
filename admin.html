@@ -686,9 +686,10 @@
         <input type="hidden" id="qId">
         <div class="form-grid">
           <label>Nama narasumber<input type="text" id="qName" maxlength="60" required placeholder="Nama asli narasumber"></label>
-          <label>Peran / keterangan<input type="text" id="qRole" maxlength="60" placeholder="Contoh: Donatur rutin"></label>
+          <label>Jabatan / organisasi<input type="text" id="qRole" maxlength="60" placeholder="Contoh: Pengurus Masjid Al-Ikhlas"></label>
         </div>
-        <label>Isi kutipan<textarea id="qQuote" rows="4" maxlength="400" required placeholder="Tulis ucapan lengkap. Tanda kutip ditambahkan otomatis."></textarea></label>
+        <label>Kutipan utama<textarea id="qQuote" rows="2" maxlength="400" required placeholder="Satu kalimat pendek yang paling menonjol. Tanda kutip ditambahkan otomatis."></textarea></label>
+        <label>Penjelasan singkat<textarea id="qDetail" rows="3" maxlength="400" placeholder="1–2 kalimat pelengkap di bawah kutipan. Boleh dikosongkan."></textarea></label>
 
         <div class="image-field">
           <div class="image-preview is-small" id="qImagePreview"><span>Belum ada foto</span></div>
@@ -701,7 +702,7 @@
             <label class="image-url">atau tempel URL gambar
               <input type="url" id="qImageUrl" placeholder="https://… atau /api/media/…">
             </label>
-            <p class="field-hint">Foto dipotong bulat di beranda. Gunakan foto terbaik dan izin narasumber sebelum menampilkannya.</p>
+            <p class="field-hint">Foto tampil besar di sisi kiri kartu kutipan. Gunakan foto terbaik dan izin narasumber sebelum menampilkannya.</p>
           </div>
         </div>
 
