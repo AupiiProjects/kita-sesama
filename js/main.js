@@ -196,15 +196,23 @@
   const runPartnerMarquee = (mitras) => {
     const first = mitras.map((item) => partnerMarkup(item, false)).join('');
     partnerRow.innerHTML = first;
-    const setWidth = partnerRow.scrollWidth || 0;
-    const viewWidth = partnerRow.parentElement?.clientWidth || 402;
+    /* Diukur lewat lebar baris itu sendiri karena .m-partner-row memakai
+       width: max-content. scrollWidth tidak selalu mengembalikan lebar isi
+       pada elemen yang overflow-nya visible. */
+    const setWidth = partnerRow.offsetWidth || partnerRow.scrollWidth || 0;
+    const viewWidth = partnerRow.parentElement?.clientWidth
+      || document.documentElement.clientWidth - 44 || 402;
+    /* Kalau section-nya masih tersembunyi saat diukur, semua lebar bernilai 0.
+       Perkiraan konservatif dipakai supaya kecepatannya tidak melompat. */
+    const estimate = mitras.length * 135;
+    const realSet = setWidth || estimate;
     /* Satu set harus lebih lebar dari jendela tampil, kalau tidak ada celah
        kosong saat animasi menyambung. */
-    const repeat = setWidth > 0 ? Math.max(1, Math.ceil((viewWidth * 1.25) / setWidth)) : 1;
+    const repeat = Math.max(1, Math.ceil((viewWidth * 1.25) / realSet));
     const half = first.repeat(repeat);
     const echo = mitras.map((item) => partnerMarkup(item, true)).join('').repeat(repeat);
     partnerRow.innerHTML = half + echo;
-    const halfWidth = (partnerRow.scrollWidth || viewWidth * 2) / 2;
+    const halfWidth = (partnerRow.offsetWidth || partnerRow.scrollWidth || realSet * repeat * 2) / 2;
     partnerRow.style.setProperty('--m-dur', `${Math.min(90, Math.max(14, halfWidth / PARTNER_SPEED)).toFixed(1)}s`);
   };
 
@@ -217,13 +225,15 @@
     const voices = quotes?.items || [];
     const mitras = partners?.items || [];
     const hasVoices = voices.length > 0;
+    /* Section ditampilkan dulu sebelum jalur mitra diukur: selama elemennya
+       masih display: none, semua lebar terbaca 0 dan kecepatannya salah. */
+    voicesSection.hidden = !hasVoices && mitras.length === 0;
     voicesHead.hidden = !hasVoices;
     voiceList.hidden = !hasVoices;
     voiceList.innerHTML = hasVoices ? voices.slice(0, VOICE_LIMIT).map(voiceMarkup).join('') : '';
     partnerStrip.hidden = mitras.length === 0;
     if (mitras.length) runPartnerMarquee(mitras.slice(0, PARTNER_LIMIT));
     else partnerRow.innerHTML = '';
-    voicesSection.hidden = !hasVoices && mitras.length === 0;
   };
 
   loadVoices();
