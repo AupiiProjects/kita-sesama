@@ -34,7 +34,7 @@ window.DKS_CONFIG = {
      kalau nomornya tidak ada di dalam payload, QRIS itu bukan milik yayasan.
      qrisMaxAmount = batas nominal yang kami tampilkan sebagai QRIS; di atas itu
      donatur kembali ke kotak nomor GoPay. Sesuaikan dengan batas acquirer. */
-  qrisPayload: '',
+  qrisPayload: '00020101021126610014COM.GO-JEK.WWW01189360091430151621040210G0151621040303UMI51440014ID.CO.QRIS.WWW0215ID10266553884720303UMI5204839853033605802ID5912Untuk Sesama6015JAKARTA SELATAN61051233062070703A016304CB34',
   qrisNmid: 'ID1026655388472',
   qrisMaxAmount: 10000000,
 };

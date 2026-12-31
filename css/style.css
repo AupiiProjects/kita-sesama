@@ -1109,10 +1109,17 @@ body.modal-open { overflow: hidden; }
   color: var(--ink-500);
 }
 .qrisbox-amount {
-  margin: 6px 0 14px;
+  margin: 6px 0 4px;
   font-size: clamp(1.5rem, 5vw, 1.85rem);
   font-weight: 800;
   color: var(--ink-900);
+}
+.qrisbox-for {
+  margin: 0 0 14px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--orange-600);
+  word-break: break-word;
 }
 .qrisbox-qr {
   width: min(252px, 68vw);

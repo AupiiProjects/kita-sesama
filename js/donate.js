@@ -27,7 +27,7 @@
   const gopayRaw = copyGopay.dataset.raw;
   const gopayWa = '6287720546507';
   const isEn = () => Boolean(window.DKI18n && window.DKI18n.lang === 'en');
-  const tr = (key) => (window.DKI18n ? window.DKI18n.t(key) : key);
+  const tr = (key, vars) => (window.DKI18n ? window.DKI18n.t(key, vars) : key);
 
   /* Bayar online lewat Midtrans Snap. Yang boleh ada di browser cuma Client Key
      (identitas tampilan); pembuatan token dan pemeriksaan status dilakukan
@@ -56,6 +56,7 @@
   const qrisBox = $('#qrisBox', modal);
   const qrisQr = $('#qrisQr', modal);
   const qrisAmount = $('#qrisAmount', modal);
+  const qrisFor = $('#qrisFor', modal);
   const qrisMerchant = $('#qrisMerchant', modal);
   const qrisNmid = $('#qrisNmid', modal);
 
@@ -70,6 +71,14 @@
     }
     qrisQr.innerHTML = picture;
     qrisAmount.textContent = `Rp ${rupiah.format(amount)}`;
+    /* Nama program cuma teks di situs. Di dalam QR, penerima tetap nama merchant
+       asli dari payload (tag 59) — mengirim QR atas nama orang lain bukan hal
+       yang mau kita lakukan, jadi label ini tidak pernah ikut ke bank. */
+    if (qrisFor) {
+      const campaign = String(activeCampaign || '').trim();
+      qrisFor.textContent = campaign ? tr('qrisFor', { campaign }) : '';
+      qrisFor.hidden = !campaign;
+    }
     qrisMerchant.textContent = QR.merchant;
     qrisNmid.textContent = `NMID ${QR.nmid}`;
     qrisBox.hidden = false;

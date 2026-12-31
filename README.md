@@ -168,6 +168,11 @@ tag EMVCo, tag `54` (Amount) disisipkan pada urutan yang benar, lalu CRC16 di ta
 dihitung ulang. Gambarnya dibuat lokal oleh `js/vendor/qrcode-generator-1.4.4.js`
 (MIT) — tidak ada layanan pihak ketiga dan tidak ada pembayaran yang lewat server luar.
 
+Status: **aktif** sejak 31 Desember 2026. Payload yang terpasang berasal dari QRIS statis
+GoPay Merchant "UNTUK SESAMA" (NMID `ID1026655388472`, merchant `Untuk Sesama`, tag `01`
+= `11` artinya statis/bisa dipakai ulang). Nama program hanya tampil sebagai teks di situs;
+tag `59` di dalam QR tetap nama merchant asli dari acquirer, tidak pernah diubah.
+
 Cara mengaktifkan (hanya mengisi kolom di `js/site-config.js`):
 
 1. Buka QRIS statis yayasan lewat aplikasi bank / e-wallet yang biasa dipakai, pilih

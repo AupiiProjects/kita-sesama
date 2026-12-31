@@ -377,8 +377,8 @@
       'The whole thing takes under five minutes and you do not need an account. If the donation should be listed under someone else’s name or a community, type that name in the donor name field.',
     'Metode pembayaran apa yang tersedia?':
       'Which payment methods are available?',
-    'Saat ini donasi masuk melalui transfer GoPay dan dikonfirmasi manual oleh admin. Kami sedang menyelesaikan pembayaran otomatis lewat Midtrans agar QRIS, e-wallet lain, dan kartu debit bisa dipakai langsung dari formulir tanpa konfirmasi tambahan.':
-      'Right now donations arrive through a GoPay transfer and are confirmed manually by an admin. We are finishing automated payment through Midtrans so QRIS, other e-wallets, and debit cards can be used straight from the form without extra confirmation.',
+    'Saat ini donasi masuk lewat QRIS dan transfer GoPay, lalu setiap pembayaran dikonfirmasi manual oleh admin. Saat tombol donasi ditekan, QRIS tampil dengan nominal yang sudah terisi sehingga donatur tinggal memindai. Pembayaran otomatis lewat Midtrans (QRIS, e-wallet lain, dan kartu debit) masih kami siapkan agar tidak perlu konfirmasi tambahan.':
+      'Right now donations come in through QRIS and a GoPay transfer, and an admin confirms each payment by hand. When the donate button is pressed, a QRIS code appears with the amount already filled in, so the donor only has to scan it. Automated payment through Midtrans (QRIS, other e-wallets, and debit cards) is still being prepared so that no extra confirmation is needed.',
     'Nomor di luar yang tampil di situs ini tidak pernah kami gunakan. Jangan mentransfer dana ke nomor yang dikirim orang lewat pesan pribadi, meski menyebut nama kami.':
       'We never use a number other than the one shown on this site. Do not transfer funds to a number someone sends you in a private message, even if it claims to be ours.',
     'Berapa donasi minimal?':
@@ -732,6 +732,7 @@
     minAmount: ['Masukkan nominal donasi minimal Rp 1.000.', 'Please enter a donation of at least Rp 1,000.'],
     payNoteManual: ['Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.', 'Pay manually via GoPay, then confirm through WhatsApp.'],
     payNoteQris: ['Pembayaran QRIS dengan nominal terisi otomatis, lalu konfirmasi lewat WhatsApp.', 'Pay with QRIS at an amount filled in for you, then confirm through WhatsApp.'],
+    qrisFor: ['untuk {campaign}', 'for {campaign}'],
     payNoteBoth: ['Bayar online lewat QRIS, e-wallet, virtual account, atau kartu — atau transfer GoPay lalu konfirmasi WhatsApp.', 'Pay online with QRIS, e-wallet, virtual account, or card — or transfer via GoPay and confirm on WhatsApp.'],
     snapPay: ['Bayar sekarang (QRIS / e-wallet / VA / kartu)', 'Pay now (QRIS / e-wallet / VA / card)'],
     snapPaying: ['Membuka pembayaran…', 'Opening payment…'],
