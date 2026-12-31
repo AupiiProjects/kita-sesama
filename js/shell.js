@@ -40,7 +40,7 @@
   const MENU = [
     { group: 'Hubungi', items: [
       { href: 'https://wa.me/6287720546507', label: 'WhatsApp: +62 877 2054 6507', icon: 'sh-wa', ext: true },
-      { href: 'mailto:aupii.projects@gmail.com', label: 'Email kami', icon: 'sh-mail' },
+      { href: 'mailto:hello@kita-sesama.com', label: 'Email kami', icon: 'sh-mail' },
     ] },
   ];
 

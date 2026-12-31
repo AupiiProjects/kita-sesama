@@ -1,0 +1,22 @@
+# Isi folder ini yang dikirim ke Vercel. Semua baris di bawah sengaja TIDAK
+# di-deploy karena isinya dibaca browser atau dipakai alat lain, bukan halaman situs.
+# Tanpa file ini, Vercel melayani seluruh isi repo sebagai file statis, jadi
+# /supabase/schema.sql dan /functions/routes.mjs bisa diunduh siapa pun.
+
+# Rancangan tabel + kebijakan RLS (menunjukkan cara dashboard dijaga).
+supabase/
+
+# Sumber backend untuk salinan Qoder Sites. Vercel memakai api/, bukan functions/.
+functions/
+
+# Skrip lokal dan hasil build lokal.
+sync-dist.sh
+dist/
+node_modules/
+
+# Catatan pengembang.
+README.md
+AGENTS.md
+docs/
+*.md
+!security.txt
