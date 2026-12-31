@@ -181,14 +181,18 @@
   /* Set kedua hanya hiasan untuk jalur berjalan, jadi tautannya tidak bisa
      difokuskan lagi supaya pembaca layar dan tab tidak mendengarnya dua kali. */
   const partnerMarkup = (item, cloned) => {
+    const name = DK.escapeHtml(item.name || 'Mitra');
+    /* Nama tidak ditampilkan lagi, jadi alt yang membawanya supaya pembaca
+       layar tetap bisa menyebut logonya. */
     const mark = item.image_url
-      ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
-      : `<span class="m-partner-mark">${initials(item.name)}</span>`;
-    const inner = `${mark}<span>${DK.escapeHtml(item.name || 'Mitra')}</span>`;
+      ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${name}" loading="lazy">`
+      : `<span class="m-partner-mark" aria-hidden="true">${initials(item.name)}</span>`;
+    /* Tanpa foto, inisial bukan teks yang bermakna: label dipasang di wadahnya. */
+    const label = item.image_url ? '' : ` aria-label="${name}"`;
     const skip = cloned ? ' tabindex="-1"' : '';
     return /^https:\/\/[^\s"'<>]+$/i.test(item.website || '')
-      ? `<a class="m-partner" href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow"${skip}>${inner}</a>`
-      : `<span class="m-partner">${inner}</span>`;
+      ? `<a class="m-partner"${label} href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow"${skip} title="${name}">${mark}</a>`
+      : `<span class="m-partner"${label} title="${name}">${mark}</span>`;
   };
 
   const PARTNER_SPEED = 26; // piksel per detik, sengaja pelan supaya terasa halus
@@ -204,7 +208,7 @@
       || document.documentElement.clientWidth - 44 || 402;
     /* Kalau section-nya masih tersembunyi saat diukur, semua lebar bernilai 0.
        Perkiraan konservatif dipakai supaya kecepatannya tidak melompat. */
-    const estimate = mitras.length * 135;
+    const estimate = mitras.length * 68; // ubin 58px + jarak 10px
     const realSet = setWidth || estimate;
     /* Satu set harus lebih lebar dari jendela tampil, kalau tidak ada celah
        kosong saat animasi menyambung. */
