@@ -77,13 +77,16 @@
       </details>`;
   };
 
+  /* Satu baris per donasi: inisial, nama, tanggal, nominal. Nama program
+     sengaja tidak ditampilkan lagi — halaman ini sudah dikelompokkan per
+     program di daftar atas, jadi tautannya hanya menambah tinggi baris. */
   const donationMarkup = (item) => `
-    <li class="recap-row">
+    <li class="recap-row is-compact">
       <span class="recap-badge" aria-hidden="true">${DK.escapeHtml(initial(item.donor_name))}</span>
       <div class="recap-main">
         <strong>${DK.escapeHtml(item.donor_name || '')}</strong>
-        <span><a href="${programUrl(item.campaign_slug)}">${DK.escapeHtml(item.campaign_title || '')}</a> &middot; ${DK.escapeHtml(formatDate(item.donated_at))}</span>
       </div>
+      <span class="recap-date">${DK.escapeHtml(formatDate(item.donated_at))}</span>
       <span class="recap-amount">${DK.escapeHtml(DK.formatRupiah(item.amount))}</span>
     </li>`;
 

@@ -1487,6 +1487,9 @@ body.modal-open { overflow: hidden; }
 .recap-main a:hover { text-decoration: underline; }
 .recap-badge .icon { width: 16px; height: 16px; }
 .recap-amount { flex: none; font-weight: 800; font-size: .86rem; color: var(--ink-900); }
+.recap-row.is-compact { padding: 8px 0; }
+.recap-row.is-compact .recap-badge { width: 28px; height: 28px; font-size: .72rem; }
+.recap-date { flex: none; font-size: .74rem; color: var(--ink-500); white-space: nowrap; }
 .recap-payout { border-bottom: 1px dashed var(--line); }
 .recap-payout:last-child { border-bottom: 0; }
 .recap-payout summary { list-style: none; cursor: pointer; }

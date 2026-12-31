@@ -1217,6 +1217,9 @@ body.app-mobile .report-note { margin-top: 16px; padding: 14px; font-size: .78re
 
 body.app-mobile .recap-grid { gap: 12px; margin-top: 4px; }
 body.app-mobile .recap-row { gap: 10px; }
+body.app-mobile .recap-row.is-compact { gap: 9px; padding: 7px 0; }
+body.app-mobile .recap-row.is-compact .recap-badge { width: 26px; height: 26px; font-size: .68rem; }
+body.app-mobile .recap-date { font-size: .68rem; }
 body.app-mobile .recap-amount { font-size: .76rem; }
 body.app-mobile .recap-empty { font-size: .74rem; }
 body.app-mobile .recap-payout .recap-row { padding: 9px 0; }

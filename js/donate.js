@@ -250,12 +250,11 @@
     modalCampaign.textContent = activeCampaign;
     resetForm();
     if (presetAmount >= 1000) {
+      customInput.value = String(presetAmount);
       const match = amountButtons.find((btn) => Number(btn.dataset.amount) === presetAmount);
       if (match) {
         match.classList.add('is-selected');
         selectedAmount = presetAmount;
-      } else {
-        customInput.value = String(presetAmount);
       }
     }
     modal.classList.add('is-open');
@@ -310,7 +309,9 @@
     clearAmountSelection();
     btn.classList.add('is-selected');
     selectedAmount = Number(btn.dataset.amount);
-    customInput.value = '';
+    /* Kotak nominal ikut terisi supaya donatur melihat angka yang sama
+       di dua tempat. Kalau kotaknya dia ubah sendiri, seleksi lepas. */
+    customInput.value = String(selectedAmount);
     errorBox.hidden = true;
   }));
 
