@@ -578,6 +578,99 @@ body.app-mobile .nav-toggle { display: none; }
 .m-cta p { font-size: .8rem; color: var(--ink-700); }
 .m-cta .btn { width: 100%; }
 
+/* ---------- Halaman Tentang ---------- */
+
+.a-hero {
+  padding: 26px 18px 30px;
+  background: linear-gradient(180deg, #E9F2FF 0%, #F6FAFF 100%);
+}
+.a-hero h1 {
+  font-size: 1.68rem;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -.03em;
+  color: var(--ink-900);
+}
+.a-hero h1 em { font-style: normal; color: var(--blue-600); }
+.a-hero p {
+  margin-top: 12px;
+  font-size: .86rem;
+  line-height: 1.65;
+  color: var(--ink-500);
+}
+.a-hero-actions { display: grid; gap: 12px; margin-top: 18px; }
+.a-hero-actions .btn { width: 100%; }
+
+/* Kepala bagian di halaman Tentang lebih besar dari beranda, sesuai contoh. */
+body.about-page .m-section-head h2 { font-size: 1.32rem; margin-bottom: 2px; }
+body.about-page .m-section { padding-top: 22px; }
+
+.a-prose { display: grid; gap: 12px; }
+.a-prose p { font-size: .9rem; line-height: 1.7; color: var(--ink-500); }
+
+.a-steps, .a-records { display: grid; gap: 12px; }
+.a-step, .a-record {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+.a-step h3, .a-record h3 {
+  font-size: .95rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--blue-700);
+}
+.a-step p, .a-record p {
+  margin-top: 5px;
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--ink-500);
+}
+
+/* Daftar prinsip: tanpa ikon, dipisah garis tipis seperti contoh. */
+.a-principles { list-style: none; border-bottom: 1px solid var(--line); }
+.a-principles li { padding: 13px 0; border-top: 1px solid var(--line); }
+.a-principles li:first-child { border-top: 0; padding-top: 4px; }
+.a-principles h3 {
+  font-size: .92rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: var(--ink-900);
+}
+.a-principles p {
+  margin-top: 4px;
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--ink-500);
+}
+
+.a-legal {
+  margin-top: 14px;
+  font-size: .78rem;
+  line-height: 1.6;
+  color: var(--ink-500);
+}
+.a-legal a { color: var(--blue-700); text-decoration: underline; }
+
+.a-cta {
+  margin: 24px 14px 8px;
+  padding: 22px 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  display: grid;
+  gap: 12px;
+}
+.a-cta h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -.025em;
+  color: #fff;
+}
+.a-cta p { font-size: .88rem; line-height: 1.6; color: rgba(255, 255, 255, .88); }
+.a-cta .btn { width: 100%; }
+
 /* ---------- Suara kebaikan ---------- */
 
 .m-voices { display: grid; gap: 12px; }

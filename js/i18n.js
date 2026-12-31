@@ -307,52 +307,51 @@
     'Lihat laporan': 'View report',
 
     /* About page */
-    'Kebaikan yang tercatat, bukan sekadar janji.': 'Kindness on record, not just a promise.',
-    'DariKitaUntukSesama dikelola oleh yayasan berbadan hukum yang menghubungkan kepedulian donatur dengan kebutuhan nyata di lapangan — dengan pencatatan per program dan pelaporan yang bisa diakses siapa saja.':
-      'DariKitaUntukSesama is run by a legally established foundation connecting donor care with real needs on the ground — with per-program records and reports anyone can access.',
+    'Kebaikan hari ini,': 'Kindness today,',
+    'kehidupan yang berlanjut.': 'a life that goes on.',
+    'DariKitaUntukSesama mempertemukan kepedulian donatur dengan kebutuhan nyata di lapangan, dicatat per program dan dilaporkan secara terbuka.':
+      'DariKitaUntukSesama connects donor care with real needs on the ground, recorded per program and reported openly.',
     'Dukung program yang berjalan': 'Support running programs',
-    'Siapa kami': 'Who we are',
-    'Yayasan yang tumbuh dari kepedulian bersama': 'A foundation grown from shared care',
-    'Kami percaya perubahan besar lahir dari kebaikan kecil yang dilakukan konsisten. Karena itu kami memilih fokus pada program yang bisa diukur dan dipertanggungjawabkan: pendidikan, kesehatan, lingkungan, pangan, air bersih, dan kemanusiaan.':
-      'We believe big change grows from small kindness done consistently. That is why we focus on measurable, accountable programs: education, health, environment, food, clean water, and humanitarian aid.',
-    'Setiap program dijalankan bersama relawan lokal. Penerima manfaat diverifikasi di lapangan, dan dana dicatat per program — bukan digabung dalam satu rekening tanpa keterangan.':
-      'Every program runs with local volunteers. Beneficiaries are verified in the field, and funds are recorded per program — not pooled into one unexplained account.',
-    'Sebagai yayasan berbadan hukum, kami terikat pada tata kelola yang jelas: keputusan program, pencatatan donasi, dan pelaporan penyaluran.':
-      'As a legally established foundation, we are bound to clear governance: program decisions, donation records, and distribution reporting.',
+    'Tumbuh dari kepedulian bersama': 'Grown from shared care',
+    'Kami percaya perubahan besar lahir dari kebaikan kecil yang dilakukan konsisten. Fokus kami: pendidikan, kesehatan, lingkungan, pangan, air bersih, dan kemanusiaan.':
+      'We believe big change grows from small kindness done consistently. Our focus: education, health, environment, food, clean water, and humanitarian aid.',
+    'Bersama relawan lokal, kami ingin bantuan tidak berhenti saat disalurkan, tetapi tumbuh menjadi kemandirian.':
+      'With local volunteers, we want help to keep growing into independence rather than stopping at the moment it is delivered.',
+    'Dari peduli menjadi berlanjut': 'From caring to continuing',
+    '1. Peduli': '1. Care',
+    'Menjawab kebutuhan mendesak dengan cepat dan bermartabat.':
+      'Answering urgent needs quickly and with dignity.',
+    '2. Berdaya': '2. Empower',
+    'Membuka akses, keterampilan, dan peluang bagi penerima manfaat.':
+      'Opening access, skills, and opportunity for beneficiaries.',
+    '3. Berlanjut': '3. Sustain',
+    'Merawat dampak agar terus hidup bagi masyarakat dan bumi.':
+      'Caring for the impact so it keeps living for people and the planet.',
+    'Prinsip kami': 'Our principles',
     'Amanah': 'Accountable',
-    'Dana donatur diperlakukan sebagai titipan yang harus dipertanggungjawabkan.':
-      'Donor funds are treated as a trust that must be accounted for.',
+    'Donasi adalah titipan yang harus dipertanggungjawabkan.':
+      'A donation is a trust that must be accounted for.',
     'Terbuka': 'Transparent',
-    'Laporan penyaluran dapat diakses publik tanpa perlu mendaftar.':
-      'Distribution reports are publicly accessible without signing up.',
+    'Laporan penyaluran dapat diakses tanpa mendaftar.':
+      'Distribution reports are open to anyone without signing up.',
     'Terukur': 'Measurable',
-    'Setiap program memiliki target, progres, dan catatan penerima manfaat.':
+    'Setiap program punya target, progres, dan catatan penerima manfaat.':
       'Every program has targets, progress, and beneficiary records.',
     'Berpihak': 'Equitable',
-    'Kami mengutamakan kelompok yang paling sulit mengakses bantuan.':
-      'We prioritize groups with the hardest access to support.',
-    'Tata kelola': 'Governance',
-    'Legalitas dan akuntabilitas': 'Legal standing and accountability',
-    'Dokumen dan mekanisme yang membuat donasi Anda dapat dipertanggungjawabkan.':
-      'The documents and mechanisms that keep your donation accountable.',
-    'Badan hukum yayasan': 'Foundation legal entity',
-    'Program dikelola dalam naungan yayasan berbadan hukum, dengan pengurus dan tujuan yang tercatat resmi.':
-      'Programs are managed under a legally established foundation, with officially recorded boards and purposes.',
+    'Mengutamakan mereka yang paling sulit mengakses bantuan.':
+      'Prioritising those with the hardest access to support.',
+    'Donasi Anda, tercatat jelas': 'Your donation, clearly recorded',
     'Verifikasi & pencatatan': 'Verification & records',
-    'Donasi dicocokkan dengan bukti transfer, dicatat per program, dan diverifikasi admin sebelum disalurkan.':
-      'Donations are matched against transfer proof, recorded per program, and verified by an admin before distribution.',
+    'Donasi dicocokkan dengan bukti transfer, dicatat per program, dan diverifikasi admin.':
+      'Donations are matched against transfer proof, recorded per program, and verified by an admin.',
     'Pelaporan publik': 'Public reporting',
-    'Ringkasan dana terkumpul dan penyaluran dirangkum berkala, termasuk ketika ada dana yang belum tersalurkan.':
-      'Summary of funds raised and distributed is compiled periodically, including funds not yet disbursed.',
-    'Salinan dokumen legalitas (akta, SK, dan NPWP yayasan) dapat diminta melalui':
-      'Copies of legal documents (deed, ministerial decree, and foundation tax ID) are available on request via',
-    'untuk keperluan verifikasi donatur, mitra, atau lembaga.':
-      'for donor, partner, or institutional verification.',
-    'Penyaluran dilakukan bersama relawan lokal dan didokumentasikan.':
-      'Distribution is carried out with local volunteers and documented.',
-    'Ingin menjadi bagian dari perubahan ini?': 'Want to be part of this change?',
-    'Mulai dari Rp 10.000, atau ajak komunitas Anda berkolaborasi untuk program yang lebih besar.':
-      'Start with Rp 10,000, or invite your community to collaborate on a bigger program.',
+    'Ringkasan dana dan penyaluran dirangkum berkala, termasuk dana yang belum tersalurkan.':
+      'Funds raised and distributed are summarised regularly, including money not yet disbursed.',
+    'Salinan akta, SK, dan NPWP yayasan dapat diminta melalui':
+      'Copies of the deed, ministerial decree, and foundation tax ID are available on request via',
+    'Jadilah bagian dari perubahan yang bertahan.': 'Be part of a change that lasts.',
+    'Mulai dari Rp 10.000, atau ajak komunitas Anda berkolaborasi.':
+      'Start with Rp 10,000, or invite your community to collaborate.',
     'Kebijakan Privasi':
       'Privacy Policy',
     'Syarat & Ketentuan':
