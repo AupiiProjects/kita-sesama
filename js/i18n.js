@@ -490,7 +490,6 @@
     'Menu': 'Menu',
     'Hubungi': 'Contact',
     'Lainnya': 'More',
-    'Email kami': 'Email us',
     'Pilih bahasa': 'Choose language',
     'Cari program yang ingin kamu bantu': 'Search the program you want to support',
     'Cari program': 'Search programs',
