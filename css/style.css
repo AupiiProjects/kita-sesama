@@ -1108,13 +1108,15 @@ body.modal-open { overflow: hidden; }
   text-transform: uppercase;
   color: var(--ink-500);
 }
-.qrisbox-amount {
+/* `[data-step="success"] p` di atas lebih spesifik dari satu kelas, jadi
+   aturan warna di dalam kotak QRIS ditulis dengan dua kelas. */
+.qrisbox .qrisbox-amount {
   margin: 6px 0 4px;
   font-size: clamp(1.5rem, 5vw, 1.85rem);
   font-weight: 800;
   color: var(--ink-900);
 }
-.qrisbox-for {
+.qrisbox .qrisbox-for {
   margin: 0 0 14px;
   font-size: .85rem;
   font-weight: 700;
@@ -1139,7 +1141,7 @@ body.modal-open { overflow: hidden; }
   color: var(--ink-500);
   word-break: break-word;
 }
-.qrisbox-hint { margin: 10px 0 0; font-size: .82rem; color: var(--ink-700); }
+.qrisbox .qrisbox-hint { margin: 10px 0 0; font-size: .82rem; color: var(--ink-700); }
 
 .paybox {
   margin: 0 0 18px;
