@@ -440,50 +440,86 @@
       'This policy may be updated to reflect service or regulatory changes. Changes will be shown on this page with the latest update date.',
     'Ada pertanyaan tentang data pribadimu? Hubungi kami untuk meminta salinan, koreksi, atau penghapusan data.':
       'Questions about your personal data? Contact us to request a copy, correction, or deletion.',
-    'Ketentuan yang berlaku saat kamu menggunakan situs dan layanan donasi DariKitaUntukSesama.':
-      'Terms that apply when you use the DariKitaUntukSesama website and donation services.',
     'Ada hal yang perlu diklarifikasi sebelum berdonasi? Hubungi kami lebih dulu.':
       'Anything you need clarified before donating? Contact us first.',
     'Penerimaan ketentuan':
       'Acceptance of terms',
-    'Dengan mengakses situs dan berdonasi, kamu dianggap telah membaca serta menyetujui Syarat & Ketentuan ini bersama Kebijakan Privasi. Jika tidak setuju, mohon tidak menggunakan layanan.':
-      'By accessing the site and donating, you are deemed to have read and agreed to these Terms & Conditions together with the Privacy Policy. If you do not agree, please do not use the service.',
+    'Syarat & Ketentuan ini adalah kesepakatan antara kamu sebagai pengguna dan Yayasan DariKitaUntukSesama sebagai pengelola situs www.kita-sesama.com. Dengan membuka situs, berdonasi, atau mengisi data, kamu dianggap sudah membaca dan menyetujuinya bersama Kebijakan Privasi.':
+      'These Terms & Conditions are an agreement between you as a user and Yayasan DariKitaUntukSesama as the operator of www.kita-sesama.com. By opening the site, donating, or submitting data, you are deemed to have read and accepted them together with the Privacy Policy.',
+    'Jika ada bagian yang tidak kamu setujui, jangan lanjutkan transaksi dan hubungi kami lewat email. Menanyakan isi ketentuan tidak berarti kamu menyetujuinya, dan kami senang menjelaskannya lebih dulu.':
+      'If you disagree with any part, do not proceed with a transaction and email us instead. Asking about a clause does not mean you accept it, and we are happy to explain first.',
+    'Definisi singkat':
+      'Short definitions',
+    'Agar tidak ada istilah yang ambigu, berikut arti kata yang dipakai berulang di halaman ini dan di halaman laporan.':
+      'So that no term is ambiguous, here are the words used repeatedly on this page and on the reports page.',
+    'Donatur: orang atau badan yang menyerahkan dana melalui situs.':
+      'Donor: a person or entity that gives funds through the site.',
+    'Program: kegiatan penggalangan dana yang punya tujuan, target, jangka waktu, dan penerima manfaat yang jelas.':
+      'Program: a fundraising activity with a clear purpose, target, timeframe, and beneficiaries.',
+    'Penyaluran: penyerahan dana yang terkumpul kepada penerima manfaat atau mitra pelaksana.':
+      'Distribution: handing the collected funds over to beneficiaries or implementing partners.',
+    'Laporan: catatan publik berisi penggunaan dana, dokumentasi, dan tanggal penyaluran.':
+      'Report: a public record of how funds were used, with documentation and distribution dates.',
+    'Data pribadi: keterangan tentang dirimu yang kamu isi saat berdonasi, seperti nama, kontak, dan nominal.':
+      'Personal data: the information you fill in when donating, such as name, contact, and amount.',
     'Sifat donasi':
       'Nature of donations',
-    'Donasi merupakan pemberian sukarela untuk mendukung program yayasan dan tidak dapat ditukar dengan barang atau imbalan. Donatur tidak memperoleh kepemilikan atas aset program.':
-      'Donations are voluntary contributions supporting the foundation’s programs and cannot be exchanged for goods or rewards. Donors do not acquire ownership of program assets.',
+    'Donasi bersifat sukarela dan menjadi hak yayasan untuk dikelola sesuai program yang kamu pilih. Donasi bukan pembelian, bukan simpanan, dan bukan investasi — tidak ada barang, bunga, atau bagi hasil yang kamu terima sebagai imbalan.':
+      'A donation is voluntary and becomes the foundation’s to manage according to the program you chose. It is not a purchase, a deposit, or an investment — you receive no goods, interest, or profit share in return.',
+    'Donatur tidak memperoleh kepemilikan atas aset program. Nama dan nominal donasi ditampilkan di halaman laporan sebagai bentuk keterbukaan, kecuali kamu meminta ditulis sebagai anonim.':
+      'Donors gain no ownership of program assets. Names and amounts appear on the reports page as a form of openness, unless you ask to be listed anonymously.',
     'Pembayaran dan verifikasi':
       'Payment and verification',
-    'Pembayaran dilakukan manual melalui GoPay ke nomor resmi yang tertera di situs, lalu dikonfirmasi melalui WhatsApp. Donasi dicatat setelah admin memverifikasi bukti transfer. Jangan mengirim dana ke nomor atau rekening lain yang mengatasnamakan kami.':
-      'Payments are made manually via GoPay to the official number shown on the site, then confirmed via WhatsApp. A donation is recorded after an admin verifies the transfer proof. Do not send funds to any other number or account using our name.',
+    'Saat ini pembayaran dilakukan manual: transfer ke GoPay resmi yang tertera di situs, lalu dikonfirmasi melalui WhatsApp. Donasi baru tercatat setelah admin mencocokkan bukti transfer dengan data yang kamu kirim.':
+      'Payments are currently made manually: transfer to the official GoPay number shown on the site, then confirm via WhatsApp. A donation is only recorded once an admin matches the proof of transfer with the data you sent.',
+    'Setelah pembayaran otomatis aktif, transaksi kartu dan QRIS diproses di halaman pembayaran penyedia pembayaran dan tercatat tanpa konfirmasi manual. Nomor rekening, QRIS, atau tautan di luar yang tertera di situs ini bukan bagian dari layanan kami.':
+      'Once automatic payment is live, card and QRIS transactions are processed on the payment provider’s page and recorded without manual confirmation. Any account number, QRIS, or link other than the ones shown here is not part of our service.',
     'Nominal dan target program':
       'Amounts and program targets',
-    'Jika dana terkumpul melebihi target, kelebihan dana dapat dialihkan ke program sejenis atau kebutuhan mendesak lain, dan pengalihan tersebut dijelaskan dalam laporan.':
-      'If funds raised exceed the target, the surplus may be redirected to a similar program or other urgent needs, and the redirection is explained in the report.',
+    'Target dana pada setiap program adalah perkiraan kebutuhan di lapangan, bukan janji jumlah penerima manfaat. Donasi dengan nominal berapa pun masuk ke pos program yang sama dan diperlakukan sama.':
+      'A program’s funding target is an estimate of field needs, not a promise about the number of beneficiaries. Donations of any amount go into the same program budget and are treated the same way.',
+    'Jika dana terkumpul melebihi target, kelebihannya dialihkan ke program sejenis atau kebutuhan mendesak lain. Pengalihan itu selalu kami tulis di laporan supaya publik bisa memeriksa.':
+      'If funds exceed the target, the surplus is redirected to a similar program or another urgent need. We always note the redirection in the report so the public can check it.',
     'Pengembalian dana':
       'Refunds',
-    'Permintaan pengembalian dana dapat diajukan sebelum dana disalurkan atau apabila terjadi kesalahan transfer. Dana yang sudah diterima penerima manfaat tidak dapat ditarik kembali.':
-      'Refund requests may be submitted before funds are distributed or in case of a transfer error. Funds already received by beneficiaries cannot be reclaimed.',
+    'Kamu dapat meminta pengembalian dana selama dana belum disalurkan, atau bila terjadi kesalahan transfer seperti nominal dan tujuan yang tidak sesuai.':
+      'You may request a refund while the funds have not been distributed, or if a transfer error occurred, such as a wrong amount or destination.',
+    'Ajukan lewat email hello@kita-sesama.com atau WhatsApp resmi dengan melampirkan bukti transfer dan nama donatur.':
+      'Submit the request by email to hello@kita-sesama.com or via the official WhatsApp, attaching the proof of transfer and the donor’s name.',
+    'Dana yang sudah sampai ke penerima manfaat tidak dapat ditarik kembali.':
+      'Funds already received by beneficiaries cannot be reclaimed.',
+    'Pengembalian dikirim ke sumber dana asal, dan perkembangannya kami kabari sampai tuntas.':
+      'Refunds go back to the original funding source, and we keep you updated until it is settled.',
     'Penyaluran dan pelaporan':
       'Distribution and reporting',
-    'Penyaluran dilakukan bersama relawan atau mitra lokal, dicatat bersama narasi dan dokumentasi foto atau PDF, lalu dipublikasikan di halaman program dan halaman Laporan & Transparansi.':
-      'Distribution is carried out with local volunteers or partners, recorded with a narrative and photo or PDF documentation, then published on the program page and the Reports & Transparency page.',
+    'Penyaluran dilakukan bersama relawan atau mitra lokal, didokumentasikan lewat foto dan catatan pengeluaran, lalu dipublikasikan di halaman program dan halaman Laporan.':
+      'Distribution is carried out with volunteers or local partners, documented with photos and expense records, then published on the program page and the Reports page.',
+    'Program yang masih berjalan ditandai jelas agar pembaca tahu datanya belum final. Kami tidak menerbitkan angka penyaluran yang belum ada bukti penerimaannya.':
+      'Ongoing programs are clearly marked so readers know the data is not final. We never publish distribution figures without proof of receipt.',
     'Konten dan kekayaan intelektual':
       'Content and intellectual property',
-    'Nama, logo, teks, dan foto di situs ini milik DariKitaUntukSesama atau pihak yang memberi izin. Konten tidak boleh dipakai ulang untuk tujuan komersial tanpa izin tertulis.':
-      'The name, logo, text, and photos on this site belong to DariKitaUntukSesama or the parties who granted permission. Content may not be reused for commercial purposes without written permission.',
+    'Nama, logo, teks, dan foto di situs ini milik DariKitaUntukSesama atau pihak yang sudah memberi izin pakai. Foto penerima manfaat kami tayangkan atas persetujuan, dan bisa kami turunkan bila yang bersangkutan memintanya.':
+      'The name, logo, text, and photos on this site belong to DariKitaUntukSesama or parties who granted permission. Beneficiary photos are published with consent and can be taken down on request.',
+    'Kamu boleh membagikan tautan program selama menyebut sumbernya. Penggunaan ulang untuk komersial, untuk penggalangan dana pihak lain, atau dengan mengubah konteks foto membutuhkan izin tertulis.':
+      'You may share program links as long as you credit the source. Reuse for commercial purposes, for another party’s fundraising, or with altered photo context requires written permission.',
     'Situs resmi dan penipuan':
       'Official site and fraud',
-    'Situs resmi hanya www.kita-sesama.com. Waspadai pihak yang mengatasnamakan yayasan melalui tautan, nomor, atau rekening lain, dan laporkan ke hello@kita-sesama.com.':
-      'The official site is only www.kita-sesama.com. Be wary of parties using the foundation’s name through other links, numbers, or accounts, and report them to hello@kita-sesama.com.',
+    'Situs resmi kami hanya www.kita-sesama.com. Kami tidak pernah meminta kata sandi, kode OTP, atau biaya administrasi, dan tidak menghubungi donatur dari nomor di luar yang tertera di situs.':
+      'Our only official site is www.kita-sesama.com. We never ask for passwords, OTP codes, or admin fees, and we do not contact donors from numbers other than those listed on the site.',
+    'Kalau kamu menemukan tautan, nomor, atau rekening lain yang mengatasnamakan kami, laporkan ke hello@kita-sesama.com supaya bisa kami periksa dan umumkan ke publik.':
+      'If you find another link, number, or account using our name, report it to hello@kita-sesama.com so we can check it and warn the public.',
     'Batasan tanggung jawab':
       'Limitation of liability',
-    'Situs disediakan apa adanya. Kami berupaya menjaga ketersediaan dan keakuratan catatan, tetapi tidak bertanggung jawab atas gangguan teknis atau kerugian yang timbul di luar kendali kami.':
-      'The site is provided as is. We strive to keep records available and accurate, but are not liable for technical disruptions or losses beyond our control.',
+    'Situs disediakan apa adanya. Kami menjaga ketersediaan dan keakuratan catatan semampu kami, tetapi tidak bertanggung jawab atas gangguan teknis, kegagalan layanan penyedia pembayaran, atau kerugian yang berada di luar kendali kami.':
+      'The site is provided as is. We do our best to keep records available and accurate, but are not liable for technical disruptions, payment-provider outages, or losses beyond our control.',
+    'Kami bukan bank, lembaga investasi, maupun penasihat keuangan. Semua informasi di situs bertujuan menjelaskan program, bukan rekomendasi finansial atau hukum.':
+      'We are not a bank, an investment institution, or a financial adviser. Everything on the site exists to explain the programs, not to give financial or legal advice.',
     'Perubahan ketentuan':
       'Changes to terms',
-    'Ketentuan ini dapat diperbarui dan berlaku sejak ditampilkan di halaman ini. Versi terbaru selalu tersedia di halaman Syarat & Ketentuan.':
-      'These terms may be updated and take effect once shown on this page. The latest version is always available on the Terms & Conditions page.',
+    'Ketentuan ini dapat diperbarui mengikuti kebutuhan program, metode pembayaran, dan peraturan yang berlaku, termasuk aturan perlindungan data pribadi dan aturan yayasan. Versi ini berlaku sejak Desember 2026.':
+      'These terms may be updated to follow program needs, payment methods, and applicable regulations, including personal data protection and foundation rules. This version applies from December 2026.',
+    'Perubahan berlaku sejak ditampilkan di halaman ini. Donasi yang sudah masuk tetap mengikuti ketentuan yang berlaku pada saat transaksi dilakukan.':
+      'Changes take effect once shown on this page. Donations already made remain under the terms in force at the time of the transaction.',
 
     /* App shell: bilah bawah, sheet menu, pencarian */
     'Cerita': 'Story',

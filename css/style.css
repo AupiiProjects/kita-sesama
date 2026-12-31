@@ -1665,7 +1665,8 @@ body.modal-open { overflow: hidden; }
 .doc-card h2 { font-size: 1.2rem; margin-bottom: 8px; color: var(--ink-900); }
 .doc-card p { font-size: .92rem; color: var(--ink-700); }
 .doc-card p + p { margin-top: 10px; }
-.doc-card ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem; color: var(--ink-700); }
+.doc-card ul { margin: 10px 0 0; padding-left: 20px; display: block; list-style: disc; font-size: .92rem; color: var(--ink-700); }
+.doc-card li + li { margin-top: 6px; }
 .doc-card a { color: var(--blue-700); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .doc-updated {
   display: inline-flex;
