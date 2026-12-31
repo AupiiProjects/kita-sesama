@@ -29,6 +29,186 @@
   const isEn = () => Boolean(window.DKI18n && window.DKI18n.lang === 'en');
   const tr = (key) => (window.DKI18n ? window.DKI18n.t(key) : key);
 
+  /* Bayar online lewat Midtrans Snap. Yang boleh ada di browser cuma Client Key
+     (identitas tampilan); pembuatan token dan pemeriksaan status dilakukan
+     api/midtrans/charge.js dan api/midtrans/status.js di server. Selama
+     midtransClientKey masih kosong, blok ini tidak pernah tampil dan situs
+     berperilaku persis seperti sebelumnya: GoPay + konfirmasi WhatsApp. */
+  const CFG = window.DKS_CONFIG || {};
+  const clientKey = String(CFG.midtransClientKey || '').trim();
+  const snapSandbox = clientKey.startsWith('SB-Mid-client-');
+  const SNAP_SRC = (snapSandbox ? 'https://app.sandbox.midtrans.com' : 'https://app.midtrans.com') + '/snap/snap.js';
+  const SNAP_MIN = 10000; // kanal Midtrans menolak nominal di bawah ini
+  const payOnline = $('#payOnline', modal);
+  const snapBtn = $('#snapPayBtn', modal);
+  const snapNote = $('#snapNote', modal);
+  const snapStatus = $('#snapStatus', modal);
+  const formPayNote = $('#formPayNote');
+  const manualEls = [$('.paybox', modal), confirmWa].filter(Boolean);
+
+  let snapAmount = 0;
+  let snapSlug = '';
+  let snapBusy = false;
+  let campaignCache = null;
+  let snapLoading = null;
+
+  const setManualVisible = (visible) => {
+    manualEls.forEach((el) => el.classList.toggle('pay-hidden', !visible));
+  };
+
+  /* Saat jalur online tampil, tombol WhatsApp turun jadi opsi kedua supaya
+     donatur tidak melihat dua tombol besar yang sama-sama memanggil. */
+  const setOnlineVisible = (visible) => {
+    if (!payOnline) return;
+    payOnline.hidden = !visible;
+    confirmWa.classList.toggle('btn-outline', Boolean(visible));
+    confirmWa.classList.toggle('btn-accent', !visible);
+  };
+
+  const setStatus = (kind, text) => {
+    if (!snapStatus) return;
+    if (!text) {
+      snapStatus.hidden = true;
+      snapStatus.textContent = '';
+      snapStatus.className = 'pay-status';
+      return;
+    }
+    snapStatus.hidden = false;
+    snapStatus.textContent = text;
+    snapStatus.className = `pay-status is-${kind}`;
+  };
+
+  const setSnapLabel = (busy) => {
+    if (!snapBtn) return;
+    snapBtn.disabled = busy;
+    snapBtn.textContent = busy ? tr('snapPaying') : tr('snapPay');
+  };
+
+  const campaignList = async () => {
+    if (campaignCache) return campaignCache;
+    try {
+      const res = await window.DK.request('/api/campaigns');
+      campaignCache = (res.items || []).filter((item) => item && item.slug);
+    } catch {
+      campaignCache = [];
+    }
+    return campaignCache;
+  };
+
+  async function resolveSlug() {
+    const fromUrl = String(new URLSearchParams(window.location.search).get('slug') || '').trim().slice(0, 120);
+    if (fromUrl) return fromUrl;
+    const list = await campaignList();
+    if (!list.length) return '';
+    const wanted = String(activeCampaign || '').trim().toLowerCase();
+    const hit = list.find((item) => String(item.title || '').trim().toLowerCase() === wanted);
+    const picked = hit || list[0];
+    if (!hit && modalCampaign && picked.title) modalCampaign.textContent = picked.title;
+    return String(picked.slug || '');
+  }
+
+  const loadSnap = () => {
+    if (window.snap) return Promise.resolve(true);
+    if (snapLoading) return snapLoading;
+    snapLoading = new Promise((resolve) => {
+      const el = document.createElement('script');
+      el.src = SNAP_SRC;
+      el.async = true;
+      el.onload = () => resolve(Boolean(window.snap));
+      el.onerror = () => {
+        snapLoading = null;
+        resolve(false);
+      };
+      document.head.appendChild(el);
+    });
+    return snapLoading;
+  };
+
+  /* Webhook yang menilai lunas, bukan browser. Halaman cuma menanyakan
+     statusnya beberapa kali supaya donatur melihat kepastian. */
+  async function waitSettled(orderId) {
+    for (let round = 0; round < 8; round += 1) {
+      try {
+        const res = await fetch(`/api/midtrans/status?order=${encodeURIComponent(orderId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.paid) return true;
+          if (['expire', 'cancel', 'deny', 'failure', 'amount_mismatch'].includes(data.status)) return false;
+        }
+      } catch {
+        /* server belum sempat mencatat, coba lagi */
+      }
+      await new Promise((done) => window.setTimeout(done, 3000));
+    }
+    return false;
+  }
+
+  /* Setelah popup selesai, tombol dikunci supaya donatur tidak membuat order
+     kedua untuk nominal yang sama. */
+  const setSnapDone = () => {
+    snapBusy = true;
+    if (snapBtn) {
+      snapBtn.disabled = true;
+      snapBtn.textContent = tr('snapDone');
+    }
+    if (snapNote) snapNote.hidden = true;
+  };
+
+  async function finishPayment(orderId) {
+    setSnapDone();
+    setStatus('wait', tr('snapChecking'));
+    const settled = await waitSettled(orderId);
+    setManualVisible(settled);
+    setStatus(settled ? 'ok' : 'wait', settled ? tr('snapPaid') : tr('snapPending'));
+    if (settled && window.DKTrack) {
+      window.DKTrack('donation_completed', { campaign: activeCampaign, value: snapAmount, currency: 'IDR' });
+    }
+  }
+
+  async function startSnap() {
+    if (snapBusy) return;
+    if (!snapSlug || snapAmount < SNAP_MIN) {
+      setStatus('warn', tr('snapNoChannel'));
+      return;
+    }
+    snapBusy = true;
+    setSnapLabel(true);
+    setStatus('', '');
+    try {
+      const res = await fetch('/api/midtrans/charge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: snapAmount,
+          campaign_slug: snapSlug,
+          donor_name: nameInput.value.trim(),
+          note: messageInput.value.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) {
+        setStatus('warn', data.error === 'invalid_amount' ? tr('minAmount') : tr('snapFailed'));
+        return;
+      }
+      const ok = await loadSnap();
+      if (!ok || !window.snap) {
+        setStatus('warn', tr('snapFailed'));
+        return;
+      }
+      window.snap.pay(data.token, {
+        onSuccess: () => { finishPayment(data.order_id); },
+        onPending: () => { setStatus('wait', tr('snapPending')); },
+        onError: () => { setStatus('warn', tr('snapFailed')); },
+        onClose: () => { setStatus('', ''); },
+      });
+    } catch {
+      setStatus('warn', tr('snapFailed'));
+    } finally {
+      snapBusy = false;
+      setSnapLabel(false);
+    }
+  }
+
   let selectedAmount = 0;
   let activeCampaign = 'Program pilihan';
   let lastFocused = null;
@@ -51,6 +231,15 @@
     successStep.classList.add('is-hidden');
     copyGopay.textContent = tr('copyGopay');
     copyGopay.classList.remove('is-copied');
+    snapAmount = 0;
+    snapSlug = '';
+    snapBusy = false;
+    if (snapNote) snapNote.hidden = false;
+    setOnlineVisible(false);
+    if (snapBtn) setSnapLabel(false);
+    setStatus('', '');
+    setManualVisible(true);
+    if (formPayNote) formPayNote.textContent = tr(clientKey ? 'payNoteBoth' : 'payNoteManual');
     modalPanel.scrollTop = 0;
   };
 
@@ -130,7 +319,7 @@
     errorBox.hidden = true;
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const customValue = Math.floor(Number(customInput.value));
     const amount = selectedAmount || customValue;
@@ -141,21 +330,37 @@
       return;
     }
 
+    snapAmount = amount;
+    snapSlug = '';
+    setManualVisible(true);
+    setStatus('', '');
+    if (snapBtn) setSnapLabel(false);
+    setOnlineVisible(false);
+    if (clientKey && amount >= SNAP_MIN) {
+      try {
+        snapSlug = await resolveSlug();
+      } catch {
+        snapSlug = '';
+      }
+      setOnlineVisible(Boolean(snapSlug));
+    }
+    const online = Boolean(snapSlug);
+
     const name = nameInput.value.trim();
     const message = messageInput.value.trim();
-    if (isEn()) {
-      const donor = name ? ` on behalf of <strong>${escapeHtml(name)}</strong>` : '';
-      successText.innerHTML =
-        `A donation of <strong>Rp ${rupiah.format(amount)}</strong> for ` +
-        `<strong>${escapeHtml(activeCampaign)}</strong>${donor} is ready to process. ` +
-        'Please transfer the exact amount, then send your proof via WhatsApp.';
-    } else {
-      const donor = name ? ` a.n. <strong>${escapeHtml(name)}</strong>` : '';
-      successText.innerHTML =
-        `Donasi <strong>Rp ${rupiah.format(amount)}</strong> untuk ` +
-        `<strong>${escapeHtml(activeCampaign)}</strong>${donor} siap diproses. ` +
-        'Silakan transfer sesuai nominal, lalu kirim bukti melalui WhatsApp.';
-    }
+    const donor = name
+      ? (isEn() ? ` on behalf of <strong>${escapeHtml(name)}</strong>` : ` a.n. <strong>${escapeHtml(name)}</strong>`)
+      : '';
+    const lead = isEn()
+      ? `A donation of <strong>Rp ${rupiah.format(amount)}</strong> for <strong>${escapeHtml(activeCampaign)}</strong>${donor} `
+      : `Donasi <strong>Rp ${rupiah.format(amount)}</strong> untuk <strong>${escapeHtml(activeCampaign)}</strong>${donor} `;
+    successText.innerHTML = online
+      ? lead + (isEn()
+        ? 'is ready. Pay below with QRIS, e-wallet, virtual account, or card.'
+        : 'siap dibayar. Selesaikan di bawah lewat QRIS, e-wallet, virtual account, atau kartu.')
+      : lead + (isEn()
+        ? 'is ready to process. Please transfer the exact amount, then send your proof via WhatsApp.'
+        : 'siap diproses. Silakan transfer sesuai nominal, lalu kirim bukti melalui WhatsApp.');
 
     const blessing = message
       ? (isEn() ? `\nMy message or prayer: ${message}` : `\nPesan atau doa: ${message}`)
@@ -207,5 +412,12 @@
 
   document.addEventListener('dks:langchange', () => {
     if (!copyGopay.classList.contains('is-copied')) copyGopay.textContent = tr('copyGopay');
+    if (snapBtn && !snapBtn.disabled) snapBtn.textContent = tr('snapPay');
+    if (snapNote) snapNote.textContent = tr('snapNote');
+    if (formPayNote) formPayNote.textContent = tr(clientKey ? 'payNoteBoth' : 'payNoteManual');
   });
+
+  if (snapBtn) snapBtn.addEventListener('click', startSnap);
+  if (snapNote) snapNote.textContent = tr('snapNote');
+  if (formPayNote) formPayNote.textContent = tr(clientKey ? 'payNoteBoth' : 'payNoteManual');
 })();

@@ -145,5 +145,68 @@
 
   loadCampaigns();
 
-  document.addEventListener('dks:langchange', loadCampaigns);
+  /* ---------- Suara kebaikan + mitra (di bawah tombol Donasi Sekarang) ---------- */
+
+  const voicesSection = $('#voicesSection');
+  const voicesHead = $('#voicesHead');
+  const voiceList = $('#voiceList');
+  const partnerStrip = $('#partnerStrip');
+  const partnerRow = $('#partnerRow');
+  const VOICE_LIMIT = 3;
+  const PARTNER_LIMIT = 8;
+
+  const initials = (name) => DK.escapeHtml(
+    String(name || '?').trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '?',
+  );
+
+  const voiceMarkup = (item) => {
+    const avatar = item.image_url
+      ? `<img class="m-voice-avatar" src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
+      : `<span class="m-voice-mark">${initials(item.name)}</span>`;
+    return `
+      <figure class="m-voice">
+        <blockquote>${DK.escapeHtml(item.quote || '')}</blockquote>
+        <figcaption>
+          ${avatar}
+          <span class="m-voice-who">
+            <strong>${DK.escapeHtml(item.name || 'Sahabat Kita')}</strong>
+            ${item.role ? `<span>${DK.escapeHtml(item.role)}</span>` : ''}
+          </span>
+        </figcaption>
+      </figure>`;
+  };
+
+  const partnerMarkup = (item) => {
+    const mark = item.image_url
+      ? `<img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
+      : `<span class="m-partner-mark">${initials(item.name)}</span>`;
+    const inner = `${mark}<span>${DK.escapeHtml(item.name || 'Mitra')}</span>`;
+    return /^https:\/\/[^\s"'<>]+$/i.test(item.website || '')
+      ? `<a class="m-partner" href="${DK.escapeHtml(item.website)}" target="_blank" rel="noopener nofollow">${inner}</a>`
+      : `<span class="m-partner">${inner}</span>`;
+  };
+
+  const loadVoices = async () => {
+    if (!voicesSection) return;
+    const [quotes, partners] = await Promise.all([
+      DK.request('/api/testimonials').catch(() => null),
+      DK.request('/api/partners').catch(() => null),
+    ]);
+    const voices = quotes?.items || [];
+    const mitras = partners?.items || [];
+    const hasVoices = voices.length > 0;
+    voicesHead.hidden = !hasVoices;
+    voiceList.hidden = !hasVoices;
+    voiceList.innerHTML = hasVoices ? voices.slice(0, VOICE_LIMIT).map(voiceMarkup).join('') : '';
+    partnerStrip.hidden = mitras.length === 0;
+    partnerRow.innerHTML = mitras.slice(0, PARTNER_LIMIT).map(partnerMarkup).join('');
+    voicesSection.hidden = !hasVoices && mitras.length === 0;
+  };
+
+  loadVoices();
+
+  document.addEventListener('dks:langchange', () => {
+    loadCampaigns();
+    loadVoices();
+  });
 })();

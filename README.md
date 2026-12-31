@@ -18,9 +18,12 @@ css/app.css           lapisan mobile (bingkai HP, tab bawah, bottom sheet)
 css/admin.css         dashboard
 js/shell.js           bilah atas, tab bawah, menu ke bawah, pencarian, akun
 js/account.js         login Google untuk donatur (riwayat di perangkat)
-js/donate.js          formulir donasi + instruksi GoPay + konfirmasi WhatsApp
+js/donate.js          formulir donasi + instruksi GoPay + konfirmasi WhatsApp + Snap Midtrans
 js/api.js             pemanggil Supabase (PostgREST, GoTrue, Storage)
 js/i18n.js            teks Indonesia/Inggris
+api/midtrans/charge.js  fungsi server: membuat token bayar Snap (pakai Server Key)
+api/midtrans/webhook.js fungsi server: menerima kabar "sudah lunas" dari Midtrans
+api/midtrans/status.js  fungsi server: menanyakan status satu pembayaran ke halaman donasi
 supabase/schema.sql   tabel, Row Level Security, dan bucket Storage
 vercel.json           alamat bersih tanpa .html (cleanUrls)
 functions/            backend lama Qoder Sites, sudah tidak dipakai
@@ -74,6 +77,87 @@ terbuka tapi tautan menunya kosong, dan `python -m http.server` menjawab 404 unt
 
 Kalau `googleClientId` dibiarkan kosong, tombol tidak muncul tapi sisa situs tetap jalan, dan donatur bisa lanjut dengan nama manual.
 
+## Payment gateway Midtrans
+
+Tombol **Bayar sekarang (QRIS / e-wallet / VA / kartu)** muncul di langkah terakhir
+formulir donasi. Nominal minimal Rp 10.000 (batas kanal Midtrans); di bawah itu situs
+otomatis memakai jalur GoPay + WhatsApp seperti sebelumnya.
+
+**Dua kunci, dua tempat berbeda. Ini bagian yang paling penting:**
+
+| Kunci | Awalan | Ditulis di mana | Kenapa |
+| --- | --- | --- | --- |
+| Client Key | `SB-Mid-client-` / `Mid-client-` | `js/site-config.js` → `midtransClientKey` | Memang dibuat untuk browser, hanya identitas tampilan |
+| Server Key | `SB-Mid-server-` / `Mid-server-` | **Hanya** Vercel → Settings → Environment Variables → `MIDTRANS_SERVER_KEY` | Bisa membuat tagihan dan menarik dana; kalau bocor, orang lain bisa meniru tanda tangan notifikasi |
+| Service role key Supabase | `eyJ…` | **Hanya** Vercel → Environment Variables → `SUPABASE_SERVICE_ROLE_KEY` | Menembus RLS, jadi hanya boleh dipegang fungsi server |
+
+Server Key dan service role key **tidak pernah** dibaca front-end, tidak pernah masuk
+respons, dan tidak pernah di-commit. Fungsi server mengambilnya dari
+`process.env` saat dijalankan Vercel.
+
+### Menyiapkan dari nol
+
+1. Supabase → project `kyeacmmerfuucetsqstz` → **SQL Editor** → jalankan seluruh isi
+   `supabase/schema.sql` sekali lagi (aman, semuanya `if not exists`). Ini membuat tabel
+   `public.payments` dan kolom `donations.order_id`.
+2. Vercel → project `kita-sesama` → **Settings → Environment Variables** → tambahkan tiga
+   baris ini (Environment: Production + Preview, nilai diketuk langsung di layar itu,
+   jangan lewat WhatsApp/Google Docs/chat):
+   - `MIDTRANS_SERVER_KEY` = Server Key dari Midtrans Dashboard → Settings → Access Keys
+   - `SUPABASE_URL` = `https://kyeacmmerfuucetsqstz.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY` = Service role key (Settings → API → `secret` `eyJ…`)
+   Lalu **Redeploy** (Deployments → titik tiga pada deploy terakhir → Redeploy) supaya
+   variabelnya terpakai.
+3. Midtrans Dashboard → **Settings → Webhook/Integration URL** (sandbox dan produksi
+   dipisah): isi Notification URL dengan `https://www.kita-sesama.com/api/midtrans/webhook`
+   dan simpan. Midtrans akan menguji URL itu; kalau balasannya 200 berarti tersambung.
+4. Midtrans Dashboard → aktifkan kanal yang diizinkan untuk yayasan (QRIS, VA, e-wallet,
+   kartu). Situs tidak memaksa daftar kanal; yang muncul ya yang diaktifkan Midtrans.
+5. Ganti Client Key sandbox (`SB-Mid-client-...`) dengan Client Key produksi
+   (`Mid-client-...`) di `js/site-config.js` setelah akun Midtrans produksi disetujui, lalu
+   push. Environment (sandbox/produksi) ikut awalan key, tidak ada saklar terpisah yang
+   bisa tertukar.
+
+### Alur uang dan konfirmasi admin
+
+1. Donatur menekan **Bayar sekarang** → browser memanggil `/api/midtrans/charge`.
+2. Fungsi server membuat nomor order `DKS-YYYYMMDDHHMMSS-XXXXXX`, mencatatnya sebagai
+   intent di tabel `payments`, lalu meminta token Snap ke Midtrans memakai Server Key.
+   Yang balik ke browser cuma token + nomor order.
+3. Donatur membayar di popup Snap. Midtrans mengirim notifikasi ke
+   `/api/midtrans/webhook`; fungsi itu **menguji tanda tangan** MD5
+   (`order_id + status_code + gross_amount + Server Key`) dengan perbandingan
+   waktu-tetap, dan mencocokkan nominal dengan intent. Notifikasi palsu atau nominal berbeda
+   ditolak/ditandai, tidak jadi apa-apa.
+4. Webhook hanya meng-update tabel `payments`. Ia **tidak pernah** menulis ke `donations`,
+   jadi tidak ada satu pun pembayaran yang langsung tampil publik.
+5. Admin membuka dashboard → **Donasi** → kartu **Pembayaran Midtrans** → menekan
+   **Setujui**. Barulah donasi dibuat berstatus `verified`, angka program bertambah, dan
+   donatur muncul di halaman publik. **Tolak** menandai `rejected_by_admin`, **Hapus**
+   membersihkan baris sampah (baris yang sudah jadi donasi tidak bisa dihapus).
+
+### Keamanan yang sudah menempel
+
+- `payments` hanya bisa dibaca/diubah akun admin: RLS `public.is_admin()` dan tidak ada
+  grant untuk peran `anon`.
+- `donations.order_id`unik (partial index) sehingga notifikasi Midtrans yang diulang
+  berkali-kali tidak bisa menghasilkan donasi ganda.
+- Nominal divalidasi ulang di server (10.000–100.000.000), program harus berstatus
+  `published`, nama & pesan dipotong panjangnya, dan `charge` dibatasi ±6 permintaan
+  per IP per menit.
+- Token hanya dibelah di browser untuk tampilan; pembayaran dinilai lunas oleh webhook,
+  dan halaman donasi hanya menanyakan status lewat `/api/midtrans/status`.
+- `api/midtrans/*` selalu menjawab `Cache-Control: no-store` dan tidak pernah
+  menampilkan isi Server Key.
+- CSP di `index.html` dan `program.html` sudah mengizinkan `app.midtrans.com`,
+  `app.sandbox.midtrans.com`, `*.midtrans.com`, dan `pay.midtrans.com` untuk
+  `script-src`/`frame-src`. Tanpa itu popup Snap diblok browser.
+- Status transaksi ikut dibaca: `capture`/`settlement` dianggap lunas, `cancel`, `expire`,
+  `deny`, `failure`, `refund` tidak; `fraud_status = fraud` tidak dianggap lunas.
+
+Selama `midtransClientKey` kosong, tombol bayar online tidak dirender sama sekali dan situs
+berperilaku persis seperti versi GoPay + WhatsApp.
+
 ## Data
 
 Semua halaman membaca dan menulis langsung ke Supabase yang alamatnya tertulis di
@@ -86,8 +170,10 @@ kalau database kosong, beranda memang menampilkan "belum ada program".
   bukan oleh kode JavaScript, jadi kunci publishable memang aman dipublikasikan.
 - Kalau Supabase tidak terjawab, halaman menampilkan keadaan kosong atau error
   `backend_unavailable`. Angka tidak pernah diganti contoh.
-- Donasi nyata tetap lewat GoPay + konfirmasi WhatsApp (nomor ada di `js/donate.js`,
-  `index.html`, `js/shell.js`, dan `admin.html`).
+- Donasi otomatis lewat Midtrans Snap (lihat bagian **Payment gateway Midtrans**), dan
+  tetap ada jalur manual GoPay + konfirmasi WhatsApp (nomor ada di `js/donate.js`,
+  `index.html`, `js/shell.js`, dan `admin.html`). Dua-duanya baru tampil publik setelah
+  admin mengesahkan.
 - Dashboard `admin.html` login lewat Supabase Auth; pengelola terdaftar di tabel
   `public.admins`.
 - Kolom **Slug URL** di dashboard wajib diisi manual (minimal 3 karakter). Slug tidak

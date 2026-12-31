@@ -17,4 +17,11 @@ window.DKS_CONFIG = {
      https://kita-sesama.com — kalau alamat situs berubah, origin barunya harus
      ditambahkan di console juga, tidak cukup ganti di file ini. */
   googleClientId: '1075958874367-1nfiabvof0dsda36bmm6bkg8mbh0ev74.apps.googleusercontent.com',
+  /* Midtrans SNAP: isi dengan CLIENT KEY (awalan "SB-Mid-client-" untuk sandbox,
+     "Mid-client-" untuk produksi). Yang ini memang dibuat untuk browser.
+     SERVER KEY ("SB-Mid-server-...") JANGAN pernah ditulis di file ini atau file
+     front-end mana pun — simpan hanya sebagai Environment Variable di Vercel
+     dengan nama MIDTRANS_SERVER_KEY. Selama kolom ini kosong, tombol bayar online
+     tidak muncul dan donatur memakai jalur GoPay + WhatsApp seperti biasa. */
+  midtransClientKey: '',
 };

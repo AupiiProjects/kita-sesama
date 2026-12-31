@@ -1052,6 +1052,44 @@ body.modal-open { overflow: hidden; }
 [data-step="success"] h2 { margin-bottom: 0; }
 [data-step="success"] p { margin: 10px 0 24px; color: var(--ink-500); }
 
+/* Bayar online lewat Midtrans Snap */
+.pay-online { margin: 0 0 16px; }
+.pay-online[hidden] { display: none; }
+.pay-online-note {
+  margin: 10px 0 0;
+  font-size: .74rem;
+  line-height: 1.55;
+  color: var(--ink-500);
+  text-align: center;
+}
+.pay-status {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.pay-status[hidden] { display: none; }
+.pay-status.is-ok { background: #E9F7EE; border: 1px solid #BCE7CD; color: #14713F; }
+.pay-status.is-warn { background: #FFF3E6; border: 1px solid #FDD9B5; color: #9A3412; }
+.pay-status.is-wait { background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--blue-700); }
+.pay-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 2px;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+.pay-divider::before,
+.pay-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.pay-hidden { display: none !important; }
+
 .paybox {
   margin: 0 0 18px;
   padding: 20px;

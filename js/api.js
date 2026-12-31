@@ -525,6 +525,87 @@
     return inserted?.[0] || { campaign_id: campaignId, amount };
   }
 
+  /* ---------- pembayaran Midtrans (khusus admin) ---------- */
+
+  const PAYMENT_FIELDS = 'id,order_id,campaign_id,campaign_title,donor_name,note,amount,txn_status,payment_type,gross_amount,fraud_status,paid_at,donation_id,created_at';
+
+  async function listPayments() {
+    const items = await rest('payments', [
+      ['select', PAYMENT_FIELDS], ['order', 'created_at.desc'], ['limit', '200'],
+    ]) || [];
+    return { items };
+  }
+
+  async function acceptPayment(body) {
+    const orderId = clamp(body?.order_id, 120);
+    if (!orderId) fail('invalid_input', 400);
+    const rows = await rest('payments', [['select', PAYMENT_FIELDS], ['order_id', `eq.${orderId}`], ['limit', '1']]);
+    const payment = rows?.[0];
+    if (!payment) fail('not_found', 404);
+    if (payment.donation_id) return { id: payment.donation_id, already: true };
+    if (!payment.paid_at) fail('payment_not_settled', 409);
+    if (!UUID.test(String(payment.campaign_id || ''))) fail('payment_campaign_missing', 409);
+
+    const amount = num(payment.amount);
+    const donation = await rest('donations', [['select', 'id']], {
+      method: 'POST',
+      prefer: 'return=representation',
+      jsonBody: true,
+      body: {
+        campaign_id: payment.campaign_id,
+        donor_name: clamp(payment.donor_name, 120) || 'Hamba Allah',
+        amount,
+        method: 'midtrans',
+        note: clamp([payment.note, `Midtrans ${payment.payment_type || 'snap'} ${payment.order_id}`].filter(Boolean).join(' • '), 300),
+        status: 'verified',
+        donated_at: payment.paid_at,
+        order_id: payment.order_id,
+        created_at: stamp(),
+      },
+    });
+    const created = donation?.[0];
+    if (!created) fail('not_found', 500);
+
+    const campaigns = await rest('campaigns', [['select', 'id,raised_amount,donor_count'], ['id', `eq.${payment.campaign_id}`], ['limit', '1']]);
+    if (campaigns?.length) {
+      const current = campaigns[0];
+      await rest('campaigns', [['id', `eq.${payment.campaign_id}`]], {
+        method: 'PATCH',
+        jsonBody: true,
+        body: {
+          raised_amount: Number(current.raised_amount || 0) + amount,
+          donor_count: Number(current.donor_count || 0) + 1,
+          updated_at: stamp(),
+        },
+      });
+    }
+
+    await rest('payments', [['id', `eq.${payment.id}`]], {
+      method: 'PATCH',
+      jsonBody: true,
+      body: { donation_id: created.id, updated_at: stamp() },
+    });
+    return { id: created.id, accepted: true };
+  }
+
+  async function patchPayment(orderId, fields) {
+    const target = clamp(orderId, 120);
+    if (!target) fail('invalid_input', 400);
+    await rest('payments', [['order_id', `eq.${target}`]], {
+      method: 'PATCH', jsonBody: true, body: { ...fields, updated_at: stamp() },
+    });
+    return { ok: true };
+  }
+
+  async function deletePayment(orderId) {
+    const target = clamp(orderId, 120);
+    if (!target) fail('invalid_input', 400);
+    const rows = await rest('payments', [['select', 'id,donation_id'], ['order_id', `eq.${target}`], ['limit', '1']]);
+    if (rows?.[0]?.donation_id) fail('payment_already_donated', 409);
+    await rest('payments', [['order_id', `eq.${target}`]], { method: 'DELETE' });
+    return { ok: true };
+  }
+
   async function listDonors() {
     const items = await rest('donations', [['select', 'donor_name,amount,donated_at,status'], ['order', 'donated_at.desc'], ['limit', '1000']]) || [];
     const map = new Map();
@@ -856,6 +937,19 @@
 
     if (!routePath.startsWith('/api/admin/')) fail('not_found', 404);
     const admin = await currentAdmin();
+
+    /* Pembayaran Midtrans: hanya akun admin yang boleh membaca dan menyetujui.
+       Tabellya diberi RLS is_admin(), jadi queries di bawah gagal untuk anon.
+       Nominal yang lunas baru masuk donasi (dan angka publik) saat admin
+       menekan Setujui di dashboard. */
+    if (routePath === '/api/admin/payments' && method === 'GET') return await listPayments();
+    if (routePath === '/api/admin/payments' && method === 'POST') {
+      const action = String(body?.action || '').toLowerCase();
+      if (action === 'accept') return await acceptPayment(body);
+      if (action === 'reject') return await patchPayment(body?.order_id, { txn_status: 'rejected_by_admin' });
+      if (action === 'delete') return await deletePayment(body?.order_id);
+      fail('invalid_input', 400);
+    }
 
     if (routePath === '/api/admin/me' && method === 'GET') return { admin };
     if (routePath === '/api/admin/logout' && method === 'POST') {

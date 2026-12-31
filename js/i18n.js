@@ -122,6 +122,8 @@
 
     /* Voices */
     'Suara Kebaikan': 'Voices of Kindness',
+    'Kata mereka yang ikut bergerak.': 'Words from the people who joined in.',
+    'Berjalan bersama': 'Walking together with',
     'Mereka yang sudah bergerak': 'People already taking action',
     '\u201CAwalnya saya hanya menyisihkan sedikit gaji tiap bulan. Setelah melihat laporan penyaluran yang rutin, saya yakin donasi saya benar-benar sampai.\u201D':
       '\u201CAt first I only set aside a little of my salary each month. After seeing the regular distribution reports, I know my donation truly arrives.\u201D',
@@ -608,6 +610,20 @@
     copyGopay: ['Salin nomor GoPay', 'Copy GoPay number'],
     copied: ['Nomor tersalin', 'Number copied'],
     minAmount: ['Masukkan nominal donasi minimal Rp 1.000.', 'Please enter a donation of at least Rp 1,000.'],
+    payNoteManual: ['Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.', 'Pay manually via GoPay, then confirm through WhatsApp.'],
+    payNoteBoth: ['Bayar online lewat QRIS, e-wallet, virtual account, atau kartu — atau transfer GoPay lalu konfirmasi WhatsApp.', 'Pay online with QRIS, e-wallet, virtual account, or card — or transfer via GoPay and confirm on WhatsApp.'],
+    snapPay: ['Bayar sekarang (QRIS / e-wallet / VA / kartu)', 'Pay now (QRIS / e-wallet / VA / card)'],
+    snapPaying: ['Membuka pembayaran…', 'Opening payment…'],
+    snapDone: ['Pembayaran selesai', 'Payment finished'],
+    snapNote: [
+      'Transaksi diproses Midtrans. Catatan pembayaran baru tampil di dinding donatur setelah admin mengesahkannya.',
+      'The transaction is processed by Midtrans. It appears on the donor wall only after the admin confirms it.',
+    ],
+    snapChecking: ['Menunggu konfirmasi dari Midtrans…', 'Waiting for Midtrans confirmation…'],
+    snapPaid: ['Pembayaran diterima. Terima kasih! Donasimu masuk antrean verifikasi admin sebelum ditampilkan.', 'Payment received. Thank you! Your donation is queued for admin verification before it is shown.'],
+    snapPending: ['Pembayaran tercatat dan masih diproses. Setelah lunas, admin mengesahkannya lalu donasimu tampil.', 'Payment recorded and still processing. Once settled the admin confirms it and your donation appears.'],
+    snapFailed: ['Pembayaran tidak bisa dibuka. Coba lagi atau pakai jalur manual di bawah.', 'Payment could not be opened. Try again or use the manual option below.'],
+    snapNoChannel: ['Bayar online tersedia mulai nominal Rp 10.000. Silakan pakai jalur manual.', 'Online payment starts at Rp 10,000. Please use the manual option.'],
     share: ['Bagikan', 'Share'],
     shareCopied: ['Tautan tersalin', 'Link copied'],
     navOpen: ['Buka menu navigasi', 'Open navigation menu'],

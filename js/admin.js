@@ -23,6 +23,8 @@
     donations: [],
     donors: [],
     payouts: [],
+    payments: [],
+    paymentsReady: false,
     testimonials: [],
     partners: [],
     editingId: '',
@@ -48,6 +50,11 @@
       + 'Matikan "Confirm email" di Authentication → Providers → Email, lalu ulangi.',
     reauth_required: 'Supabase meminta verifikasi ulang untuk perubahan ini. '
       + 'Keluar dari dashboard, masuk lagi, lalu coba sekali lagi.',
+    payment_not_settled: 'Midtrans belum melaporkan pembayaran ini lunas, jadi belum bisa disetujui.',
+    payment_not_paid: 'Pembayaran ini belum lunas. Tunggu status Lunas dari Midtrans dulu.',
+    payment_campaign_missing: 'Program untuk pembayaran ini sudah dihapus, jadi donasinya tidak bisa dibuat. Hapus barisnya saja.',
+    payment_already_donated: 'Baris ini sudah menjadi donasi, tidak bisa dihapus. Lihat tab Donasi.',
+    payment_not_configured: 'Payment gateway belum dikonfigurasi di server.',
     backend_unavailable: 'Dasbor data belum terhubung. Jalankan supabase/schema.sql di Supabase SQL Editor, lalu muat halaman ini.',
     schema_missing: 'Tabel data belum ada di Supabase. Jalankan supabase/schema.sql di SQL Editor, lalu muat halaman ini.',
   };
@@ -56,7 +63,7 @@
 
   const STATUS_LABEL = { published: 'Dipublikasi', draft: 'Draft', archived: 'Diarsipkan' };
   const STATUS_CLASS = { published: 'is-published', draft: 'is-draft', archived: 'is-archived' };
-  const METHOD_LABEL = { gopay: 'GoPay', transfer: 'Transfer bank', tunai: 'Tunai', lainnya: 'Lainnya' };
+  const METHOD_LABEL = { gopay: 'GoPay', transfer: 'Transfer bank', tunai: 'Tunai', midtrans: 'Midtrans', lainnya: 'Lainnya' };
   const WEEKDAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
   const escape = DK.escapeHtml;
@@ -246,6 +253,7 @@
       '/api/admin/disbursements',
       '/api/admin/testimonials',
       '/api/admin/partners',
+      '/api/admin/payments',
     ];
     const settled = await Promise.allSettled(paths.map((path) => DK.request(path)));
     const denied = settled.find((entry) => entry.status === 'rejected' && entry.reason?.status === 401);
@@ -263,8 +271,12 @@
     state.payouts = items(4);
     state.testimonials = items(5);
     state.partners = items(6);
+    /* Pembayaran adalah jalur tambahan: kalau tablenya belum dibuat, panelnya
+       cukup disembunyikan tanpa mengganggu sisa dashboard. */
+    state.paymentsReady = settled[7].status === 'fulfilled';
+    state.payments = items(7);
     renderAll();
-    const failed = settled.find((entry) => entry.status === 'rejected');
+    const failed = settled.slice(0, 7).find((entry) => entry.status === 'rejected');
     if (failed) toast(errorText(failed.reason), 'error');
   }
 
@@ -273,6 +285,7 @@
     renderPrograms();
     renderPins();
     renderDonations();
+    renderPayments();
     renderPayouts();
     renderDonors();
     renderTestimonials();
@@ -808,6 +821,94 @@
         <td><span class="status-pill is-published">Terverifikasi</span></td>
       </tr>`).join('');
   }
+
+  /* ---------- pembayaran Midtrans ---------- */
+
+  const PAY_LABEL = {
+    created: 'Baru dibuat',
+    pending: 'Menunggu bayar',
+    settle: 'Lunas',
+    settlement: 'Lunas',
+    capture: 'Lunas',
+    in_white_settle: 'Lunas (tinjauan)',
+    cancel: 'Dibatalkan',
+    expire: 'Kedaluwarsa',
+    deny: 'Ditolak bank',
+    failure: 'Gagal',
+    refund: 'Dikembalikan',
+    amount_mismatch: 'Nominal beda',
+    rejected_by_admin: 'Kamu tolak',
+    unknown_status: 'Status asing',
+  };
+  const PAY_DEAD = ['cancel', 'expire', 'deny', 'failure', 'refund', 'amount_mismatch', 'rejected_by_admin'];
+  const PAY_TYPE = {
+    qris: 'QRIS', gopay: 'GoPay', shopeepay: 'ShopeePay', ovo: 'OVO', dana: 'DANA',
+    bank: 'Transfer bank', bca_va: 'VA BCA', bni_va: 'VA BNI', bri_va: 'VA BRI',
+    permata_va: 'VA Permata', other_va: 'VA lain', card: 'Kartu debit/kredit',
+    bca_klikbca: 'KlikBCA', bca_klikpay: 'BCA KlikPay', cimb_clicks: 'CIMB Clicks',
+    echannel: 'Alfamidi/Indomaret', bca_klikva: 'VA BCA',
+  };
+
+  function paymentPill(item) {
+    const label = PAY_LABEL[item.txn_status] || item.txn_status || '-';
+    const cls = item.donation_id ? 'is-published' : (item.paid_at ? 'is-published' : (PAY_DEAD.includes(item.txn_status) ? 'is-archived' : 'is-draft'));
+    return `<span class="status-pill ${cls}">${escape(item.donation_id ? 'Jadi donasi' : label)}</span>`;
+  }
+
+  function renderPayments() {
+    const card = $('#paymentsCard');
+    if (!card) return;
+    card.hidden = !state.paymentsReady;
+    const rows = state.payments;
+    const waitCount = rows.filter((item) => item.paid_at && !item.donation_id).length;
+    const countEl = $('#paymentsWaiting');
+    if (countEl) {
+      countEl.textContent = waitCount ? `${waitCount} menunggu disetujui` : 'Tidak ada yang menunggu';
+      countEl.classList.toggle('has-wait', waitCount > 0);
+    }
+    $('#paymentEmpty').hidden = rows.length !== 0;
+    $('#paymentRows').innerHTML = rows.map((item) => {
+      const done = Boolean(item.donation_id);
+      const canAccept = Boolean(item.paid_at) && !done;
+      return `
+      <tr>
+        <td>${escape(DK.formatDate(item.created_at))}</td>
+        <td class="mono-cell">${escape(item.order_id)}</td>
+        <td>${escape(item.campaign_title || campaignTitle(item.campaign_id))}</td>
+        <td>${escape(item.donor_name || 'Sahabat Kita')}</td>
+        <td>${escape(PAY_TYPE[item.payment_type] || item.payment_type || '-')}</td>
+        <td><strong>${escape(rupiah(item.amount))}</strong></td>
+        <td>${paymentPill(item)}</td>
+        <td class="row-actions">
+          ${canAccept ? `<button type="button" class="btn btn-primary btn-sm" data-pay-action="accept" data-order="${escape(item.order_id)}">Setujui</button>` : ''}
+          ${!done && !canAccept ? `<button type="button" class="btn btn-outline btn-sm" data-pay-action="reject" data-order="${escape(item.order_id)}">Tolak</button>` : ''}
+          ${!done ? `<button type="button" class="btn btn-outline btn-sm" data-pay-action="delete" data-order="${escape(item.order_id)}">Hapus</button>` : '<span class="cell-note">Sudah masuk donasi</span>'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  $('#paymentRows').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-pay-action]');
+    if (!button) return;
+    const order = button.dataset.order;
+    const action = button.dataset.payAction;
+    const confirmText = action === 'accept'
+      ? 'Setujui pembayaran ini jadi donasi terverifikasi? Nominalnya langsung ikut dihitung di halaman publik.'
+      : action === 'reject' ? 'Tandai pembayaran ini sebagai ditolak?' : 'Hapus baris pembayaran ini?';
+    if (!window.confirm(confirmText)) return;
+    const buttons = Array.from($('#paymentRows').querySelectorAll('[data-pay-action]'));
+    buttons.forEach((el) => { el.disabled = true; });
+    try {
+      await DK.request('/api/admin/payments', { method: 'POST', body: { action, order_id: order } });
+      toast(action === 'accept' ? 'Donasi Midtrans diterima dan sudah tampil publik.'
+        : action === 'reject' ? 'Pembayaran ditandai ditolak.' : 'Baris pembayaran dihapus.');
+      await refreshAll();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      buttons.forEach((el) => { el.disabled = false; });
+    }
+  });
 
   const donationModal = $('#donationModal');
   const donationForm = $('#donationForm');

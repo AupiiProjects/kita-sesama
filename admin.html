@@ -285,7 +285,35 @@
 
         <!-- Donasi -->
         <section class="panel" data-panel="donations" hidden>
-          <div class="list-toolbar">
+          <div class="panel-card table-card" id="paymentsCard" hidden>
+            <div class="list-toolbar">
+              <div class="toolbar-info">
+                <strong>Pembayaran Midtrans</strong>
+                <span>Masuk otomatis dari gerbang pembayaran. Tekan Setujui supaya jadi donasi terverifikasi dan ikut dihitung di halaman publik.</span>
+              </div>
+              <span class="status-pill is-draft" id="paymentsWaiting">Memeriksa…</span>
+            </div>
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Order</th>
+                  <th>Program</th>
+                  <th>Donatur</th>
+                  <th>Metode</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="paymentRows"></tbody>
+            </table>
+            <div class="table-empty" id="paymentEmpty" hidden>
+              Belum ada pembayaran masuk. Tombol bayar online baru tampil di situs setelah Client Key Midtrans diisi dan Server Key dipasang di Vercel.
+            </div>
+          </div>
+
+          <div class="list-toolbar is-spaced">
             <div class="toolbar-info">
               <strong>Catatan donasi manual</strong>
               <span>Donasi dari GoPay/WhatsApp yang sudah kamu verifikasi.</span>

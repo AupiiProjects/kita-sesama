@@ -237,3 +237,51 @@ create policy media_admin_write on storage.objects
   for all to authenticated
   using (bucket_id = 'media' and public.is_admin())
   with check (bucket_id = 'media' and public.is_admin());
+
+-- ============================================================
+-- 4. PEMBAYARAN MIDTRANS  (jalur otomatis, tetap perlu konfirmasi admin)
+--    Bagian ini aman dijalankan ulang (idempotent) seperti sisa file ini.
+-- ============================================================
+
+-- Baris 'payments' dibuat oleh api/midtrans/charge.js memakai service_role
+-- (menembus RLS). Anon tidak diberi hak baca sama sekali: status pembayaran
+-- hanya boleh dilihat lewat dashboard admin.
+create table if not exists public.payments (
+  id             uuid primary key default gen_random_uuid(),
+  order_id       text not null unique,
+  campaign_id    uuid references public.campaigns (id) on delete set null,
+  campaign_title text not null default '',
+  donor_name     text not null default '',
+  note           text not null default '',
+  amount         bigint not null default 0,
+  txn_status     text not null default 'created',
+  payment_type   text not null default '',
+  gross_amount   bigint not null default 0,
+  fraud_status   text not null default '',
+  paid_at        timestamptz,
+  raw_status_at  timestamptz,
+  donation_id    uuid,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+create index if not exists payments_created_idx on public.payments (created_at desc);
+create index if not exists payments_status_idx  on public.payments (txn_status, created_at desc);
+
+-- Satu pembayaran Midtrans hanya boleh menjadi satu baris donasi,
+-- walaupun notifikasi Midtrans diulang berkali-kali.
+alter table public.donations add column if not exists order_id text;
+create unique index if not exists donations_order_key_idx
+  on public.donations (order_id)
+  where order_id is not null and order_id <> '';
+
+-- Admin boleh melihat, menandai, dan menghapus baris sampah. Tidak pernah insert:
+-- donasi tetap dibuat lewat tab Donasi biasa saat admin menyetujui pembayaran.
+grant select, update, delete on public.payments to authenticated;
+
+alter table public.payments enable row level security;
+
+drop policy if exists payments_admin on public.payments;
+create policy payments_admin on public.payments
+  for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());

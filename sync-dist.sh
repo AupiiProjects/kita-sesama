@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Membuat salinan statis siap-publish untuk Qoder Sites (Vercel tidak butuh ini).
+# Sengaja TIDAK menyalin api/: bayaran Midtrans hanya jalan di Vercel, jadi mirror ini
+# tetap memakai jalur GoPay + WhatsApp.
 # Jalankan dari folder proyek: bash sync-dist.sh
 set -euo pipefail
 rm -rf dist
