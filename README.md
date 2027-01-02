@@ -385,6 +385,12 @@ dan status `Menunggu` / `Sudah dihubungi`.
   dihubungi" di Bento Dashboard dihitung dari data yang sama, tanpa permintaan ekstra.
 - Nomor tidak pernah tampil di halaman publik dan tidak ikut `/api/donors` mana pun:
   anon hanya punya hak INSERT, SELECT/UPDATE/DELETE khusus akun admin.
+- Kebijakan `donor_contacts_add` hanya menerima `campaign_title` yang sama persis dengan
+  judul program berstatus *published* (atau baris `source='akun'` yang kosong judul dan
+  nominalnya). Karena itu `ensureRealCampaign()` di `js/donate.js` mengganti label cadangan
+  "Program pilihan" dengan program mendesak teratas sebelum nomor dikirim. Jangan menghapus
+  langkah itu: kalau judulnya bukan program nyata, database menolak barisnya dan nomor
+  donatur hilang tanpa pesan kesalahan.
 - Panel **Donatur** punya kolom *Nomor WhatsApp* (kolom kedua, setelah nama). Angkanya
   tidak disimpan di tabel `donations` — tabel itu dibaca halaman publik — melainkan
   digabung di browser oleh `matchContacts()` di `js/admin.js`: program dan nominal harus

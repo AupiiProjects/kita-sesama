@@ -157,6 +157,21 @@
     return urgentCampaign;
   };
 
+  /* Nomor hanya boleh masuk kalau judulnya benar-benar program yang terbit
+     (kebijakan donor_contacts_add di Supabase). Label cadangan "Program pilihan"
+     bukan judul nyata, jadi ditukar lebih dulu dengan program mendesak teratas:
+     tanpa ini database menolak nomor donatur diam-diam. /api/campaigns sudah
+     menyaring status=published, jadi semua judul di daftar itu pasti diterima. */
+  const ensureRealCampaign = async () => {
+    const list = await campaignList();
+    const wanted = String(activeCampaign || '').trim().toLowerCase();
+    if (list.some((item) => String(item.title || '').trim().toLowerCase() === wanted)) return;
+    const pick = (await topUrgent()) || list[0];
+    if (!pick || !pick.title) return;
+    activeCampaign = String(pick.title);
+    if (modalCampaign) modalCampaign.textContent = activeCampaign;
+  };
+
   /* Nomor memakai aturan yang sama dengan dashboard: 62…, dan nomor rumah
      ditolak. Panjang/pendek angka sudah dicek di js/api.js. */
   const normalizeWa = window.DK.normalizeWa;
@@ -463,6 +478,7 @@
     snapSlug = '';
     errorBox.hidden = true;
     errorBox.textContent = '';
+    await ensureRealCampaign();
     setManualVisible(true);
     setStatus('', '');
     if (snapBtn) setSnapLabel(false);
