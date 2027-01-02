@@ -461,6 +461,8 @@
 
     snapAmount = amount;
     snapSlug = '';
+    errorBox.hidden = true;
+    errorBox.textContent = '';
     setManualVisible(true);
     setStatus('', '');
     if (snapBtn) setSnapLabel(false);
