@@ -374,10 +374,33 @@
 
   $$('.cd-tab').forEach((btn) => btn.addEventListener('click', () => showTab(btn.dataset.cdTab)));
 
+  /* Satu berkas program.html dipakai semua program, jadi alamat kanonik, judul dan
+     deskripsi harus mengikuti slug yang sedang dibuka. Kalau tidak, Google melihat
+     setiap program sebagai halaman kembar tanpa alamat sendiri. */
+  const syncSeo = (item) => {
+    const origin = (window.DKS_CONFIG && window.DKS_CONFIG.siteUrl) || window.location.origin;
+    const slug = String(item.slug || '').trim();
+    const url = slug
+      ? `${origin}/program?slug=${encodeURIComponent(slug)}`
+      : `${origin}/program`;
+    const link = document.querySelector('link[rel="canonical"]');
+    if (link) link.setAttribute('href', url);
+    const setMeta = (selector, value) => {
+      if (!value) return;
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', value);
+    };
+    setMeta('meta[property="og:url"]', url);
+    setMeta('meta[property="og:title"]', `${item.title} — DariKitaUntukSesama`);
+    setMeta('meta[property="og:description"]', item.excerpt);
+    setMeta('meta[name="description"]', item.excerpt || item.title);
+  };
+
   const render = (item) => {
     currentItem = item;
     const progress = DK.progressOf(item);
     document.title = `${item.title} — DariKitaUntukSesama`;
+    syncSeo(item);
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', item.excerpt || item.title);
 

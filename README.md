@@ -57,6 +57,26 @@ terbuka tapi tautan menunya kosong, dan `python -m http.server` menjawab 404 unt
   `sync-dist.sh` untuk mirror Qoder Sites tidak dapat `cleanUrls`, jadi alamat
   bersih hanya berlaku di Vercel.
 
+## Halaman program dan Google
+
+`program.html` adalah satu berkas untuk semua program, jadi alamat aslinya berbentuk
+`/program?slug=nama-slug`. Tiga hal yang membuat tiap program tetap terbaca Google
+sebagai halaman sendiri:
+
+- `syncSeo()` di `js/program.js` menimpa `canonical`, `og:url`, `og:title`, dan
+  deskripsi mengikuti program yang sedang dibuka. Tanpa itu HTML awal semua program
+  identik ("Cerita Program — DariKitaUntukSesama") dan Google bisa menganggapnya halaman kembar.
+- Tiap program punya satu blok `<url>` di `sitemap.xml`. **Program baru = satu blok
+  `<url>` baru**: salin blok yang sudah ada, ganti slug-nya, isi `<lastmod>` dengan tanggal
+  hari itu. Setelah push, buka Search Console → Peta Situs → titik tiga pada baris
+  `sitemap.xml` → **Muat ulang**.
+- Mengganti slug sama dengan mengganti alamat halaman. Baris di `sitemap.xml` ikut diganti,
+  dan alamat lama hilang dari hasil pencarian Google.
+
+`/laporan?slug=...` sengaja **tidak** didaftarkan: parameter itu hanya membuka salah satu
+kartu di halaman yang sama, canonical-nya diarahkan ke `/laporan` supaya tidak dianggap
+halaman duplikat.
+
 ## Deploy ke Vercel
 
 1. Push folder ini ke repo GitHub (`AupiiProjects/kita-sesama`).
