@@ -68,10 +68,18 @@ sebagai halaman sendiri:
   identik ("Cerita Program — DariKitaUntukSesama") dan Google bisa menganggapnya halaman kembar.
 - Tiap program punya satu blok `<url>` di `sitemap.xml`. **Program baru = satu blok
   `<url>` baru**: salin blok yang sudah ada, ganti slug-nya, isi `<lastmod>` dengan tanggal
-  hari itu. Setelah push, buka Search Console → Peta Situs → titik tiga pada baris
-  `sitemap.xml` → **Muat ulang**.
+  hari itu. Setelah push, kirim ulang alamatnya di Search Console → **Peta Situs** →
+  kotak "Tambahkan peta situs baru" → tempel `https://www.kita-sesama.com/sitemap.xml` →
+  **KIRIM**. Tombol "Muat ulang" tidak ada di Search Console; mengirim ulang sebagai
+  permintaan baru adalah satu-satunya cara meminta Google membaca filenya sekarang.
+  (Menghapus baris kiriman yang salah: klik **barisnya** → halaman detail → **⋮** →
+  **Hapus peta situs**.)
 - Mengganti slug sama dengan mengganti alamat halaman. Baris di `sitemap.xml` ikut diganti,
   dan alamat lama hilang dari hasil pencarian Google.
+
+Google mengabaikan `<priority>` dan `<changefreq>`; yang dibaca hanya `<loc>` dan
+`<lastmod>` — dan `<lastmod>` dipercaya kalau tanggalnya benar-benar cocok dengan
+perubahan halaman, jadi jangan diisi asal maju.
 
 `/laporan?slug=...` sengaja **tidak** didaftarkan: parameter itu hanya membuka salah satu
 kartu di halaman yang sama, canonical-nya diarahkan ke `/laporan` supaya tidak dianggap
