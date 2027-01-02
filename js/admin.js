@@ -85,6 +85,7 @@
   const escape = DK.escapeHtml;
   const rupiah = DK.formatRupiah;
   const compact = DK.formatCompact;
+  const numCount = (value) => Number(value || 0).toLocaleString('id-ID');
 
   /* ---------- toast ---------- */
 
@@ -352,6 +353,13 @@
     button.addEventListener('click', () => navigate(button.dataset.goto));
   });
 
+  /* Baris antrian digambar ulang tiap data masuk, jadi pendengarnya dipasang di
+     induknya sekali saja; tombol statis di atas tetap pakai listener lamanya. */
+  $('#queueList').addEventListener('click', (event) => {
+    const row = event.target.closest('[data-goto]');
+    if (row) navigate(row.dataset.goto);
+  });
+
   $('#sidebarToggle').addEventListener('click', () => $('#sidebar').classList.toggle('is-open'));
 
   $('#logoutBtn').addEventListener('click', async () => {
@@ -364,22 +372,59 @@
 
   function renderDashboard() {
     const data = state.dashboard;
-    if (!data) return;
+    if (!data) {
+      renderQueue({});
+      return;
+    }
     const t = data.totals || {};
-    $('#statRaised').textContent = compact(t.raised);
+    const series = Array.isArray(data.series) ? data.series : [];
+    $('#statRaised').textContent = rupiah(t.raised);
     $('#statDisbursed').textContent = compact(t.disbursed);
     $('#statBalance').textContent = compact(t.balance);
-    $('#statActive').textContent = Number(t.active || 0).toLocaleString('id-ID');
-    $('#statCompleted').textContent = Number(t.completed || 0).toLocaleString('id-ID');
-    $('#statDrafts').textContent = Number(t.drafts || 0).toLocaleString('id-ID');
-    $('#statPrograms').textContent = Number(t.programs || 0).toLocaleString('id-ID');
-    $('#statDonationsToday').textContent = Number(t.donationsToday || 0).toLocaleString('id-ID');
-    $('#statDonorsToday').textContent = Number(t.donorsToday || 0).toLocaleString('id-ID');
+    $('#statActive').textContent = numCount(t.active);
+    $('#statCompleted').textContent = numCount(t.completed);
+    $('#statDrafts').textContent = numCount(t.drafts);
+    $('#statPrograms').textContent = numCount(t.programs);
+    $('#statDonationsToday').textContent = numCount(t.donationsToday);
+    $('#statDonorsToday').textContent = numCount(t.donorsToday);
     $('#statMonth').textContent = compact(t.raisedMonth);
 
-    renderChart(Array.isArray(data.series) ? data.series : []);
+    renderHeroMeter();
+    renderChart(series);
+    renderChartFoot(series);
+    renderToday(series);
     renderTop(Array.isArray(data.top) ? data.top : []);
     renderRecent();
+    renderQueue(t);
+  }
+
+  /* Satu garis untuk semua program berjalan: jawabannya bukan "program mana",
+     tapi "secara keseluruhan kita sudah seberapa dekat dengan target". */
+  function renderHeroMeter() {
+    const fill = $('#heroMeterFill');
+    const note = $('#heroMeterNote');
+    if (!fill || !note) return;
+    const running = state.campaigns.filter((item) => item.status === 'published');
+    const target = running.reduce((sum, item) => sum + Math.max(0, Number(item.target_amount) || 0), 0);
+    const raised = running.reduce((sum, item) => sum + Math.max(0, Number(item.raised_amount) || 0), 0);
+
+    if (!running.length) {
+      fill.style.width = '0%';
+      note.textContent = 'Belum ada program yang diterbitkan.';
+      return;
+    }
+    if (!target) {
+      fill.style.width = '0%';
+      note.textContent = 'Isi target uang pada program berjalan untuk melihat kemajuannya.';
+      return;
+    }
+
+    const percent = Math.min(100, Math.round((raised / target) * 100));
+    fill.style.width = `${percent}%`;
+    const rest = Math.max(0, target - raised);
+    note.innerHTML = rest
+      ? `<b>${percent}%</b> dari target gabungan ${numCount(running.length)} program berjalan · sisa ${escape(compact(rest))}`
+      : `<b>100%</b> — target gabungan ${numCount(running.length)} program berjalan sudah tercapai.`;
   }
 
   function renderChart(series) {
@@ -404,6 +449,24 @@
           <span class="chart-label">${escape(label)}</span>
         </div>`;
     }).join('');
+  }
+
+  function renderChartFoot(series) {
+    const host = $('#chartFoot');
+    if (!host) return;
+    if (!series.length) {
+      host.textContent = '';
+      return;
+    }
+    const total = series.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    if (!total) {
+      host.textContent = 'Belum ada donasi tercatat dalam 7 hari terakhir.';
+      return;
+    }
+    const best = series.reduce((a, b) => ((Number(b.amount) || 0) > (Number(a.amount) || 0) ? b : a));
+    const bestDate = new Date(`${best.date}T12:00:00+07:00`);
+    const day = Number.isNaN(bestDate.getTime()) ? best.date : WEEKDAY[bestDate.getDay()];
+    host.innerHTML = `Total 7 hari <b>${escape(rupiah(total))}</b> · tertinggi hari ${escape(day)} <b>${escape(compact(best.amount))}</b>`;
   }
 
   function renderTop(top) {
@@ -453,6 +516,141 @@
           <span>${escape(campaignTitle(item.campaign_id))} · ${escape(DK.formatDate(item.donated_at))}</span>
         </div>
         <span class="recent-amount">${escape(rupiah(item.amount))}</span>
+      </li>`).join('');
+  }
+
+  /* Nominal hari ini diambil dari entri terakhir seri grafik (hari yang sama),
+     jadi ubin ini tidak perlu bertanya ulang ke server. */
+  function renderToday(series) {
+    const last = series[series.length - 1];
+    const amount = Number(last?.amount) || 0;
+
+    const amountEl = $('#statTodayAmount');
+    if (amountEl) amountEl.textContent = compact(amount);
+
+    const avgEl = $('#statAvgDay');
+    if (avgEl) {
+      const week = series.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      avgEl.textContent = compact(series.length ? week / series.length : 0);
+    }
+
+    const stamp = $('#todayStamp');
+    if (stamp) {
+      const date = last ? new Date(`${last.date}T12:00:00+07:00`) : null;
+      stamp.textContent = date && !Number.isNaN(date.getTime())
+        ? date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })
+        : '';
+    }
+
+    const host = $('#todayDelta');
+    if (!host) return;
+    host.className = 'delta';
+    if (!series.length) {
+      host.textContent = '';
+      return;
+    }
+    const before = series.slice(0, -1).map((item) => Number(item.amount) || 0);
+    const sum = before.reduce((a, b) => a + b, 0);
+    if (!amount) {
+      host.textContent = before.length ? 'Belum ada donasi tercatat hari ini.' : '';
+      return;
+    }
+    if (!sum) {
+      host.textContent = `Nominal ${numCount(before.length)} hari sebelumnya nol, belum ada pembanding.`;
+      return;
+    }
+    const avg = sum / before.length;
+    const diff = Math.round(((amount - avg) / avg) * 100);
+    const label = `dari rata-rata ${numCount(before.length)} hari sebelumnya`;
+    if (!diff) {
+      host.textContent = `Sama dengan rata-rata ${numCount(before.length)} hari sebelumnya.`;
+      return;
+    }
+    host.classList.add(diff > 0 ? 'is-up' : 'is-down');
+    host.innerHTML = diff > 0
+      ? `<b>+${numCount(diff)}%</b> ${escape(label)}.`
+      : `<b>${numCount(Math.abs(diff))}% lebih rendah</b> ${escape(label)}.`;
+  }
+
+  /* Antrian dibangun dari data yang sudah ada di halaman ini: hanya hal yang
+     benar-benar masih menunggu keputusan, bukan angka yang diulang. */
+  function renderQueue(t) {
+    const host = $('#queueList');
+    const badge = $('#queueCount');
+    if (!host || !badge) return;
+
+    const items = [];
+    const running = state.campaigns.filter((item) => item.status === 'published');
+
+    if (state.paymentsReady) {
+      const waiting = state.payments.filter((item) => item.paid_at && !item.donation_id).length;
+      if (waiting) {
+        items.push({
+          icon: 'i-wallet', warn: true, view: 'donations', go: 'Setujui',
+          title: `${numCount(waiting)} pembayaran menunggu`,
+          note: 'Uangnya sudah masuk, belum tampil sebagai donasi.',
+        });
+      }
+    }
+
+    if (!state.bannersReady) {
+      items.push({
+        icon: 'i-image', warn: true, view: 'banners', go: 'Lihat',
+        title: 'Tabel banner belum dibuat',
+        note: 'Slide beranda belum bisa diatur dari dashboard.',
+      });
+    } else if (state.banners.length && state.banners.every((item) => !item.is_active)) {
+      items.push({
+        icon: 'i-image', warn: true, view: 'banners', go: 'Aktifkan',
+        title: 'Belum ada banner aktif',
+        note: 'Beranda masih memakai slide bawaan.',
+      });
+    }
+
+    if (Number(t.drafts) > 0) {
+      items.push({
+        icon: 'i-doc', view: 'programs', go: 'Kelola',
+        title: `${numCount(t.drafts)} program masih draft`,
+        note: 'Belum muncul di situs sampai diterbitkan.',
+      });
+    }
+
+    const silent = running.filter((item) => !(Number(item.raised_amount) > 0)).length;
+    if (silent) {
+      items.push({
+        icon: 'i-heart', view: 'programs', go: 'Periksa',
+        title: `${numCount(silent)} program berjalan belum ada donasi`,
+        note: 'Cek foto, judul, dan targetnya.',
+      });
+    }
+
+    const near = running.filter((item) => {
+      const percent = DK.progressOf(item);
+      return percent >= 80 && percent < 100;
+    }).length;
+    if (near) {
+      items.push({
+        icon: 'i-chart', view: 'programs', go: 'Lihat',
+        title: `${numCount(near)} program mendekati target`,
+        note: 'Di atas 80% — paling mudah diselesaikan.',
+      });
+    }
+
+    badge.textContent = String(items.length);
+    badge.classList.toggle('has-work', items.length > 0);
+
+    if (!items.length) {
+      host.innerHTML = '<li><p class="queue-done">Tidak ada yang menunggu. Donasi sudah disetujui dan tidak ada draft yang mengendap.</p></li>';
+      return;
+    }
+
+    host.innerHTML = items.map((item) => `
+      <li>
+        <button type="button" class="queue-row${item.warn ? ' is-warn' : ''}" data-goto="${item.view}">
+          <span class="queue-icon"><svg class="icon"><use href="#${item.icon}"/></svg></span>
+          <span class="queue-body"><strong>${escape(item.title)}</strong><span>${escape(item.note)}</span></span>
+          <span class="queue-go">${escape(item.go)}</span>
+        </button>
       </li>`).join('');
   }
 

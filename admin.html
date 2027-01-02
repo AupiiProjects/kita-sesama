@@ -155,84 +155,121 @@
       <main class="admin-content">
         <!-- Dashboard -->
         <section class="panel" data-panel="dashboard">
-          <div class="stat-grid">
-            <article class="dash-stat is-primary">
-              <span>Dana terkumpul</span>
-              <strong id="statRaised">Rp 0</strong>
-              <small>Total seluruh program</small>
-            </article>
-            <article class="dash-stat is-orange">
-              <span>Dana disalurkan</span>
-              <strong id="statDisbursed">Rp 0</strong>
-              <small>Pencairan tercatat</small>
-            </article>
-            <article class="dash-stat">
-              <span>Saldo belum disalurkan</span>
-              <strong id="statBalance">Rp 0</strong>
-              <small>Terkumpul minus disalurkan</small>
-            </article>
-            <article class="dash-stat">
-              <span>Donasi bulan ini</span>
-              <strong id="statMonth">Rp 0</strong>
-              <small>Total nominal</small>
-            </article>
-            <article class="dash-stat">
-              <span>Donasi hari ini</span>
-              <strong id="statDonationsToday">0</strong>
-              <small>Transaksi tercatat</small>
-            </article>
-            <article class="dash-stat">
-              <span>Program berjalan</span>
-              <strong id="statActive">0</strong>
-              <small>Status dipublikasi</small>
-            </article>
-            <article class="dash-stat">
-              <span>Program selesai</span>
-              <strong id="statCompleted">0</strong>
-              <small>Target tercapai</small>
-            </article>
-            <article class="dash-stat">
-              <span>Belum dipublikasi</span>
-              <strong id="statDrafts">0</strong>
-              <small>Draft tersimpan</small>
-            </article>
-            <article class="dash-stat">
-              <span>Jumlah program</span>
-              <strong id="statPrograms">0</strong>
-              <small>Semua status</small>
-            </article>
-            <article class="dash-stat">
-              <span>Donatur hari ini</span>
-              <strong id="statDonorsToday">0</strong>
-              <small>Nama unik</small>
-            </article>
-          </div>
-
-          <div class="panel-card chart-card">
-            <div class="card-head">
-              <div>
-                <h2>Statistik donasi</h2>
-                <p>Nominal donasi yang dicatat dalam 7 hari terakhir.</p>
+          <!-- Bento: ubin besar kiri untuk uang, kolom kanan untuk pekerjaan yang
+               masih menunggu, lalu grafik, hari ini, tiga daftar, dan rail program. -->
+          <div class="bento">
+            <article class="tile tile--hero">
+              <p class="tile-eyebrow"><svg class="icon"><use href="#i-wallet"/></svg>Dana terkumpul</p>
+              <strong class="hero-figure" id="statRaised">Rp 0</strong>
+              <div class="meter" role="img" aria-label="Kemajuan target gabungan program berjalan">
+                <i id="heroMeterFill" style="width:0%"></i>
               </div>
-              <span class="range-chip">7 hari terakhir</span>
-            </div>
-            <div class="chart" id="donationChart" role="img" aria-label="Grafik donasi 7 hari terakhir"></div>
-          </div>
+              <p class="meter-note" id="heroMeterNote">Target gabungan program berjalan.</p>
+              <div class="hero-subs">
+                <div class="hero-sub is-orange">
+                  <span>Disalurkan</span>
+                  <strong id="statDisbursed">Rp 0</strong>
+                </div>
+                <div class="hero-sub">
+                  <span>Saldo belum disalurkan</span>
+                  <strong id="statBalance">Rp 0</strong>
+                </div>
+                <div class="hero-sub">
+                  <span>Donasi bulan ini</span>
+                  <strong id="statMonth">Rp 0</strong>
+                </div>
+              </div>
+            </article>
 
-          <div class="dash-columns">
-            <div class="panel-card">
-              <div class="card-head">
-                <div><h2>Program teratas</h2><p>Berdasarkan dana terkumpul.</p></div>
+            <article class="tile tile--queue">
+              <div class="tile-head">
+                <div>
+                  <h2>Yang perlu kamu kerjakan</h2>
+                  <p>Hal yang masih menunggu keputusanmu.</p>
+                </div>
+                <span class="queue-count" id="queueCount">0</span>
+              </div>
+              <ul class="queue" id="queueList"></ul>
+            </article>
+
+            <article class="tile tile--chart">
+              <div class="tile-head">
+                <div>
+                  <h2>Statistik donasi</h2>
+                  <p>Nominal donasi yang dicatat dalam 7 hari terakhir.</p>
+                </div>
+                <span class="range-chip">7 hari terakhir</span>
+              </div>
+              <div class="chart" id="donationChart" role="img" aria-label="Grafik donasi 7 hari terakhir"></div>
+              <p class="chart-foot" id="chartFoot"></p>
+            </article>
+
+            <article class="tile tile--today">
+              <div class="tile-head">
+                <h2>Hari ini</h2>
+                <span class="day-stamp" id="todayStamp"></span>
+              </div>
+              <div class="today-list">
+                <div class="today-item">
+                  <strong id="statDonationsToday">0</strong>
+                  <span>donasi masuk</span>
+                </div>
+                <div class="today-item">
+                  <strong id="statDonorsToday">0</strong>
+                  <span>donatur unik</span>
+                </div>
+                <div class="today-item">
+                  <strong id="statTodayAmount">Rp 0</strong>
+                  <span>nominal tercatat</span>
+                </div>
+                <div class="today-item">
+                  <strong id="statAvgDay">Rp 0</strong>
+                  <span>rata-rata per hari, 7 hari</span>
+                </div>
+              </div>
+              <p class="delta" id="todayDelta"></p>
+            </article>
+
+            <article class="tile tile--top">
+              <div class="tile-head">
+                <div>
+                  <h2>Program teratas</h2>
+                  <p>Berdasarkan dana terkumpul.</p>
+                </div>
+                <button type="button" class="text-btn" data-goto="programs">Kelola</button>
               </div>
               <ul class="rank-list" id="topPrograms"></ul>
-            </div>
-            <div class="panel-card">
-              <div class="card-head">
-                <div><h2>Donasi terbaru</h2><p>Transaksi yang baru dicatat.</p></div>
+            </article>
+
+            <article class="tile tile--recent">
+              <div class="tile-head">
+                <div>
+                  <h2>Donasi terbaru</h2>
+                  <p>Transaksi yang baru dicatat.</p>
+                </div>
                 <button type="button" class="text-btn" data-goto="donations">Lihat semua</button>
               </div>
               <ul class="recent-list" id="recentDonations"></ul>
-            </div>
+            </article>
+
+            <article class="tile tile--rail">
+              <div class="rail-item">
+                <strong id="statActive">0</strong>
+                <span><svg class="icon"><use href="#i-eye"/></svg>Program berjalan</span>
+              </div>
+              <div class="rail-item">
+                <strong id="statCompleted">0</strong>
+                <span><svg class="icon"><use href="#i-check"/></svg>Target tercapai</span>
+              </div>
+              <div class="rail-item">
+                <strong id="statDrafts">0</strong>
+                <span><svg class="icon"><use href="#i-doc"/></svg>Belum dipublikasi</span>
+              </div>
+              <div class="rail-item">
+                <strong id="statPrograms">0</strong>
+                <span><svg class="icon"><use href="#i-grid"/></svg>Jumlah program</span>
+              </div>
+            </article>
           </div>
         </section>
 

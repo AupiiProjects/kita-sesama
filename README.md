@@ -85,6 +85,35 @@ perubahan halaman, jadi jangan diisi asal maju.
 kartu di halaman yang sama, canonical-nya diarahkan ke `/laporan` supaya tidak dianggap
 halaman duplikat.
 
+## Dashboard admin (tampilan Bento)
+
+Halaman `admin.html` panel **Dashboard** disusun sebagai mosaik ubin (`.bento`, 12 kolom):
+
+| Ubin | Isi |
+| --- | --- |
+| `tile--hero` | angka dana terkumpul terbesar + garis target gabungan + tiga angka uang |
+| `tile--queue` | daftar "Yang perlu kamu kerjakan", tiap baris melompat ke panel aslinya |
+| `tile--chart` | grafik 7 hari + total dan hari tertinggi |
+| `tile--today` | donasi hari ini, donatur unik, nominal, rata-rata harian, pembanding |
+| `tile--top` / `tile--recent` | program teratas dan donasi terbaru |
+| `tile--rail` | jumlah program: berjalan, target tercapai, draft, total |
+
+Aturan yang harus dijaga kalau panel ini disentuh lagi:
+
+- **Jangan ganti `id` angka** (`statRaised`, `statDisbursed`, `statBalance`, `statMonth`,
+  `statDonationsToday`, `statDonorsToday`, `statTodayAmount`, `statAvgDay`, `statActive`,
+  `statCompleted`, `statDrafts`, `statPrograms`). `renderDashboard()` di `js/admin.js`
+  mengisi semuanya berdasarkan id, bukan urutan.
+- Daftar "Yang perlu kamu kerjakan" dibangun `renderQueue()` dari data yang **sudah**
+  dimuat halaman (`state.payments`, `state.campaigns`, `state.banners`, `totals`), jadi
+  tidak ada pertanyaan baru ke server. Barisnya `<button data-goto="...">` dan
+  diklik lewat satu pendengar di `#queueList` — kalau daftarnya dipindah, pendengarnya
+  ikut dipindah.
+- Semua angka di halaman ini dihitung dari data asli. Kalau datanya belum ada,
+  tulisannya "Belum ada...", bukan angka contoh.
+- Gerakannya sengaja tipis: ubin muncul bergeser 6px, maksimal 150ms, dan dimatikan
+  otomatis kalau pemilik aktifkan `prefers-reduced-motion`.
+
 ## Deploy ke Vercel
 
 1. Push folder ini ke repo GitHub (`AupiiProjects/kita-sesama`).
