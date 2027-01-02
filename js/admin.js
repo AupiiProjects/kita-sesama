@@ -26,8 +26,11 @@
     payments: [],
     paymentsReady: false,
     testimonials: [],
+    banners: [],
+    bannersReady: false,
     editingId: '',
     editingQuote: '',
+    editingBanner: '',
     pendingImage: null,
   };
 
@@ -266,6 +269,7 @@
       '/api/admin/disbursements',
       '/api/admin/testimonials',
       '/api/admin/payments',
+      '/api/admin/banners',
     ];
     const settled = await Promise.allSettled(paths.map((path) => DK.request(path)));
     const denied = settled.find((entry) => entry.status === 'rejected' && entry.reason?.status === 401);
@@ -286,6 +290,10 @@
        cukup disembunyikan tanpa mengganggu sisa dashboard. */
     state.paymentsReady = settled[6].status === 'fulfilled';
     state.payments = items(6);
+    /* Banner diperlakukan sama: kalau tabelnya belum dibuat, panel banner
+       menampilkan cara membuatnya alih-alih error yang tidak jelas. */
+    state.bannersReady = settled[7].status === 'fulfilled';
+    state.banners = items(7);
     renderAll();
     const failed = settled.slice(0, 6).find((entry) => entry.status === 'rejected');
     if (failed) toast(errorText(failed.reason), 'error');
@@ -300,6 +308,7 @@
     renderPayouts();
     renderDonors();
     renderTestimonials();
+    renderBanners();
   }
 
   /* ---------- navigasi ---------- */
@@ -310,6 +319,7 @@
     donations: ['Donasi', 'Catat dan pantau donasi yang masuk'],
     payouts: ['Penyaluran', 'Catat dan pantau pencairan dana program'],
     donors: ['Donatur', 'Rekap donatur dari donasi terverifikasi'],
+    banners: ['Banner Beranda', 'Atur slide besar di paling atas beranda'],
     voices: ['Suara Kebaikan', 'Atur kutipan yang tampil di beranda'],
     settings: ['Pengaturan', 'Profil admin dan keamanan akun'],
   };
@@ -1391,6 +1401,241 @@
     try {
       await DK.request(`/api/admin/testimonials/${item.id}`, { method: 'DELETE' });
       toast('Kutipan dihapus.');
+      await refreshAll();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      remove.disabled = false;
+    }
+  });
+
+  /* ---------- banner beranda ---------- */
+
+  /* Samakan aturannya dengan linkOk() di js/api.js: kesalahan harus terlihat di
+     form, bukan muncul sebagai pesan umum saat menyimpan. */
+  const linkProblem = (raw) => {
+    const value = String(raw || '').trim();
+    if (!value) return '';
+    if (value.length > 300) return 'Alamat link terlalu panjang (maksimal 300 karakter).';
+    if (/^https?:\/\/[^\s"'<>`]+$/i.test(value)) return '';
+    if (value.startsWith('//')) return 'Alamat tidak boleh dimulai dengan //.';
+    if (/^[a-z0-9][a-z0-9._~/?#=&%+-]*$/i.test(value)) return '';
+    return 'Alamat harus halaman situs (contoh: program?slug=nama-program atau laporan) atau diawali https://.';
+  };
+
+  const syncTargetSelect = () => {
+    const select = $('#bTarget');
+    const link = $('#bLink').value.trim();
+    const known = Array.from(select.options).some((opt) => opt.value && opt.value === link);
+    select.value = !link ? '' : (known ? link : '__custom');
+  };
+
+  /* Kolom tujuan menampilkan nama program atau domainnya, bukan alamat mentah:
+     alamat panjang membuat barisnya tinggi dan sulit dibaca. Alamat asli tetap
+     ada di tooltip dan di tautannya. */
+  function bannerTargetCell(item) {
+    const link = String(item.link || '').trim();
+    if (!link) return 'Tanpa tujuan';
+    const slug = (link.match(/^program\?slug=(.+)$/i) || [])[1];
+    let label = link;
+    if (slug) {
+      let value = slug;
+      try {
+        value = decodeURIComponent(slug);
+      } catch {
+        value = slug;
+      }
+      label = state.campaigns.find((row) => row.slug === value)?.title || 'Program di situs ini';
+    } else if (/^https?:\/\//i.test(link)) {
+      try {
+        label = new URL(link).hostname;
+      } catch {
+        label = link;
+      }
+    }
+    return `<a href="${escape(link)}" target="_blank" rel="noopener" title="${escape(link)}">${escape(label)}</a>`;
+  }
+
+  function renderBanners() {
+    const rows = state.banners;
+    const addBtn = $('#newBannerBtn');
+    $('#bannerNotice').hidden = state.bannersReady;
+    $('#bannerEmpty').hidden = rows.length !== 0 || !state.bannersReady;
+    /* Tanpa tabelnya, menyimpan pasti gagal. Tombolnya dimatikan supaya pesan
+       di atas yang dibaca, bukan error yang bikin bingung. */
+    addBtn.disabled = !state.bannersReady;
+    addBtn.title = state.bannersReady ? '' : 'Buat tabel banners dulu di Supabase';
+    $('#bannerRows').innerHTML = rows.map((item) => `
+      <tr>
+        <td>${item.image_url
+          ? `<img class="thumb-square" src="${escape(DK.imageUrl(item.image_url))}" alt="" loading="lazy">`
+          : '<span class="thumb-none is-blank">–</span>'}</td>
+        <td><div class="prog-cell"><div><strong>${escape(item.title)}</strong><span>${escape(item.badge || 'Tanpa label')}</span></div></div></td>
+        <td class="cell-note">${bannerTargetCell(item)}</td>
+        <td class="order-cell">${Number(item.sort_order || 0)}</td>
+        <td>${visiblePill(item.is_active)}</td>
+        <td class="td-actions">
+          <button type="button" class="row-btn" data-banner-edit="${item.id}" title="Edit banner" aria-label="Edit banner ${escape(item.title)}">
+            <svg class="icon"><use href="#i-edit"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-banner-toggle="${item.id}" title="${item.is_active ? 'Sembunyikan' : 'Tampilkan'}" aria-label="${item.is_active ? 'Sembunyikan' : 'Tampilkan'} banner ${escape(item.title)}">
+            <svg class="icon"><use href="${item.is_active ? '#i-eye' : '#i-check'}"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-banner-delete="${item.id}" title="Hapus banner" aria-label="Hapus banner ${escape(item.title)}">
+            <svg class="icon"><use href="#i-trash"/></svg>
+          </button>
+        </td>
+      </tr>`).join('');
+  }
+
+  const bannerModal = $('#bannerModal');
+  const bannerForm = $('#bannerForm');
+  const bannerError = $('#bannerError');
+
+  function openBanner(item) {
+    bannerForm.reset();
+    clearError(bannerError);
+    state.editingBanner = item?.id || '';
+    $('#bBadge').value = item?.badge || '';
+    $('#bCta').value = item?.cta_label || '';
+    $('#bTitle').value = item?.title || '';
+    $('#bBody').value = item?.body || '';
+    $('#bImageUrl').value = item?.image_url || '';
+    $('#bLink').value = item?.link || '';
+    $('#bOrder').value = Number(item?.sort_order || 0);
+    $('#bActive').value = item && !item.is_active ? '0' : '1';
+    $('#bTarget').innerHTML = `<option value="">— Pilih program —</option>${programTargetOptions()}<option value="__custom">Link lain (ketik sendiri)</option>`;
+    syncTargetSelect();
+    $('#bannerModalTitle').textContent = item ? 'Edit banner' : 'Tambah banner';
+    $('#bannerSubmit').textContent = item ? 'Simpan perubahan' : 'Simpan banner';
+    setFieldPreview($('#bImagePreview'), item?.image_url || '', 'Belum ada gambar');
+    openModal(bannerModal);
+    window.setTimeout(() => $('#bTitle').focus(), 60);
+  }
+
+  /* Hanya program yang belum diarsip: banner menuju program arsip membingungkan donatur. */
+  function programTargetOptions() {
+    return state.campaigns
+      .filter((item) => item.status !== 'archived' && item.slug)
+      .map((item) => `<option value="program?slug=${encodeURIComponent(item.slug)}">${escape(item.title)}</option>`)
+      .join('') || '<option value="" disabled>Belum ada program</option>';
+  }
+
+  $('#newBannerBtn').addEventListener('click', () => openBanner(null));
+  $$('[data-close-banner]').forEach((el) => el.addEventListener('click', () => closeModal(bannerModal)));
+
+  $('#bImageUrl').addEventListener('input', (event) => setFieldPreview($('#bImagePreview'), event.target.value.trim(), 'Belum ada gambar'));
+  $('#bImageClear').addEventListener('click', () => {
+    $('#bImageUrl').value = '';
+    setFieldPreview($('#bImagePreview'), '', 'Belum ada gambar');
+  });
+
+  $('#bImageFile').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('Format gambar harus JPG, PNG, atau WebP.', 'error');
+    try {
+      toast('Mengunggah gambar…');
+      const data = await DK.request('/api/admin/media', {
+        method: 'POST',
+        body: { mime: 'image/jpeg', data_base64: await compressImage(file) },
+      });
+      $('#bImageUrl').value = data.url;
+      setFieldPreview($('#bImagePreview'), data.url, 'Belum ada gambar');
+      toast('Gambar berhasil diunggah.');
+    } catch {
+      toast('Gagal mengunggah gambar. Coba file lain.', 'error');
+    }
+  });
+
+  $('#bTarget').addEventListener('change', (event) => {
+    const value = event.target.value;
+    if (value === '__custom') { $('#bLink').focus(); return; }
+    $('#bLink').value = value;
+  });
+
+  $('#bLink').addEventListener('input', syncTargetSelect);
+
+  bannerForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError(bannerError);
+    const title = $('#bTitle').value.trim();
+    const image = $('#bImageUrl').value.trim();
+    const link = $('#bLink').value.trim();
+    if (title.replace(/\*/g, '').length < 4) return showError(bannerError, 'Judul banner minimal 4 karakter.');
+    if (!image) return showError(bannerError, 'Unggah gambar atau tempel URL gambar lebih dulu.');
+    const imageProblem = mediaProblem(image);
+    if (imageProblem) return showError(bannerError, imageProblem);
+    const addressProblem = linkProblem(link);
+    if (addressProblem) return showError(bannerError, addressProblem);
+    const payload = {
+      badge: $('#bBadge').value.trim(),
+      title,
+      body: $('#bBody').value.trim(),
+      image_url: image,
+      link,
+      cta_label: $('#bCta').value.trim(),
+      sort_order: Number($('#bOrder').value) || 0,
+      is_active: $('#bActive').value === '1',
+    };
+    const button = $('#bannerSubmit');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      if (state.editingBanner) {
+        await DK.request(`/api/admin/banners/${state.editingBanner}`, { method: 'PUT', body: payload });
+        toast('Banner diperbarui.');
+      } else {
+        await DK.request('/api/admin/banners', { method: 'POST', body: payload });
+        toast('Banner baru ditambahkan.');
+      }
+      closeModal(bannerModal);
+      await refreshAll();
+    } catch (error) {
+      showError(bannerError, errorText(error));
+    } finally {
+      button.disabled = false;
+      button.textContent = state.editingBanner ? 'Simpan perubahan' : 'Simpan banner';
+    }
+  });
+
+  $('#bannerRows').addEventListener('click', async (event) => {
+    const edit = event.target.closest('[data-banner-edit]');
+    if (edit) {
+      const item = state.banners.find((row) => row.id === edit.dataset.bannerEdit);
+      if (item) openBanner(item);
+      return;
+    }
+    const toggle = event.target.closest('[data-banner-toggle]');
+    if (toggle) {
+      const item = state.banners.find((row) => row.id === toggle.dataset.bannerToggle);
+      if (!item) return;
+      toggle.disabled = true;
+      try {
+        await DK.request(`/api/admin/banners/${item.id}`, {
+          method: 'PUT',
+          body: {
+            badge: item.badge, title: item.title, body: item.body, image_url: item.image_url,
+            link: item.link, cta_label: item.cta_label, sort_order: item.sort_order, is_active: !item.is_active,
+          },
+        });
+        toast(item.is_active ? 'Banner disembunyikan dari beranda.' : 'Banner ditampilkan di beranda.');
+        await refreshAll();
+      } catch (error) {
+        toast(errorText(error), 'error');
+        toggle.disabled = false;
+      }
+      return;
+    }
+    const remove = event.target.closest('[data-banner-delete]');
+    if (!remove) return;
+    const item = state.banners.find((row) => row.id === remove.dataset.bannerDelete);
+    if (!item) return;
+    if (!window.confirm(`Hapus banner "${item.title}"?`)) return;
+    remove.disabled = true;
+    try {
+      await DK.request(`/api/admin/banners/${item.id}`, { method: 'DELETE' });
+      toast('Banner dihapus.');
       await refreshAll();
     } catch (error) {
       toast(errorText(error), 'error');

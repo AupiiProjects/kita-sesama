@@ -251,6 +251,7 @@ input::placeholder, textarea::placeholder { color: #9AA9C2; font-weight: 500; }
 .auth-note { font-size: 12.5px; line-height: 1.6; color: var(--ink-500); margin-top: 4px; }
 .auth-notice { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--blue-200); border-radius: 12px; background: var(--blue-50); }
 .auth-notice p { font-size: 13.5px; line-height: 1.6; color: var(--ink-700); }
+.auth-notice code { padding: 1px 5px; border-radius: 5px; background: #fff; color: var(--ink-900); font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12.5px; }
 .auth-notice a { display: inline-block; margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--blue-600); }
 .auth-notice a:hover { color: var(--blue-700); }
 .auth-foot { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line-soft); font-size: 13px; font-weight: 600; }
@@ -558,7 +559,7 @@ input::placeholder, textarea::placeholder { color: #9AA9C2; font-weight: 500; }
 
 /* ---------- Tabel ---------- */
 
-.table-card { padding: 0; overflow: hidden; }
+.table-card { padding: 0; overflow-x: auto; }
 
 .admin-table { width: 100%; border-collapse: collapse; }
 
@@ -806,9 +807,14 @@ input::placeholder, textarea::placeholder { color: #9AA9C2; font-weight: 500; }
   width: 58px;
   height: 40px;
   border-radius: 11px;
-  object-fit: contain;
+  object-fit: cover;
   background: #fff;
 }
+/* Kolom judul menentukan lebar minimal tabel; tanpa batas ini tombol aksi
+   terpotong di layar sempit. Kolom tujuan ikut dipecah supaya URL panjang
+   tidak mendorong tabel keluar kartu. */
+[data-panel="banners"] .prog-cell strong { max-width: 178px; }
+[data-panel="banners"] .cell-note { min-width: 140px; overflow-wrap: anywhere; }
 .thumb-none {
   width: 46px;
   height: 46px;

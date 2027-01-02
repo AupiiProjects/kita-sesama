@@ -92,6 +92,25 @@ create table if not exists public.testimonials (
 -- dijalankan ulang tanpa kehilangan data.
 alter table public.testimonials add column if not exists detail text not null default '';
 
+/* Banner hero beranda. Satu baris = satu slide. Kalau tabel ini kosong (atau
+   is_active semua false), beranda kembali memakai tiga slide bawaan di
+   index.html, jadi menghapus banner tidak pernah meninggalkan hero kosong.
+   `link` hanya boleh alamat situs (program?slug=…) atau http(s):// — validasi
+   ada di js/api.js supaya tautan javascript: tidak bisa tersimpan. */
+create table if not exists public.banners (
+  id         uuid primary key default gen_random_uuid(),
+  badge      text not null default '',
+  title      text not null default '',
+  body       text not null default '',
+  image_url  text not null default '',
+  link       text not null default '',
+  cta_label  text not null default 'Lihat program',
+  sort_order integer not null default 0,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- Penghubung akun Supabase Auth ↔ hak kelola. Bukan tempat menyimpan password.
 create table if not exists public.admins (
   user_id    uuid primary key references auth.users (id) on delete cascade,
@@ -110,12 +129,12 @@ create table if not exists public.admins (
 grant usage on schema public to anon, authenticated;
 
 grant select on public.campaigns, public.donations, public.disbursements,
-  public.partners, public.testimonials to anon, authenticated;
+  public.partners, public.testimonials, public.banners to anon, authenticated;
 
 -- Dashboard menyimpan data dengan peran authenticated. Tanpa grant ini, simpan program
 -- gagal walau policy campaigns_write sudah mengizinkan admin (42501 lagi).
 grant insert, update, delete on public.campaigns, public.donations, public.disbursements,
-  public.partners, public.testimonials to authenticated;
+  public.partners, public.testimonials, public.banners to authenticated;
 
 -- Tabel admins sengaja tidak bisa dibaca anon sama sekali; halaman login memakai
 -- fungsi admin_exists() di bawah. Admin hanya butuh select + update atas barisnya.
@@ -174,6 +193,7 @@ alter table public.donations     enable row level security;
 alter table public.disbursements enable row level security;
 alter table public.partners      enable row level security;
 alter table public.testimonials  enable row level security;
+alter table public.banners       enable row level security;
 alter table public.admins        enable row level security;
 
 drop policy if exists campaigns_read on public.campaigns;
@@ -214,6 +234,14 @@ create policy testimonials_read on public.testimonials
 
 drop policy if exists testimonials_write on public.testimonials;
 create policy testimonials_write on public.testimonials
+  for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists banners_read on public.banners;
+create policy banners_read on public.banners
+  for select using (is_active or public.is_admin());
+
+drop policy if exists banners_write on public.banners;
+create policy banners_write on public.banners
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- Admin hanya boleh melihat daftar admin; promosi dilakukan lewat SQL manual.

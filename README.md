@@ -230,6 +230,58 @@ buat akun di **Authentication → Users**, lalu masukkan `id` user itu ke
 `public.admins` lewat SQL. Mencocokkan lewat email bisa gagal diam-diam kalau user
 belum dibuat, jadi pakai UUID-nya.
 
+### Banner beranda
+
+Dashboard → **Banner Beranda** mengatur slide besar di paling atas beranda: gambar,
+label kecil, judul, teks pendek, tujuan, urutan tampil, dan bisa disembunyikan.
+Judul boleh memakai `*satu kata*` supaya kata itu tampil berwarna seperti slide bawaan.
+
+- Satu baris = satu slide, disusun dari `sort_order` kecil ke besar (maksimal 8 yang
+  dimuat beranda).
+- Tujuan boleh program di situs ini (`program?slug=…`), halaman lain (`laporan`), atau
+  tautan `https://` (dibuka di tab baru). Alamat `javascript:` dan `data:` ditolak
+  `linkOk()` di `js/api.js` dan `linkProblem()` di `js/admin.js`.
+- Selama tabelnya kosong — atau semua banner disembunyikan — beranda tetap memakai
+  tiga slide bawaan di `index.html`, jadi menghapus banner tidak pernah meninggalkan
+  hero kosong.
+- Pengunjung hanya melihat baris `is_active = true` (policy `banners_read`); menulis
+  hanya admin (`banners_write`).
+
+Blok SQL di bawah sudah ada di `supabase/schema.sql`. Kalau database lama belum punya
+tabelnya, jalankan blok ini saja di Supabase → **SQL Editor** tanpa mengulang skema lain:
+
+```sql
+create table if not exists public.banners (
+  id         uuid primary key default gen_random_uuid(),
+  badge      text not null default '',
+  title      text not null default '',
+  body       text not null default '',
+  image_url  text not null default '',
+  link       text not null default '',
+  cta_label  text not null default 'Lihat program',
+  sort_order integer not null default 0,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+grant select on public.banners to anon, authenticated;
+grant insert, update, delete on public.banners to authenticated;
+
+alter table public.banners enable row level security;
+
+drop policy if exists banners_read on public.banners;
+create policy banners_read on public.banners
+  for select using (is_active or public.is_admin());
+
+drop policy if exists banners_write on public.banners;
+create policy banners_write on public.banners
+  for all using (public.is_admin()) with check (public.is_admin());
+```
+
+Tanpa tabel itu, panel Banner hanya menampilkan cara membuatnya dan tombol
+**Tambah Banner** tetap mati — dashboard bagian lain tidak ikut error.
+
 ## Catatan penting sebelum rilis publik
 
 - Nomor GoPay dan WhatsApp masih nomor pribadi pengelola.

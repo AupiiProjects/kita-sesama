@@ -16,35 +16,115 @@
   /* ---------- Sorotan: rail + dots ---------- */
 
   const rail = $('#heroRail');
+  const dotsWrap = $('#heroDots');
+  let bannerItems = [];
+  let heroTimer = null;
+  let heroPaused = false;
+
+  const heroDots = () => (dotsWrap ? Array.from(dotsWrap.children) : []);
+
+  const syncHeroDots = () => {
+    if (!rail) return;
+    const dots = heroDots();
+    const width = rail.clientWidth || 1;
+    const index = Math.min(dots.length - 1, Math.round(rail.scrollLeft / width));
+    dots.forEach((dot, i) => dot.classList.toggle('is-on', i === index));
+  };
+
+  const stopHeroTimer = () => {
+    if (heroTimer) {
+      window.clearInterval(heroTimer);
+      heroTimer = null;
+    }
+  };
+
+  const startHeroTimer = () => {
+    stopHeroTimer();
+    if (!rail || reducedMotion) return;
+    heroTimer = window.setInterval(() => {
+      const count = heroDots().length;
+      if (heroPaused || document.hidden || count < 2) return;
+      const width = rail.clientWidth || 1;
+      const next = (Math.round(rail.scrollLeft / width) + 1) % count;
+      rail.scrollTo({ left: next * width, behavior: 'smooth' });
+    }, 6000);
+  };
 
   if (rail) {
-    const dots = $$('#heroDots i');
-    const syncDots = () => {
-      const width = rail.clientWidth || 1;
-      const index = Math.min(dots.length - 1, Math.round(rail.scrollLeft / width));
-      dots.forEach((dot, i) => dot.classList.toggle('is-on', i === index));
-    };
     let ticking = false;
     rail.addEventListener('scroll', () => {
       if (ticking) return;
       ticking = true;
-      window.requestAnimationFrame(() => { ticking = false; syncDots(); });
+      window.requestAnimationFrame(() => { ticking = false; syncHeroDots(); });
     }, { passive: true });
-    syncDots();
-
-    if (!reducedMotion) {
-      let paused = false;
-      let timer = window.setInterval(() => {
-        if (paused || document.hidden) return;
-        const next = (Math.round(rail.scrollLeft / rail.clientWidth) + 1) % dots.length;
-        rail.scrollTo({ left: next * rail.clientWidth, behavior: 'smooth' });
-      }, 6000);
-      rail.addEventListener('touchstart', () => { paused = true; }, { passive: true });
-      rail.addEventListener('pointerdown', () => { paused = true; }, { passive: true });
-      window.addEventListener('pagehide', () => window.clearInterval(timer));
-      timer = null;
-    }
+    rail.addEventListener('touchstart', () => { heroPaused = true; }, { passive: true });
+    rail.addEventListener('pointerdown', () => { heroPaused = true; }, { passive: true });
+    window.addEventListener('pagehide', stopHeroTimer);
+    syncHeroDots();
+    startHeroTimer();
   }
+
+  /* ---------- Banner dari dashboard ---------- */
+
+  /* Tujuan banner boleh program (program?slug=…) supaya tombol Donasi ikut nama
+     programnya, atau tautan situs lain. Kalau daftarnya kosong — tabel belum ada
+     atau semua banner dimatikan — tiga slide bawaan di index.html tetap dipakai. */
+
+  const campaignOfLink = (link) => {
+    const match = /^program\?slug=(.+)$/i.exec(String(link || '').trim());
+    if (!match) return null;
+    let slug = '';
+    try {
+      slug = decodeURIComponent(match[1]);
+    } catch {
+      return null;
+    }
+    return items.find((item) => item.slug === slug) || null;
+  };
+
+  const bannerMarkup = (item, index) => {
+    const campaign = campaignOfLink(item.link);
+    const link = String(item.link || '').trim();
+    const external = /^https?:\/\//i.test(link);
+    const plain = String(item.title || '').replace(/\*/g, '');
+    const heading = DK.escapeHtml(item.title || '').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return `
+      <article class="m-slide">
+        <img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${DK.escapeHtml(plain)}"${index ? ' loading="lazy"' : ' fetchpriority="high"'}>
+        <div class="m-slide-shade"></div>
+        <div class="m-slide-body">
+          ${item.badge ? `<span class="badge">${DK.escapeHtml(item.badge)}</span>` : ''}
+          <h2>${heading}</h2>
+          ${item.body ? `<p>${DK.escapeHtml(item.body)}</p>` : ''}
+          <div class="m-slide-actions">
+            <button type="button" class="btn btn-accent" data-open-donate${campaign ? ` data-campaign="${DK.escapeHtml(campaign.title)}"` : ''}>Donasi Sekarang</button>
+            ${link ? `<a class="btn btn-ghost" href="${DK.escapeHtml(link)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${DK.escapeHtml(item.cta_label || 'Lihat program')}</a>` : ''}
+          </div>
+        </div>
+      </article>`;
+  };
+
+  const paintHero = () => {
+    if (!rail || !bannerItems.length) return;
+    rail.innerHTML = bannerItems.map(bannerMarkup).join('');
+    rail.scrollTo({ left: 0 });
+    if (dotsWrap) {
+      dotsWrap.innerHTML = bannerItems.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('');
+    }
+    heroPaused = false;
+    syncHeroDots();
+    startHeroTimer();
+  };
+
+  const loadBanners = async () => {
+    try {
+      const data = await DK.request('/api/banners');
+      bannerItems = (Array.isArray(data?.items) ? data.items : []).filter((item) => item.title && item.image_url);
+    } catch {
+      bannerItems = [];
+    }
+    paintHero();
+  };
 
   /* ---------- Kartu program ---------- */
 
@@ -141,9 +221,11 @@
       items = [];
     }
     renderPrograms();
+    paintHero();
   };
 
   loadCampaigns();
+  loadBanners();
 
   /* ---------- Suara kebaikan (di bawah tombol Donasi Sekarang) ---------- */
 

@@ -223,6 +223,19 @@
   const proofUrlOk = (value) => typeof value === 'string'
     && (value.startsWith('/api/media/') || value.startsWith(`${SB}/storage/`));
 
+  /* Tujuan banner: alamat situs (program?slug=…) atau http(s)://. Titik dua tidak
+     boleh muncul di alamat relatif, jadi javascript: dan data: ikut tertolak. */
+  const linkOk = (value) => {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    if (raw.length > 300) fail('invalid_input', 400);
+    if (/^https?:\/\/[^\s"'<>`]+$/i.test(raw)) return raw;
+    if (raw.startsWith('//')) fail('invalid_input', 400);
+    if (/^[a-z0-9][a-z0-9._~/?#=&%+-]*$/i.test(raw)) return raw;
+    fail('invalid_input', 400);
+    return '';
+  };
+
   function proofsFromInput(value) {
     if (value === undefined || value === null) return '[]';
     if (!Array.isArray(value) || value.length > 6) fail('invalid_input', 400);
@@ -275,6 +288,8 @@
   const LIST_FIELDS = 'id,slug,title,category,location,excerpt,image_url,target_amount,raised_amount,donor_count,deadline,status,urgent,featured_order,created_at,updated_at';
   const CONTENT_FIELDS = 'id,name,role,quote,detail,image_url,sort_order,created_at';
   const ADMIN_QUOTE_FIELDS = 'id,name,role,quote,detail,image_url,sort_order,is_active,created_at,updated_at';
+  const BANNER_FIELDS = 'id,badge,title,body,image_url,link,cta_label,sort_order,created_at';
+  const ADMIN_BANNER_FIELDS = 'id,badge,title,body,image_url,link,cta_label,sort_order,is_active,created_at,updated_at';
 
   async function disbursedByCampaign() {
     const items = await rest('disbursements', [['select', 'campaign_id,amount,status'], ['limit', '1000']]) || [];
@@ -865,6 +880,23 @@
     };
   }
 
+  function bannerFields(body) {
+    const title = clamp(body?.title, 120);
+    if (title.replace(/\*/g, '').length < 4) fail('invalid_input', 400);
+    const image = mediaOk(body?.image_url);
+    if (!image) fail('invalid_input', 400);
+    return {
+      badge: clamp(body?.badge, 40),
+      title,
+      body: clamp(body?.body, 200),
+      image_url: image,
+      link: linkOk(body?.link),
+      cta_label: clamp(body?.cta_label, 30) || 'Lihat program',
+      sort_order: Math.min(999, num(body?.sort_order)),
+      is_active: body?.is_active === undefined ? true : Boolean(body.is_active),
+    };
+  }
+
   function intParam(search, key, fallback) {
     const raw = new URLSearchParams(search).get(key);
     const value = Number.parseInt(raw, 10);
@@ -886,6 +918,9 @@
     if (routePath === '/api/recap' && method === 'GET') return await publicRecap();
     if (routePath === '/api/testimonials' && method === 'GET') {
       return { items: await rest('testimonials', [['select', CONTENT_FIELDS], ['is_active', 'eq.true'], ['order', 'sort_order.asc'], ['limit', '24']]) || [] };
+    }
+    if (routePath === '/api/banners' && method === 'GET') {
+      return { items: await rest('banners', [['select', BANNER_FIELDS], ['is_active', 'eq.true'], ['order', 'sort_order.asc'], ['limit', '8']]) || [] };
     }
 
     const donationList = routePath.match(/^\/api\/campaigns\/([^/]+)\/donations$/);
@@ -971,6 +1006,22 @@
     }
     if (routePath === '/api/admin/testimonials' && method === 'POST') {
       return await createRecord('testimonials', testimonialFields(body), body);
+    }
+
+    if (routePath === '/api/admin/banners' && method === 'GET') {
+      return { items: await rest('banners', [['select', ADMIN_BANNER_FIELDS], ['order', 'sort_order.asc'], ['limit', '30']]) || [] };
+    }
+    if (routePath === '/api/admin/banners' && method === 'POST') {
+      return await createRecord('banners', bannerFields(body), body);
+    }
+
+    const adminBanner = routePath.match(/^\/api\/admin\/banners\/([^/]+)$/);
+    if (adminBanner) {
+      if (method === 'PUT') return await updateRecord('banners', adminBanner[1], bannerFields(body));
+      if (method === 'DELETE') {
+        await rest('banners', [['id', `eq.${adminBanner[1]}`]], { method: 'DELETE' });
+        return { ok: true };
+      }
     }
 
     const statusRoute = routePath.match(/^\/api\/admin\/campaigns\/([^/]+)\/status$/);

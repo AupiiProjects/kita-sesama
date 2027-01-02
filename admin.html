@@ -38,6 +38,7 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-9.5 18-2.2-7.3L3 11.5 21 3Z"/><path d="M21 3 9.3 13.7"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
     <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m6 16 4-4 3 3 2-2 3 3"/><circle cx="9" cy="9.5" r="1.3"/></symbol>
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v14"/><path d="M14 10h4a1 1 0 0 1 1 1v9"/><path d="M7 9h4M7 13h4M7 17h4M2.5 20h19"/></symbol>
   </svg>
 
@@ -107,6 +108,9 @@
         </div>
         <div class="side-group">
           <span class="side-label">Konten Situs</span>
+          <a class="side-link" href="#banners" data-view="banners">
+            <svg class="icon"><use href="#i-image"/></svg>Banner Beranda
+          </a>
           <a class="side-link" href="#voices" data-view="voices">
             <svg class="icon"><use href="#i-quote"/></svg>Suara Kebaikan
           </a>
@@ -396,6 +400,44 @@
           </div>
         </section>
 
+        <!-- Banner beranda -->
+        <section class="panel" data-panel="banners" hidden>
+          <div class="list-toolbar">
+            <div class="toolbar-info">
+              <strong>Banner Beranda</strong>
+              <span>Slide besar di paling atas situs. Banner yang tampil disusun dari urutan kecil ke besar. Selama daftar ini kosong, tiga banner bawaan tetap dipakai.</span>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="newBannerBtn">
+                <svg class="icon"><use href="#i-plus"/></svg>Tambah Banner
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-notice" id="bannerNotice" hidden>
+            <p>Tabel <code>banners</code> belum ada di Supabase, jadi banner belum bisa disimpan. Jalankan bagian <strong>Banner beranda</strong> di <code>supabase/schema.sql</code> lewat Supabase → SQL Editor, lalu muat ulang halaman ini.</p>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Gambar</th>
+                  <th>Judul</th>
+                  <th>Tujuan</th>
+                  <th>Urutan</th>
+                  <th>Status</th>
+                  <th class="th-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bannerRows"></tbody>
+            </table>
+            <div class="table-empty" id="bannerEmpty" hidden>
+              Belum ada banner. Klik <strong>Tambah Banner</strong> untuk memasang banner sendiri; tiga banner bawaan otomatis tergantikan.
+            </div>
+          </div>
+        </section>
+
         <!-- Suara kebaikan -->
         <section class="panel" data-panel="voices" hidden>
           <div class="list-toolbar">
@@ -524,7 +566,7 @@
               <input type="file" id="fImageFile" accept="image/jpeg,image/png,image/webp" hidden>
             </label>
             <label class="image-url">atau tempel URL gambar
-              <input type="url" id="fImageUrl" placeholder="https://… atau /assets/img/…">
+              <input type="text" id="fImageUrl" placeholder="https://… atau /assets/img/…">
             </label>
             <p class="field-hint">Gambar diunggah diperkecil otomatis agar situs tetap cepat.</p>
           </div>
@@ -670,7 +712,7 @@
             </label>
             <button type="button" class="link-btn" id="qImageClear">Hapus foto</button>
             <label class="image-url">atau tempel URL gambar
-              <input type="url" id="qImageUrl" placeholder="https://… atau /api/media/…">
+              <input type="text" id="qImageUrl" placeholder="https://… atau /api/media/…">
             </label>
             <p class="field-hint">Foto tampil besar di sisi kiri kartu kutipan. Gunakan foto terbaik dan izin narasumber sebelum menampilkannya.</p>
           </div>
@@ -690,6 +732,72 @@
         <div class="admin-modal-foot">
           <button type="button" class="btn btn-outline" data-close-quote>Batal</button>
           <button type="submit" class="btn btn-primary" id="quoteSubmit">Simpan kutipan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Editor banner -->
+  <div class="admin-modal" id="bannerModal" aria-hidden="true">
+    <div class="admin-modal-backdrop" data-close-banner></div>
+    <div class="admin-modal-panel is-medium" role="dialog" aria-modal="true" aria-labelledby="bannerModalTitle">
+      <div class="admin-modal-head">
+        <div>
+          <h2 id="bannerModalTitle">Tambah banner</h2>
+          <p>Gambar menentukan tampilan slide, judul dan teks menentukan pesannya. Semua kata boleh ditulis sendiri.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-banner aria-label="Tutup form banner">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <form id="bannerForm" class="admin-modal-body">
+        <div class="form-grid">
+          <label>Label kecil<input type="text" id="bBadge" maxlength="40" placeholder="Contoh: Program Kemanusiaan"></label>
+          <label>Teks tombol<input type="text" id="bCta" maxlength="30" placeholder="Lihat program"></label>
+        </div>
+        <label>Judul banner<input type="text" id="bTitle" maxlength="120" required placeholder="Contoh: Untuk Mereka yang Sedang Berjuang"></label>
+        <p class="field-hint">Bungkus satu kata dengan tanda bintang supaya tampil berwarna, contoh: <code>Untuk Mereka yang *Berjuang*</code>.</p>
+        <label>Teks pendek<textarea id="bBody" rows="2" maxlength="200" placeholder="Satu kalimat penjelas di bawah judul. Boleh dikosongkan."></textarea></label>
+
+        <div class="image-field">
+          <div class="image-preview" id="bImagePreview"><span>Belum ada gambar</span></div>
+          <div class="image-controls">
+            <label class="btn btn-outline btn-sm upload-btn">
+              <svg class="icon"><use href="#i-upload"/></svg>Unggah gambar
+              <input type="file" id="bImageFile" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <button type="button" class="link-btn" id="bImageClear">Hapus gambar</button>
+            <label class="image-url">atau tempel URL gambar
+              <input type="text" id="bImageUrl" placeholder="https://… atau /api/media/…">
+            </label>
+            <p class="field-hint">Gambar wajib ada. Pakai foto landscape (misal 1600×900) dengan wajah atau kegiatan nyata, bukan logo.</p>
+          </div>
+        </div>
+
+        <label>Tujuan banner
+          <select id="bTarget">
+            <option value="">— Pilih program —</option>
+            <option value="__custom">Link lain (ketik sendiri)</option>
+          </select>
+        </label>
+        <label>Alamat link<input type="text" id="bLink" maxlength="300" placeholder="program?slug=nama-program, laporan, atau https://…"></label>
+        <p class="field-hint">Dibiarkan kosong juga boleh: slide tetap tampil, hanya tombolnya yang tidak ke mana-mana. Alamat yang boleh dipakai hanya program di situs ini, halaman situs, atau tautan <strong>https://</strong>.</p>
+
+        <div class="form-grid">
+          <label>Urutan tampil<input type="number" id="bOrder" min="0" max="999" step="1" value="0"></label>
+          <label>Status
+            <select id="bActive">
+              <option value="1">Tampil di beranda</option>
+              <option value="0">Disembunyikan</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="form-error" id="bannerError" role="alert" hidden></p>
+        <div class="admin-modal-foot">
+          <button type="button" class="btn btn-outline" data-close-banner>Batal</button>
+          <button type="submit" class="btn btn-primary" id="bannerSubmit">Simpan banner</button>
         </div>
       </form>
     </div>
