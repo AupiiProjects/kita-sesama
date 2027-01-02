@@ -670,6 +670,16 @@
     const whatsapp = normalizeWa(body?.whatsapp);
     if (!whatsapp) fail('invalid_phone', 400);
     const email = clamp(body?.email, 160);
+    const fromAccount = body?.source === 'akun';
+    const title = clamp(body?.campaign_title, 200).trim();
+    const amount = Math.max(0, Math.floor(Number(body?.amount) || 0));
+    /* Bentuknya harus sama dengan yang diterima kebijakan donor_contacts_add di
+       Supabase: nomor 62…, dan untuk sumber 'donasi' programnya wajib ada serta
+       sudah terbit. Kalau tidak cocok, database menolaknya dan nomornya hilang
+       diam-diam — jadi aturan itu ditiru di sini, bukan dilawan. */
+    if (!/^62[0-9]{8,15}$/.test(whatsapp)) fail('invalid_phone', 400);
+    if (fromAccount && (amount !== 0 || title)) fail('invalid_input', 400);
+    if (!fromAccount && (amount < 1000 || title.length < 3)) fail('invalid_input', 400);
     await rest('donor_contacts', [], {
       method: 'POST',
       jsonBody: true,
@@ -677,10 +687,10 @@
         whatsapp,
         name: clamp(body?.name, 80),
         email: EMAIL.test(email) ? email : '',
-        source: body?.source === 'akun' ? 'akun' : 'donasi',
-        campaign_title: clamp(body?.campaign_title, 200),
+        source: fromAccount ? 'akun' : 'donasi',
+        campaign_title: fromAccount ? '' : title,
         note: clamp(body?.note, 300),
-        amount: Math.max(0, Math.floor(Number(body?.amount) || 0)),
+        amount: fromAccount ? 0 : amount,
       },
     });
     return { ok: true };
@@ -812,6 +822,21 @@
     return bytes;
   }
 
+  /* Jenis file dibaca dari isinya, bukan dari yang diklaim browser. PDF sudah begitu;
+     sekarang JPG, PNG, dan WEBP ikut diperiksa tanda tangan byte pertamanya, supaya
+     halaman HTML tidak bisa naik dengan mime image/png lalu disajikan sebagai gambar. */
+  function isImageBytes(mime, bytes) {
+    const text = (offset, value) => {
+      for (let i = 0; i < value.length; i += 1) {
+        if (String.fromCharCode(bytes[offset + i]) !== value[i]) return false;
+      }
+      return true;
+    };
+    if (mime === 'image/jpeg') return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/png') return bytes[0] === 0x89 && text(1, 'PNG');
+    return text(0, 'RIFF') && text(8, 'WEBP');
+  }
+
   async function uploadMedia(body) {
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
     if (!allowed.includes(body?.mime)) fail('invalid_input', 400);
@@ -820,6 +845,7 @@
     if (bytes.length > 3300000) fail('payload_too_large', 413);
     const isPdf = body.mime === 'application/pdf';
     if (isPdf && String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') fail('invalid_input', 400);
+    if (!isPdf && !isImageBytes(body.mime, bytes)) fail('invalid_input', 400);
     const name = `${nowSec().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${isPdf ? 'pdf' : body.mime.split('/')[1]}`;
     const path = `${isPdf ? 'proofs' : 'images'}/${name}`;
     const response = await fetch(`${SB}/storage/v1/object/media/${path}`, {

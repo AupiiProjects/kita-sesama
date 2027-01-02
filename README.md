@@ -234,6 +234,40 @@ respons, dan tidak pernah di-commit. Fungsi server mengambilnya dari
 Selama `midtransClientKey` kosong, tombol bayar online tidak dirender sama sekali dan situs
 berperilaku persis seperti versi GoPay + WhatsApp.
 
+### Hasil audit keamanan (2027-01-02, diukur bukan ditebak)
+
+Bukti dikumpulkan dari: permintaan nyata ke PostgREST memakai publishable key, pembacaan
+seluruh riwayat git, header HTTP live, dan penelusuran semua titik `innerHTML`.
+
+| Titik | Putusan | Buktinya |
+| --- | --- | --- |
+| Kunci API di server | aman | Server Key & service role hanya dari env (`api/midtrans/charge.js`); `js/site-config.js` hanya berisi publishable key, Google Client ID, dan payload QRIS yang memang publik |
+| Provider auth | aman | Supabase Auth + Google Identity Services, tidak ada auth buatan sendiri |
+| RLS / anti-IDOR | aman | `donor_contacts` dan `admins` → **401** untuk anon; `campaigns?status=eq.draft` → `[]`; `donations?status=eq.pending` → `[]`; `rpc/bootstrap_admin` → **401** |
+| Hash password | aman | Tidak ada kolom password di `admins`; hashing dikerjakan Supabase Auth |
+| Validasi server | aman sejak audit | Kebijakan `donor_contacts_add` memaksa bentuk baris + pemicu `donor_contacts_burst` membatasi laju (20/menit) |
+| Escape anti-XSS | aman | Semua teks donatur dan admin dibungkus `DK.escapeHtml()`; slug lewat `encodeURIComponent`; pesan donatur tidak dirender di halaman publik; semua `target="_blank"` punya `noopener` |
+| Query berparameter | aman | Tidak ada SQL rakitan — semua lewat PostgREST; SQL teks hanya ada di file migrasi |
+| Rate limit | aman sejak audit | `charge` ±6/menit per IP (in-memory, antar-instance tidak dibagi) + atap 20 baris/menit di database untuk kontak |
+| Security header | aman | Live: CSP penuh, HSTS 2 tahun, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`; `/supabase/schema.sql` dan `/functions/routes.mjs` → **404** |
+| Token CSRF | tidak berlaku | Nol pemakaian `document.cookie`; sesi lewat header Bearer, jadi tidak ada CSRF cookie. Konsekuensinya CSP wajib tetap ketat |
+| Batas upload | aman sejak audit | Maks 3,3 MB, daftar mime tetap, dan kini JPG/PNG/WEBP/PDF diperiksa tanda tangan byte pertamanya (`isImageBytes`) |
+| Nilai dari server | aman | Nominal ditetapkan dan diverifikasi ulang di `charge` + `webhook`; webhook tidak pernah menulis `donations` — donasi terbit hanya setelah admin menyetujui |
+| Update dependency | tidak berlaku | Tidak ada `package.json` dan tidak ada paket npm; skrip vendor dimuat dari host yang dikunci CSP |
+| Riwayat git | bersih untuk secret | Nol `service_role`, nol JWT, nol `SB-Mid-server-` di **seluruh** commit. Tersisa satu email author pribadi (butuh persetujuan untuk menulis riwayat) |
+| Pantau login gagal | belum ada | Supabase menyimpannya di Authentication → Logs, tapi tidak ada peringatan. Di luar kode situs |
+| Tes sebelum launch | sebagian | Jalur QRIS/GoPay sudah terbukti; jalur Midtrans masih `503 payment_not_configured` karena env belum diisi |
+
+Tambahan di luar daftar itu yang kini dipasang: **logout otomatis 20 menit** di
+`js/admin.js` (dashboard memuat nomor donatur), `admin.html` sudah `noindex, nofollow`,
+dan `security.txt` punya masa berlaku.
+
+Yang masih menunggu tindakan di dashboard, bukan di kode: tabel `payments` dan bucket
+Storage `media` **belum ada** di proyek Supabase (keduanya terukur 404/`NoSuchBucket`),
+sehingga pembayaran online dan unggah bukti transfer belum bisa berjalan. Menjalankan
+seluruh `supabase/schema.sql` sekali lagi menyelesaikan ini — file itu idempoten dan tidak
+berisi `delete`, `truncate`, maupun `drop table`.
+
 ## QRIS dinamis sementara (jembatan sebelum Midtrans aktif)
 
 Situs bisa mengubah QRIS statis yayasan menjadi QRIS yang nominalnya terisi sendiri
@@ -389,12 +423,21 @@ create policy donor_contacts_add on public.donor_contacts
   for insert to anon, authenticated
   with check (
     source in ('donasi', 'akun')
-    and char_length(whatsapp) between 10 and 17
+    and whatsapp ~ '^62[0-9]{8,15}$'
     and char_length(name) <= 80
     and char_length(email) <= 160
-    and char_length(campaign_title) <= 200
     and char_length(note) <= 300
-    and amount >= 0
+    and (
+      (source = 'akun' and amount = 0 and campaign_title = '')
+      or (
+        amount between 1000 and 100000000
+        and char_length(campaign_title) between 3 and 200
+        and exists (
+          select 1 from public.campaigns c
+          where c.title = campaign_title and c.status = 'published'
+        )
+      )
+    )
   );
 
 drop policy if exists donor_contacts_read on public.donor_contacts;
@@ -408,7 +451,38 @@ create policy donor_contacts_write on public.donor_contacts
 drop policy if exists donor_contacts_remove on public.donor_contacts;
 create policy donor_contacts_remove on public.donor_contacts
   for delete to authenticated using (public.is_admin());
+
+-- Atap banjir: lebih dari 20 baris per menit dari jalur non-admin ditolak.
+create or replace function public.donor_contacts_burst()
+returns trigger
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if public.is_admin() then
+    return new;
+  end if;
+  if (select count(*) from public.donor_contacts
+      where created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'too_many_contacts' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.donor_contacts_burst() from public;
+
+drop trigger if exists donor_contacts_burst on public.donor_contacts;
+create trigger donor_contacts_burst
+  before insert on public.donor_contacts
+  for each row execute function public.donor_contacts_burst();
 ```
+
+Kedua lapisan itu bekerja sama: kebijakan RLS menjaga **bentuk** baris (nomor harus
+sudah dipernormalisasi ke `62…`, nominal 1.000–100.000.000, dan program yang disebut
+harus benar-benar ada serta sudah terbit), pemicunya menjaga **laju** masuk. Aturan
+yang sama ditiru di `addContact()` (`js/api.js`) supaya donatur sungguhan tidak pernah
+ditolak database.
 
 Sama seperti banner: tanpa tabelnya panel hanya menampilkan cara membuatnya, pencatatan
 kontak gagal diam-diam, dan donasi tetap berjalan seperti biasa.

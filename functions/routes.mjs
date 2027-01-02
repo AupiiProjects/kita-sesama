@@ -89,6 +89,20 @@ export function application({ db, BackendError }) {
   };
   const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
+  /* Tanda tangan byte pertama, salinan dari js/api.js: jenis file dinilai dari
+     isinya, bukan dari mime yang dikirim pengunggah. */
+  const isImageBytes = (mime, bytes) => {
+    const text = (offset, value) => {
+      for (let i = 0; i < value.length; i += 1) {
+        if (String.fromCharCode(bytes[offset + i]) !== value[i]) return false;
+      }
+      return true;
+    };
+    if (mime === 'image/jpeg') return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    if (mime === 'image/png') return bytes[0] === 0x89 && text(1, 'PNG');
+    return text(0, 'RIFF') && text(8, 'WEBP');
+  };
+
   async function sha256Hex(text) {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return hex(new Uint8Array(digest));
@@ -754,15 +768,23 @@ export function application({ db, BackendError }) {
   async function addContact(body) {
     const whatsapp = normalizeWa(body?.whatsapp);
     if (!whatsapp) fail('invalid_phone', 400);
+    if (!/^62[0-9]{8,15}$/.test(whatsapp)) fail('invalid_phone', 400);
     const email = cut(body?.email, 160);
+    const fromAccount = body?.source === 'akun';
+    const title = cut(body?.campaign_title, 200);
+    const amount = Math.max(0, Math.floor(Number(body?.amount) || 0));
+    /* Samakan dengan donor_contacts_add di supabase/schema.sql: sumber 'akun' tidak
+       membawa program, sumber 'donasi' selalu punya nominal dan program nyata. */
+    if (fromAccount && (amount !== 0 || title)) fail('invalid_input', 400);
+    if (!fromAccount && (amount < 1000 || title.length < 3)) fail('invalid_input', 400);
     const inserted = rows(await db.from('donor_contacts').insert({
       whatsapp,
       name: cut(body?.name, 80),
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
-      source: body?.source === 'akun' ? 'akun' : 'donasi',
-      campaign_title: cut(body?.campaign_title, 200),
+      source: fromAccount ? 'akun' : 'donasi',
+      campaign_title: fromAccount ? '' : title,
       note: cut(body?.note, 300),
-      amount: Math.max(0, Math.floor(Number(body?.amount) || 0)),
+      amount: fromAccount ? 0 : amount,
       created_at: new Date().toISOString(),
     }));
     return json(inserted?.[0] || { ok: true }, { status: 201 });
@@ -911,6 +933,7 @@ export function application({ db, BackendError }) {
     try { bytes = fromB64(body.data_base64); } catch { fail('invalid_input', 400); }
     if (!bytes.length || bytes.length > 3300000) fail('payload_too_large', 413);
     if (mime === 'application/pdf' && String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') fail('invalid_input', 400);
+    if (mime !== 'application/pdf' && !isImageBytes(mime, bytes)) fail('invalid_input', 400);
     const inserted = rows(await db.from('media').insert({ mime, data_b64: body.data_base64 }).select('id'));
     return json({ url: `/api/media/${inserted[0].id}` }, { status: 201 });
   }

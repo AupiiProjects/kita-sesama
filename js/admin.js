@@ -377,6 +377,28 @@
     location.reload();
   });
 
+  /* Dashboard ini berisi nomor WhatsApp dan nama donatur. Laptop yang ditinggal
+     tidak boleh tetap terbuka untuk orang lain, jadi sesi ditutup sendiri setelah
+     20 menit tanpa klik, ketik, atau sentuhan. Batas waktunya sengaja longgar:
+     yang mau dilindungi adalah data orang, bukan kenyamanan masuk ulang. */
+  const IDLE_LIMIT = 20 * 60 * 1000;
+  let lastActivity = Date.now();
+  const markActivity = () => { lastActivity = Date.now(); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach((type) => {
+    document.addEventListener(type, markActivity, { passive: true });
+  });
+  async function closeIdleSession() {
+    if (adminShell.hidden) return;
+    if (Date.now() - lastActivity < IDLE_LIMIT) return;
+    try { await DK.request('/api/admin/logout', { method: 'POST' }); } catch { /* ignore */ }
+    DK.setSessionToken('');
+    showAuth('login', 'Sesi ditutup otomatis karena 20 menit tidak ada aktivitas.');
+  }
+  window.setInterval(closeIdleSession, 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) closeIdleSession();
+  });
+
   /* ---------- dashboard ---------- */
 
   function renderDashboard() {

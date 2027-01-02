@@ -270,21 +270,31 @@ drop policy if exists banners_write on public.banners;
 create policy banners_write on public.banners
   for all using (public.is_admin()) with check (public.is_admin());
 
-/* Kontak donatur: pengisi formulir boleh menambah barisnya sendiri, dengan
-   panjang kolom dibatasi langsung di database (sama seperti pemotongan di
-   js/api.js) supaya tabel ini tidak menampung sembarang teks. Membaca,
-   menandai sudah dihubungi, dan menghapus khusus akun admin. */
+/* Kontak donatur: pengisi formulir boleh menambah barisnya sendiri, tapi bentuknya
+   dipaksa sama persis dengan hasil js/api.js — nomor sudah dipernormalisasi ke 62…,
+   nominal masuk akal, dan program yang disebut harus benar-benar ada dan sudah
+   terbit. Tanpa ini, kunci publik saja sudah cukup untuk menimbun tabel dengan baris
+   karangan. Membaca, menandai sudah dihubungi, dan menghapus khusus akun admin. */
 drop policy if exists donor_contacts_add on public.donor_contacts;
 create policy donor_contacts_add on public.donor_contacts
   for insert to anon, authenticated
   with check (
     source in ('donasi', 'akun')
-    and char_length(whatsapp) between 10 and 17
+    and whatsapp ~ '^62[0-9]{8,15}$'
     and char_length(name) <= 80
     and char_length(email) <= 160
-    and char_length(campaign_title) <= 200
     and char_length(note) <= 300
-    and amount >= 0
+    and (
+      (source = 'akun' and amount = 0 and campaign_title = '')
+      or (
+        amount between 1000 and 100000000
+        and char_length(campaign_title) between 3 and 200
+        and exists (
+          select 1 from public.campaigns c
+          where c.title = campaign_title and c.status = 'published'
+        )
+      )
+    )
   );
 
 drop policy if exists donor_contacts_read on public.donor_contacts;
@@ -298,6 +308,35 @@ create policy donor_contacts_write on public.donor_contacts
 drop policy if exists donor_contacts_remove on public.donor_contacts;
 create policy donor_contacts_remove on public.donor_contacts
   for delete to authenticated using (public.is_admin());
+
+/* Atap banjir. Kebijakan di atas menjaga BENTUK baris, tapi tidak menjaga LAJU:
+   kunci publik tetap bisa dipakai mengirim ribuan baris dalam semenit. Pemicu ini
+   menolak laju di atas 20 baris per menit dari jalur mana pun selain akun admin
+   (20 per menit = 1.200 per jam, jauh di atas kebutuhan formulir donasi situs ini).
+   security definer diperlukan supaya penghitungan barisnya tidak ikut disaring RLS. */
+create or replace function public.donor_contacts_burst()
+returns trigger
+language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if public.is_admin() then
+    return new;
+  end if;
+  if (select count(*) from public.donor_contacts
+      where created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'too_many_contacts' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.donor_contacts_burst() from public;
+
+drop trigger if exists donor_contacts_burst on public.donor_contacts;
+create trigger donor_contacts_burst
+  before insert on public.donor_contacts
+  for each row execute function public.donor_contacts_burst();
 
 -- Admin hanya boleh melihat daftar admin; promosi dilakukan lewat SQL manual.
 drop policy if exists admins_read on public.admins;
