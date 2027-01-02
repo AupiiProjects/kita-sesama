@@ -1461,13 +1461,17 @@
         names.map((name) => `<option value="${escape(name)}">${escape(name)}</option>`).join('')}`;
     }
     const picked = picker.value === 'all' || names.includes(picker.value) ? picker.value : 'all';
+    const waNumbers = matchContacts(rows);
+    const paired = rows.map((item, index) => ({ item, wa: waNumbers[index] }));
 
-    const shown = rows.filter((item) => {
+    const shown = paired.filter((entry) => {
+      const item = entry.item;
       if (picked !== 'all' && item.campaign_title !== picked) return false;
       if (!query) return true;
-      return `#${item.ref} ${donorLabel(item.name)} ${item.campaign_title} ${item.note}`.toLowerCase().includes(query);
+      return `#${item.ref} ${donorLabel(item.name)} ${item.campaign_title} ${item.note} ${entry.wa ? entry.wa.whatsapp : ''}`
+        .toLowerCase().includes(query);
     });
-    const total = shown.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const total = shown.reduce((sum, entry) => sum + Number(entry.item.amount || 0), 0);
     const filtered = query || picked !== 'all';
     $('#donorSummary').textContent = rows.length
       ? `${shown.length} dari ${rows.length} donasi · ${rupiah(total)}`
@@ -1476,8 +1480,10 @@
     if (!rows.length) empty.textContent = 'Data donatur muncul otomatis setelah donasi dicatat.';
     else if (filtered) empty.textContent = 'Tidak ada donasi yang cocok. Coba kata lain atau pilih "Semua program".';
     else empty.textContent = 'Belum ada donasi yang sudah diverifikasi.';
-    body.innerHTML = shown.map((item) => {
+    body.innerHTML = shown.map((entry) => {
+      const item = entry.item;
       const name = donorLabel(item.name);
+      const digits = entry.wa ? waDigits(entry.wa.whatsapp) : '';
       return `
       <tr>
         <td>
@@ -1489,6 +1495,9 @@
             </div>
           </div>
         </td>
+        <td class="donor-wa">${digits
+          ? `<a class="wa-link" href="https://wa.me/${digits}" target="_blank" rel="noopener" title="Buka WhatsApp untuk ${escape(name)}">${escape(DK.formatWa(digits))}</a>`
+          : '<span class="wa-missing">—</span>'}</td>
         <td class="donor-campaign">${escape(item.campaign_title)}</td>
         <td class="donor-amount"><strong>${escape(rupiah(item.amount))}</strong></td>
         <td class="donor-when">${escape(DK.formatDate(item.donated_at))}<span>${escape(donorTime(item.donated_at))}</span></td>
@@ -1504,6 +1513,40 @@
 
   const CONTACT_SOURCE = { donasi: 'Formulir donasi', akun: 'Disimpan di menu Akun' };
   const waDigits = (value) => String(value || '').replace(/\D/g, '');
+  const normText = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const waKey = (title, amount) => `${normText(title)}|${Math.round(Number(amount) || 0)}`;
+
+  /* Panel Donatur juga menampilkan nomornya, tapi nomor sengaja tidak disimpan
+     di tabel donasi: donasi ikut dibaca halaman publik. Jadi angkanya digabung
+     dari daftar kontak yang sudah dimuat — program dan nominal harus sama,
+     yang paling dekat waktunya dipakai lebih dulu, dan satu kontak hanya boleh
+     dipakai satu donasi. Donasi lama (sebelum kolom nomor ada) tetap "—". */
+  function matchContacts(rows) {
+    const pool = new Map();
+    state.contacts.forEach((item) => {
+      if (!waDigits(item.whatsapp)) return;
+      const key = waKey(item.campaign_title, item.amount);
+      if (!pool.has(key)) pool.set(key, []);
+      pool.get(key).push(item);
+    });
+    return rows.map((item) => {
+      const list = pool.get(waKey(item.campaign_title, item.amount));
+      if (!list || !list.length) return null;
+      const when = Date.parse(item.donated_at) || 0;
+      const note = normText(item.note);
+      let best = 0;
+      let bestScore = Infinity;
+      list.forEach((contact, index) => {
+        const sameNote = note && note === normText(contact.note) ? 0 : 1;
+        const score = sameNote * 1e15 + Math.abs((Date.parse(contact.created_at) || 0) - when);
+        if (score < bestScore) {
+          bestScore = score;
+          best = index;
+        }
+      });
+      return list.splice(best, 1)[0];
+    });
+  }
 
   function renderContacts() {
     const body = $('#contactRows');

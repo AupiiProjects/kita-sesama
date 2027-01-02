@@ -351,6 +351,13 @@ dan status `Menunggu` / `Sudah dihubungi`.
   dihubungi" di Bento Dashboard dihitung dari data yang sama, tanpa permintaan ekstra.
 - Nomor tidak pernah tampil di halaman publik dan tidak ikut `/api/donors` mana pun:
   anon hanya punya hak INSERT, SELECT/UPDATE/DELETE khusus akun admin.
+- Panel **Donatur** punya kolom *Nomor WhatsApp* (kolom kedua, setelah nama). Angkanya
+  tidak disimpan di tabel `donations` — tabel itu dibaca halaman publik — melainkan
+  digabung di browser oleh `matchContacts()` di `js/admin.js`: program dan nominal harus
+  sama, kontak yang paling dekat waktunya dipakai lebih dulu, dan satu kontak hanya
+  dipakai satu donasi. Karena itu donasi lama (dicatat sebelum kolom nomor ada)
+  menampilkan `—`, dan dua donasi identik di hari yang sama bisa tertukar nomornya;
+  panel **Hubungi Donatur** tetap sumber yang paling akurat.
 
 Blok SQL-nya ada di `supabase/schema.sql` (bagian *Kontak donatur*). Untuk database lama,
 jalankan blok ini saja di Supabase → **SQL Editor**:

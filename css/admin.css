@@ -1090,6 +1090,8 @@ input::placeholder, textarea::placeholder { color: #9AA9C2; font-weight: 500; }
   color: var(--ink-500);
 }
 .row-btn.is-done { border-color: var(--green-200, #CDE9DA); background: var(--green-50); color: var(--green-600); }
+.wa-missing { color: #93A4C1; }
+[data-panel="donors"] .donor-wa { white-space: nowrap; }
 .thumb-none {
   width: 46px;
   height: 46px;
