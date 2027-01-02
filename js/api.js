@@ -281,7 +281,16 @@
     distributed_at: item.distributed_at,
   });
 
-  const donorName = (value) => String(value || '').trim() || 'Hamba Allah';
+  const ANON_DONOR = 'Teman Baik';
+  const LEGACY_ANON = /^hamba allah$/i;
+
+  /* Donatur tanpa nama tetap dapat satu identitas. Donasi lama tersimpan dengan
+     tulisan "Hamba Allah", jadi nilai itu ikut dibaca sebagai nama bawaan
+     supaya dinding donatur tidak menampilkan dua sebutan berbeda. */
+  const donorName = (value) => {
+    const name = String(value || '').trim();
+    return !name || LEGACY_ANON.test(name) ? ANON_DONOR : name;
+  };
 
   /* ---------- baca publik ---------- */
 
@@ -378,7 +387,7 @@
     for (const item of donations) {
       if (!byId.has(item.campaign_id)) continue;
       const name = donorName(item.donor_name);
-      if (name === 'Hamba Allah') continue;
+      if (name === ANON_DONOR) continue;
       const key = name.toLowerCase();
       const entry = donorMap.get(key) || { name, total: 0, count: 0 };
       entry.total += Number(item.amount || 0);
@@ -520,7 +529,7 @@
       jsonBody: true,
       body: {
         campaign_id: campaignId,
-        donor_name: clamp(body?.donor_name, 120) || 'Hamba Allah',
+        donor_name: donorName(clamp(body?.donor_name, 120)),
         amount,
         method: ['gopay', 'transfer', 'tunai', 'lainnya'].includes(body?.method) ? body.method : 'gopay',
         note: clamp(body?.note, 300),
@@ -570,7 +579,7 @@
       jsonBody: true,
       body: {
         campaign_id: payment.campaign_id,
-        donor_name: clamp(payment.donor_name, 120) || 'Hamba Allah',
+        donor_name: donorName(clamp(payment.donor_name, 120)),
         amount,
         method: 'midtrans',
         note: clamp([payment.note, `Midtrans ${payment.payment_type || 'snap'} ${payment.order_id}`].filter(Boolean).join(' • '), 300),
@@ -623,20 +632,30 @@
     return { ok: true };
   }
 
+  /* Satu baris = satu donasi, bukan satu nama. Donatur anonim yang namanya sama
+     tetap terbaca sebagai transaksi tersendiri. */
   async function listDonors() {
-    const items = await rest('donations', [['select', 'donor_name,amount,donated_at,status'], ['order', 'donated_at.desc'], ['limit', '1000']]) || [];
-    const map = new Map();
-    for (const item of items) {
-      if (item.status !== 'verified') continue;
-      const name = donorName(item.donor_name);
-      const key = name.toLowerCase();
-      const entry = map.get(key) || { name, total: 0, count: 0, last: '' };
-      entry.total += Number(item.amount || 0);
-      entry.count += 1;
-      if (!entry.last || item.donated_at > entry.last) entry.last = item.donated_at;
-      map.set(key, entry);
-    }
-    return Array.from(map.values()).sort((a, b) => b.total - a.total).slice(0, 200);
+    const [items, campaigns] = await Promise.all([
+      rest('donations', [
+        ['select', 'id,donor_name,amount,note,method,donated_at,status,campaign_id'],
+        ['order', 'donated_at.desc'],
+        ['limit', '1000'],
+      ]) || [],
+      rest('campaigns', [['select', 'id,title']]) || [],
+    ]);
+    const titles = new Map(campaigns.map((item) => [item.id, item.title]));
+    return items
+      .filter((item) => item.status === 'verified')
+      .slice(0, 500)
+      .map((item) => ({
+        ref: String(item.id || '').replace(/-/g, '').slice(0, 5).toUpperCase(),
+        name: donorName(item.donor_name),
+        amount: Number(item.amount || 0),
+        note: String(item.note || '').trim(),
+        method: item.method || '',
+        donated_at: item.donated_at,
+        campaign_title: titles.get(item.campaign_id) || 'Program dihapus',
+      }));
   }
 
   async function createDisbursement(body) {

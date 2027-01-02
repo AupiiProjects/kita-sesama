@@ -156,7 +156,7 @@
           <h3>${t('Atau lanjut tanpa akun')}</h3>
           <label class="field">
             <span>${t('Nama kamu')}</span>
-            <input type="text" id="guestName" placeholder="${t('Boleh juga “Hamba Allah”')}" autocomplete="name">
+            <input type="text" id="guestName" placeholder="${t('Boleh juga “Teman Baik”')}" autocomplete="name">
           </label>
           <button type="button" class="btn btn-primary btn-block" id="guestGo">${t('Lanjut')}</button>
         </div>`;

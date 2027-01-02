@@ -815,6 +815,14 @@ input::placeholder, textarea::placeholder { color: #9AA9C2; font-weight: 500; }
    tidak mendorong tabel keluar kartu. */
 [data-panel="banners"] .prog-cell strong { max-width: 178px; }
 [data-panel="banners"] .cell-note { min-width: 140px; overflow-wrap: anywhere; }
+
+/* Donatur: satu baris untuk satu donasi. Pesan dipotong sebaris supaya daftar
+   yang panjang tetap enak dibaca; teks utuhnya ada di tooltip. */
+[data-panel="donors"] .donor-campaign { min-width: 150px; }
+[data-panel="donors"] .donor-amount { white-space: nowrap; }
+[data-panel="donors"] .donor-when { white-space: nowrap; }
+[data-panel="donors"] .donor-when span { display: block; font-size: 11.5px; color: var(--ink-500); margin-top: 2px; }
+[data-panel="donors"] .donor-note { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .thumb-none {
   width: 46px;
   height: 46px;

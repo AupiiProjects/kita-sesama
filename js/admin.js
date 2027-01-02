@@ -318,7 +318,7 @@
     programs: ['Program', 'Kelola program galang dana dan publikasinya'],
     donations: ['Donasi', 'Catat dan pantau donasi yang masuk'],
     payouts: ['Penyaluran', 'Catat dan pantau pencairan dana program'],
-    donors: ['Donatur', 'Rekap donatur dari donasi terverifikasi'],
+    donors: ['Donatur', 'Satu baris untuk satu donasi terverifikasi'],
     banners: ['Banner Beranda', 'Atur slide besar di paling atas beranda'],
     voices: ['Suara Kebaikan', 'Atur kutipan yang tampil di beranda'],
     settings: ['Pengaturan', 'Profil admin dan keamanan akun'],
@@ -429,6 +429,15 @@
 
   const campaignTitle = (id) => state.campaigns.find((item) => item.id === id)?.title || 'Program';
 
+  /* Nama bawaan donatur anonim. Data lama masih memakai "Hamba Allah" dan
+     pembayaran Midtrans bisa mengirim nama kosong, jadi keduanya dirapikan
+     di satu tempat supaya tabel mana pun menampilkan sebutan yang sama. */
+  const ANON_LABEL = 'Teman Baik';
+  const donorLabel = (value) => {
+    const name = String(value || '').trim();
+    return !name || /^hamba allah$/i.test(name) ? ANON_LABEL : name;
+  };
+
   function renderRecent() {
     const host = $('#recentDonations');
     if (!host) return;
@@ -440,7 +449,7 @@
     host.innerHTML = recent.map((item) => `
       <li class="recent-item">
         <div class="recent-body">
-          <strong>${escape(item.donor_name || 'Hamba Allah')}</strong>
+          <strong>${escape(donorLabel(item.donor_name))}</strong>
           <span>${escape(campaignTitle(item.campaign_id))} · ${escape(DK.formatDate(item.donated_at))}</span>
         </div>
         <span class="recent-amount">${escape(rupiah(item.amount))}</span>
@@ -836,7 +845,7 @@
     body.innerHTML = rows.map((item) => `
       <tr>
         <td>${escape(DK.formatDate(item.donated_at))}</td>
-        <td>${escape(item.donor_name || 'Hamba Allah')}</td>
+        <td>${escape(donorLabel(item.donor_name))}</td>
         <td>${escape(campaignTitle(item.campaign_id))}</td>
         <td>${escape(METHOD_LABEL[item.method] || 'Lainnya')}</td>
         <td><strong>${escape(rupiah(item.amount))}</strong></td>
@@ -897,7 +906,7 @@
         <td>${escape(DK.formatDate(item.created_at))}</td>
         <td class="mono-cell">${escape(item.order_id)}</td>
         <td>${escape(item.campaign_title || campaignTitle(item.campaign_id))}</td>
-        <td>${escape(item.donor_name || 'Sahabat Kita')}</td>
+        <td>${escape(donorLabel(item.donor_name))}</td>
         <td>${escape(PAY_TYPE[item.payment_type] || item.payment_type || '-')}</td>
         <td><strong>${escape(rupiah(item.amount))}</strong></td>
         <td>${paymentPill(item)}</td>
@@ -972,7 +981,7 @@
         method: 'POST',
         body: {
           campaign_id: campaignId,
-          donor_name: $('#dName').value.trim() || 'Hamba Allah',
+          donor_name: $('#dName').value.trim() || ANON_LABEL,
           amount,
           method: $('#dMethod').value,
           donated_at: $('#dDate').value,
@@ -1210,23 +1219,67 @@
 
   /* ---------- donatur ---------- */
 
+  const donorTime = (iso) => {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? ''
+      : date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  /* Satu baris untuk satu donasi. Nama "Teman Baik" yang berulang tetap
+     terbaca sebagai transaksi berbeda lewat kode referensi dan waktunya. */
   function renderDonors() {
     const rows = state.donors;
     const body = $('#donorRows');
-    $('#donorEmpty').hidden = rows.length !== 0;
-    body.innerHTML = rows.map((item) => `
+    const empty = $('#donorEmpty');
+    const picker = $('#donorCampaign');
+    const query = $('#donorSearch').value.trim().toLowerCase();
+
+    const names = Array.from(new Set(rows.map((item) => item.campaign_title))).sort();
+    const signature = names.join('|');
+    if (picker.dataset.set !== signature) {
+      picker.dataset.set = signature;
+      picker.innerHTML = `<option value="all">Semua program</option>${
+        names.map((name) => `<option value="${escape(name)}">${escape(name)}</option>`).join('')}`;
+    }
+    const picked = picker.value === 'all' || names.includes(picker.value) ? picker.value : 'all';
+
+    const shown = rows.filter((item) => {
+      if (picked !== 'all' && item.campaign_title !== picked) return false;
+      if (!query) return true;
+      return `#${item.ref} ${donorLabel(item.name)} ${item.campaign_title} ${item.note}`.toLowerCase().includes(query);
+    });
+    const total = shown.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const filtered = query || picked !== 'all';
+    $('#donorSummary').textContent = rows.length
+      ? `${shown.length} dari ${rows.length} donasi · ${rupiah(total)}`
+      : 'Belum ada donasi terverifikasi.';
+    empty.hidden = shown.length !== 0;
+    if (!rows.length) empty.textContent = 'Data donatur muncul otomatis setelah donasi dicatat.';
+    else if (filtered) empty.textContent = 'Tidak ada donasi yang cocok. Coba kata lain atau pilih "Semua program".';
+    else empty.textContent = 'Belum ada donasi yang sudah diverifikasi.';
+    body.innerHTML = shown.map((item) => {
+      const name = donorLabel(item.name);
+      return `
       <tr>
         <td>
           <div class="prog-cell">
-            <span class="avatar">${escape(String(item.name).charAt(0).toUpperCase() || '?')}</span>
-            <div><strong>${escape(item.name)}</strong></div>
+            <span class="avatar">${escape(initials(name))}</span>
+            <div>
+              <strong>${escape(name)}</strong>
+              <span>#${escape(item.ref)} · ${escape(METHOD_LABEL[item.method] || 'Lainnya')}</span>
+            </div>
           </div>
         </td>
-        <td><strong>${escape(rupiah(item.total))}</strong></td>
-        <td>${Number(item.count || 0).toLocaleString('id-ID')} transaksi</td>
-        <td>${escape(DK.formatDate(item.last))}</td>
-      </tr>`).join('');
+        <td class="donor-campaign">${escape(item.campaign_title)}</td>
+        <td class="donor-amount"><strong>${escape(rupiah(item.amount))}</strong></td>
+        <td class="donor-when">${escape(DK.formatDate(item.donated_at))}<span>${escape(donorTime(item.donated_at))}</span></td>
+        <td class="cell-note"><div class="donor-note" title="${escape(item.note)}">${escape(item.note || '—')}</div></td>
+      </tr>`;
+    }).join('');
   }
+
+  $('#donorSearch').addEventListener('input', renderDonors);
+  $('#donorCampaign').addEventListener('change', renderDonors);
 
   /* ---------- suara kebaikan ---------- */
 

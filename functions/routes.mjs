@@ -282,7 +282,15 @@ export function application({ db, BackendError }) {
     return { ...found[0], disbursed_amount: disbursed.get(found[0].id) || 0 };
   }
 
-  const publicDonorName = (value) => String(value || '').trim() || 'Hamba Allah';
+  const ANON_DONOR = 'Teman Baik';
+  const LEGACY_ANON = /^hamba allah$/i;
+
+  /* Donasi lama tersimpan dengan tulisan "Hamba Allah"; nilai itu ikut dibaca
+     sebagai nama bawaan supaya sebutan donatur anonim seragam. */
+  const publicDonorName = (value) => {
+    const name = String(value || '').trim();
+    return !name || LEGACY_ANON.test(name) ? ANON_DONOR : name;
+  };
 
   async function publicDonations(slug, limit = 12, offset = 0) {
     const campaign = await publicCampaign(slug);
@@ -397,7 +405,7 @@ export function application({ db, BackendError }) {
     for (const item of donationRows) {
       if (!byId.has(item.campaign_id)) continue;
       const name = publicDonorName(item.donor_name);
-      if (name === 'Hamba Allah') continue;
+      if (name === ANON_DONOR) continue;
       const key = name.toLowerCase();
       const entry = donorMap.get(key) || { name, total: 0, count: 0 };
       entry.total += Number(item.amount || 0);
@@ -681,7 +689,7 @@ export function application({ db, BackendError }) {
       .eq('id', body.campaign_id)
       .limit(1));
     if (!campaign?.length) fail('not_found', 404);
-    const donor = text(body?.donor_name ?? '', 0, 120) || 'Hamba Allah';
+    const donor = publicDonorName(text(body?.donor_name ?? '', 0, 120));
     const note = text(body?.note ?? '', 0, 300) || '';
     const method = ['gopay', 'transfer', 'tunai', 'lainnya'].includes(body?.method) ? body.method : 'gopay';
     let donatedAt = new Date().toISOString();
@@ -711,23 +719,24 @@ export function application({ db, BackendError }) {
     return json(inserted[0], { status: 201 });
   }
 
+  /* Satu baris = satu donasi supaya donatur anonim tidak menumpuk jadi satu nama. */
   async function listDonors() {
     const items = rows(await db.from('donations')
-      .select('donor_name,amount,donated_at,status')
+      .select('id,donor_name,amount,note,method,donated_at,status,campaign_id')
+      .eq('status', 'verified')
       .order('donated_at', { ascending: false })
-      .limit(1000)) || [];
-    const map = new Map();
-    for (const item of items) {
-      if (item.status !== 'verified') continue;
-      const name = String(item.donor_name || '').trim() || 'Hamba Allah';
-      const key = name.toLowerCase();
-      const entry = map.get(key) || { name, total: 0, count: 0, last: '' };
-      entry.total += Number(item.amount || 0);
-      entry.count += 1;
-      if (!entry.last || item.donated_at > entry.last) entry.last = item.donated_at;
-      map.set(key, entry);
-    }
-    return Array.from(map.values()).sort((a, b) => b.total - a.total).slice(0, 200);
+      .limit(500)) || [];
+    const campaigns = rows(await db.from('campaigns').select('id,title')) || [];
+    const titles = new Map(campaigns.map((item) => [item.id, item.title]));
+    return items.map((item) => ({
+      ref: String(item.id || '').replace(/-/g, '').slice(0, 5).toUpperCase(),
+      name: publicDonorName(item.donor_name),
+      amount: Number(item.amount || 0),
+      note: String(item.note || '').trim(),
+      method: item.method || '',
+      donated_at: item.donated_at,
+      campaign_title: titles.get(item.campaign_id) || 'Program dihapus',
+    }));
   }
 
   async function listAdminDisbursements() {

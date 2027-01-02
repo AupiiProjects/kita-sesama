@@ -181,7 +181,7 @@
     'Nama donatur': 'Donor name',
     'Pesan atau doa': 'Message or prayer',
     '(boleh dikosongkan)': '(optional)',
-    'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
+    'Nama kamu atau Teman Baik': 'Your name or “Teman Baik”',
     'Lanjutkan ke Pembayaran': 'Continue to Payment',
     'Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.':
       'Manual payment via GoPay, then confirm through WhatsApp.',
@@ -192,8 +192,6 @@
     'Tutup': 'Close',
     'Nominal dan nama program otomatis masuk ke pesan WhatsApp. Pembayaran diverifikasi manual oleh admin.':
       'The amount and program name are added to the WhatsApp message automatically. Payment is verified manually by an admin.',
-    'Pembayaran QRIS dengan nominal terisi otomatis, lalu konfirmasi lewat WhatsApp.':
-      'Pay with QRIS at an amount filled in for you, then confirm through WhatsApp.',
     'Pindai dengan aplikasi apa pun yang mendukung QRIS. Nominal sudah terisi otomatis, tidak perlu diketik ulang.':
       'Scan with any app that supports QRIS. The amount is already set, so there is nothing to type again.',
     'atau transfer manual': 'or transfer manually',
@@ -224,8 +222,8 @@
     'Bagikan program ini agar makin banyak yang terbantu.': 'Share this program so more people can help.',
     'Perkembangan program': 'Program updates',
     'Mereka yang sudah bergerak': 'People already taking action',
-    'Nama donatur ditampilkan setelah verifikasi admin. Donatur yang memilih anonim ditampilkan sebagai \u201CHamba Allah\u201D.':
-      'Donor names appear after admin verification. Donors who choose to stay anonymous are shown as \u201CHamba Allah\u201D.',
+    'Nama donatur ditampilkan setelah verifikasi admin. Donatur yang memilih anonim ditampilkan sebagai “Teman Baik”.':
+      'Donor names appear after admin verification. Donors who choose to stay anonymous are shown as “Teman Baik”.',
     'Dana tercatat, penyaluran dilaporkan': 'Funds recorded, distribution reported',
     'Dana terkumpul diperbarui dari donasi yang sudah diverifikasi admin.':
       'Raised funds are updated from donations already verified by an admin.',
@@ -389,8 +387,8 @@
       'There is no upper limit and no obligation to add more. Small repeated gifts are worth as much as one large gift — the only difference is how neatly both get reported.',
     'Apakah bisa berdonasi tanpa mencantumkan nama?':
       'Can I donate without giving my name?',
-    'Bisa. Kosongkan kolom nama donatur, dan donasi akan tampil sebagai “Hamba Allah” di halaman program serta laporan.':
-      'Yes. Leave the donor name blank and the donation will appear as “Hamba Allah” (Anonymous) on the program and report pages.',
+    'Bisa. Kosongkan kolom nama donatur, dan donasi akan tampil sebagai “Teman Baik” di halaman program serta laporan.':
+      'Yes. Leave the donor name blank and the donation will appear as “Teman Baik” (a good friend) on the program and report pages.',
     'Nama yang kamu isi tetap kami perlukan untuk pencatatan internal bila suatu saat ada pertanyaan soal transfer, dan tidak pernah kami tampilkan bersama kontakmu.':
       'The name you fill in is still needed for internal records in case a question about the transfer comes up later, and we never display it alongside your contact details.',
     'Kapan donasi saya muncul di halaman publik?':
@@ -467,8 +465,8 @@
       'Your phone number or email is used only for that, for example to confirm a donation that is still unverified or to answer a question. We do not add you to marketing lists and we do not send blast messages.',
     'Yang tampil ke publik':
       'What appears publicly',
-    'Dinding donatur hanya memuat nama, nominal, dan tanggal donasi yang sudah disetujui. Nama yang dikosongkan otomatis tampil sebagai “Hamba Allah”.':
-      'The donor wall only lists the name, amount, and date of approved donations. A blank name is shown automatically as “Hamba Allah” (Anonymous).',
+    'Dinding donatur hanya memuat nama, nominal, dan tanggal donasi yang sudah disetujui. Nama yang dikosongkan otomatis tampil sebagai “Teman Baik”.':
+      'The donor wall only lists the name, amount, and date of approved donations. A blank name is shown automatically as “Teman Baik”.',
     'Nomor telepon, alamat email, tangkapan layar bukti transfer, dan identitas penerima manfaat tidak pernah ditampilkan di halaman publik. Dokumentasi penyaluran hanya memuat foto kegiatan dan ringkasan biaya.':
       'Phone numbers, email addresses, screenshots of transfer proofs, and beneficiary identities are never shown on public pages. Distribution documentation only contains activity photos and a cost summary.',
     'Layanan yang kami pakai':
@@ -638,7 +636,7 @@
       'Google could not be reached. Check your connection or the Client ID.',
     'Atau lanjut tanpa akun': 'Or continue without an account',
     'Nama kamu': 'Your name',
-    'Boleh juga “Hamba Allah”': 'You can also use “Anonymous”',
+    'Boleh juga “Teman Baik”': 'You can also leave it blank',
     'Lanjut': 'Continue',
     'Riwayat donasi': 'Donation history',
     'Total donasi tersimpan': 'Total donated',
@@ -686,7 +684,7 @@
 
   const PLACEHOLDERS = {
     'Nominal lain': 'Other amount',
-    'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
+    'Nama kamu atau Teman Baik': 'Your name or “Teman Baik”',
     'Tulis pesan atau doa baik untuk program ini': 'Write a kind message or prayer for this program',
     'Ketik nama program, bidang, atau kota': 'Type a program name, field, or city',
   };
@@ -707,7 +705,7 @@
     'Metode pembayaran yang didukung': 'Supported payment methods',
     'Bidang program': 'Program areas',
     'Pilih bidang program': 'Choose a program field',
-    'Nama kamu atau Hamba Allah': 'Your name or Anonymous',
+    'Nama kamu atau Teman Baik': 'Your name or “Teman Baik”',
     'Akun donatur': 'Donor account',
     'Menu navigasi samping': 'Side navigation menu',
     'Hasil pencarian program': 'Program search results',
@@ -731,7 +729,7 @@
     copied: ['Nomor tersalin', 'Number copied'],
     minAmount: ['Masukkan nominal donasi minimal Rp 1.000.', 'Please enter a donation of at least Rp 1,000.'],
     payNoteManual: ['Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.', 'Pay manually via GoPay, then confirm through WhatsApp.'],
-    payNoteQris: ['Pembayaran QRIS dengan nominal terisi otomatis, lalu konfirmasi lewat WhatsApp.', 'Pay with QRIS at an amount filled in for you, then confirm through WhatsApp.'],
+    payNoteQris: ['Pilih metode pembayaran yang tersedia.', 'Choose from the payment methods shown below.'],
     qrisFor: ['untuk {campaign}', 'for {campaign}'],
     payNoteBoth: ['Bayar online lewat QRIS, e-wallet, virtual account, atau kartu — atau transfer GoPay lalu konfirmasi WhatsApp.', 'Pay online with QRIS, e-wallet, virtual account, or card — or transfer via GoPay and confirm on WhatsApp.'],
     snapPay: ['Bayar sekarang (QRIS / e-wallet / VA / kartu)', 'Pay now (QRIS / e-wallet / VA / card)'],

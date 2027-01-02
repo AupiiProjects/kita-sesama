@@ -230,6 +230,30 @@ buat akun di **Authentication → Users**, lalu masukkan `id` user itu ke
 `public.admins` lewat SQL. Mencocokkan lewat email bisa gagal diam-diam kalau user
 belum dibuat, jadi pakai UUID-nya.
 
+### Donatur tanpa nama
+
+Donasi yang namanya dikosongkan disebut **Teman Baik**. Nilai bawaannya ada di satu
+tempat per lapisan: `donorName()` di `js/api.js`, `publicDonorName()` di
+`functions/routes.mjs`, dan `donorLabel()` di `js/admin.js`. Donasi lama yang masih
+tersimpan sebagai `Hamba Allah` dibaca sebagai nama bawaan juga, jadi dinding donatur
+tidak menampilkan dua sebutan sekaligus. Kalau sebutan ini mau diganti lagi, ubah
+konstanta `ANON_DONOR` / `ANON_LABEL` itu, lalu sesuaikan teks di `index.html`,
+`program.html`, `faq.html`, `kebijakan-privasi.html`, `admin.html`, `js/account.js`,
+dan entri `Teman Baik` di `js/i18n.js`.
+
+Nama anonim tidak pernah masuk ke daftar "donatur teratas" di halaman laporan — hanya
+donatur yang menulis namanya sendiri yang dihitung di sana.
+
+### Menu Donatur di dashboard
+
+`/api/admin/donors` mengembalikan **satu baris per donasi**, bukan rekap per nama,
+supaya 100 donatur bernama "Teman Baik" tetap terbaca sebagai transaksi berbeda.
+Setiap baris berisi: nama + kode referensi 5 karakter (dari `id` donasi) + metode,
+program tujuan, nilai donasi, tanggal dan jam, serta pesan donatur yang dipotong
+sebaris (teks utuhnya muncul sebagai tooltip). Kotak pencarian dan dropdown program di
+atas tabel menyaring daftar ini di sisi browser. Batasnya 500 donasi terverifikasi
+terbaru.
+
 ### Banner beranda
 
 Dashboard → **Banner Beranda** mengatur slide besar di paling atas beranda: gambar,

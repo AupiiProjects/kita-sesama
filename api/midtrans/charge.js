@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   const amount = Math.floor(Number(body.amount));
   const slug = String(body.campaign_slug || '').trim().slice(0, 120);
-  const donor = String(body.donor_name || '').trim().slice(0, 80) || 'Sahabat Kita';
+  const donor = String(body.donor_name || '').trim().slice(0, 80) || 'Teman Baik';
   const note = String(body.note || '').trim().slice(0, 200);
 
   if (!Number.isFinite(amount) || amount < MIN_AMOUNT || amount > MAX_AMOUNT) {

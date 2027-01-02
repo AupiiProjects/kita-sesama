@@ -250,7 +250,7 @@
           <blockquote>${DK.escapeHtml(item.quote || '')}</blockquote>
           ${detail ? `<p>${DK.escapeHtml(detail)}</p>` : ''}
           <figcaption>
-            <strong>${DK.escapeHtml(item.name || 'Sahabat Kita')}</strong>
+            <strong>${DK.escapeHtml(item.name || 'Teman Baik')}</strong>
             ${item.role ? `<span>${DK.escapeHtml(item.role)}</span>` : ''}
           </figcaption>
         </div>

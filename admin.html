@@ -382,14 +382,26 @@
 
         <!-- Donatur -->
         <section class="panel" data-panel="donors" hidden>
+          <div class="list-toolbar">
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input type="search" id="donorSearch" placeholder="Cari nama, program, atau kode donasi…" aria-label="Cari donatur">
+            </label>
+            <select id="donorCampaign" aria-label="Filter program donatur">
+              <option value="all">Semua program</option>
+            </select>
+            <span class="toolbar-count" id="donorSummary">Belum ada donasi terverifikasi.</span>
+          </div>
+
           <div class="panel-card table-card">
             <table class="admin-table">
               <thead>
                 <tr>
                   <th>Donatur</th>
-                  <th>Total donasi</th>
-                  <th>Transaksi</th>
-                  <th>Donasi terakhir</th>
+                  <th>Program tujuan</th>
+                  <th>Nilai donasi</th>
+                  <th>Waktu transaksi</th>
+                  <th>Pesan donatur</th>
                 </tr>
               </thead>
               <tbody id="donorRows"></tbody>
@@ -601,7 +613,7 @@
           <select id="dCampaign" required></select>
         </label>
         <div class="form-grid">
-          <label>Nama donatur<input type="text" id="dName" maxlength="120" placeholder="Hamba Allah"></label>
+          <label>Nama donatur<input type="text" id="dName" maxlength="120" placeholder="Teman Baik"></label>
           <label>Nominal (Rp)<input type="number" id="dAmount" min="1" step="1" required placeholder="100000"></label>
           <label>Tanggal<input type="date" id="dDate" required></label>
           <label>Metode
