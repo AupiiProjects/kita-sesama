@@ -36,6 +36,31 @@
     return gifts.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   }
 
+  /* Nomor WhatsApp disimpan di perangkat (biar formulir donasi terisi sendiri)
+     dan dikirim ke tabel donor_contacts untuk ditindaklanjuti admin. Daftar itu
+     hanya bisa dibaca akun admin (Row Level Security), tidak pernah tampil di
+     halaman publik. */
+  function saveWa(value) {
+    const number = DK.normalizeWa(value);
+    if (!number) return '';
+    const base = profile || { name: 'Donatur', email: '', picture: '' };
+    profile = { ...base, whatsapp: number };
+    save();
+    DK.request('/api/contacts', {
+      method: 'POST',
+      body: {
+        whatsapp: number,
+        name: profile.name || '',
+        email: profile.email || '',
+        source: 'akun',
+        amount: 0,
+        campaign_title: '',
+        note: '',
+      },
+    }).catch(() => { /* nomor tetap tercatat saat donatur mengisi formulir */ });
+    return number;
+  }
+
   function recordGift(gift) {
     if (!gift || !gift.amount) return;
     gifts.unshift({ ...gift, at: new Date().toISOString() });
@@ -85,9 +110,13 @@
       callback: (response) => {
         const next = decode(response.credential);
         if (!next) return;
+        /* Nomor yang sudah pernah disimpan ikut terbawa selama emailnya sama. */
+        if (profile && profile.whatsapp && profile.email === next.email) next.whatsapp = profile.whatsapp;
         profile = next;
         save();
-        closeIfOpen();
+        /* Sheet tetap terbuka kalau nomornya belum ada: kolom WhatsApp muncul
+           begitu akun Google tersambung, jadi donatur langsung bisa mengisi. */
+        if (next.whatsapp) closeIfOpen();
       },
     });
     gisReady = true;
@@ -158,6 +187,10 @@
             <span>${t('Nama kamu')}</span>
             <input type="text" id="guestName" placeholder="${t('Boleh juga “Teman Baik”')}" autocomplete="name">
           </label>
+          <label class="field">
+            <span>${t('Nomor WhatsApp')}</span>
+            <input type="tel" id="guestWa" placeholder="08xxxxxxxxxx" autocomplete="tel" inputmode="tel">
+          </label>
           <button type="button" class="btn btn-primary btn-block" id="guestGo">${t('Lanjut')}</button>
         </div>`;
     }
@@ -190,13 +223,24 @@
         <div><b>${gifts.length}</b><span>${t('Donasi tercatat')}</span></div>
       </div>
       <div class="menu-group">
+        <h3>${t('Nomor WhatsApp')}</h3>
+        <p class="acc-hint">${profile.whatsapp
+          ? t('Nomor ini otomatis mengisi formulir donasi. Ganti kalau nomormu berubah.')
+          : t('Isi sekali, formulir donasi akan terisi otomatis.')}</p>
+        <label class="field">
+          <input type="tel" id="accWa" placeholder="08xxxxxxxxxx" autocomplete="tel" inputmode="tel" value="${DK.escapeHtml(profile.whatsapp || '')}">
+        </label>
+        <button type="button" class="btn btn-primary btn-block" id="accWaSave">${profile.whatsapp ? t('Simpan ulang') : t('Simpan nomor')}</button>
+        <p class="acc-hint" id="accWaMsg" role="status" hidden></p>
+      </div>
+      <div class="menu-group">
         <h3>${t('Riwayat donasi')}</h3>
         <div class="menu-list">${history}</div>
       </div>
       <button type="button" class="gbtn" id="accSignOut" style="margin-top:14px">
         <svg class="icon"><use href="#sh-close"/></svg>${t('Keluar')}
       </button>
-      <p class="acc-hint">${t('Nama dan email hanya tersimpan di perangkat kamu. Konfirmasi pembayaran tetap lewat WhatsApp.')}</p>`;
+      <p class="acc-hint">${t('Nama dan email hanya tersimpan di perangkat kamu. Nomor WhatsApp dikirim ke admin supaya donasimu bisa dikonfirmasi.')}</p>`;
   }
 
   function bind(container) {
@@ -204,9 +248,23 @@
     if (guest) {
       guest.addEventListener('click', () => {
         const name = (container.querySelector('#guestName')?.value || '').trim();
-        profile = { name: (name || 'Donatur').slice(0, 80), email: '', picture: '', guest: true };
+        const number = DK.normalizeWa(container.querySelector('#guestWa')?.value || '');
+        profile = { name: (name || 'Donatur').slice(0, 80), email: '', picture: '', guest: true, whatsapp: number };
         save();
+        if (number) saveWa(number);
         closeIfOpen();
+      });
+    }
+    const waSave = container.querySelector('#accWaSave');
+    if (waSave) {
+      const field = container.querySelector('#accWa');
+      const msg = container.querySelector('#accWaMsg');
+      waSave.addEventListener('click', () => {
+        const number = saveWa(field.value);
+        msg.hidden = false;
+        msg.textContent = number
+          ? t('Nomor tersimpan. Formulir donasi akan terisi otomatis.')
+          : t('Nomor WhatsApp tidak valid. Contoh: 081234567890.');
       });
     }
     const out = container.querySelector('#accSignOut');
@@ -222,6 +280,7 @@
     bind,
     profile: () => profile,
     name: () => (profile ? profile.name : ''),
+    whatsapp: () => (profile ? profile.whatsapp || '' : ''),
     record: recordGift,
     total: totalGiven,
     start: loadGis,

@@ -85,6 +85,23 @@ perubahan halaman, jadi jangan diisi asal maju.
 kartu di halaman yang sama, canonical-nya diarahkan ke `/laporan` supaya tidak dianggap
 halaman duplikat.
 
+## Bingkai ponsel di layar laptop
+
+Situs dibuat seperti aplikasi ponsel: konten max `--frame` (430px), di layar ≥900px jadi
+kartu putih melengkung. Aturan anti-kilat yang harus tetap utuh:
+
+- `<div class="app-frame">` **ditulis di HTML** pada ketujuh halaman (`index`, `program`,
+  `about`, `faq`, `laporan`, `kebijakan-privasi`, `syarat-ketentuan`), bukan dibuat saat
+ runtime. `wrapContent()` di `js/shell.js` hanya memakai bingkai yang sudah ada — begitu
+  bingkai menunggu JavaScript, halaman sempat melebar seukuran laptop sepersekian detik.
+- Jangan pindahkan `<main>` keluar dari bingkai dan jangan hapus komentarnya; tes cepat:
+  muat ulang `http://127.0.0.1/` dengan DevTools lebar laptop, kolom konten tidak boleh
+  pernah selebar viewport.
+- Tombol **Donasi** di menu bawah mengikuti program mendesak paling atas (aturan yang sama
+  dengan rail "Mendesak": `urgent` atau `featured_order > 0`, urutan server). Logikanya ada
+  di `goDonate()` (`js/shell.js`) untuk halaman tanpa formulir dan `topUrgent()`
+  (`js/donate.js`) untuk tombol nominal — jangan disamakan dengan `program` saja.
+
 ## Dashboard admin (tampilan Bento)
 
 Halaman `admin.html` panel **Dashboard** disusun sebagai mosaik ubin (`.bento`, 12 kolom):
@@ -281,6 +298,9 @@ kalau database kosong, beranda memang menampilkan "belum ada program".
   Kalau slug sudah dipakai program lain, otomatis diberi akhiran `-2`, `-3`.
 - Kotak **Pesan atau doa** di formulir donasi ikut masuk ke pesan WhatsApp saat tombol
   konfirmasi ditekan; donasi tetap diverifikasi dan dicatat manual oleh admin.
+- Kotak **Nomor WhatsApp (wajib)** di formulir yang sama disimpan ke `donor_contacts`
+  dan tampil di panel **Hubungi Donatur** (lihat bagian itu). Nomor tidak pernah dibaca
+  halaman publik dan tidak memengaruhi nilai donasi mana pun.
 
 Siapkan dari nol: jalankan seluruh `supabase/schema.sql` di Supabase → **SQL Editor**,
 buat akun di **Authentication → Users**, lalu masukkan `id` user itu ke
@@ -311,6 +331,81 @@ sebaris (teks utuhnya muncul sebagai tooltip). Kotak pencarian dan dropdown prog
 atas tabel menyaring daftar ini di sisi browser. Batasnya 500 donasi terverifikasi
 terbaru.
 
+### Hubungi Donatur (CRM)
+
+Dashboard → **Hubungi Donatur** (menu di grup Galang Dana) adalah daftar tindak lanjut:
+satu baris = satu nomor yang masuk, dengan nama, sumber, program, nominal, jam masuk,
+dan status `Menunggu` / `Sudah dihubungi`.
+
+- Nomornya diambil dari kolom **Nomor WhatsApp (wajib)** di formulir donasi
+  (`#donorWa` di `index.html` dan `program.html`) atau dari sheet **Akun** saat donatur
+  masuk dengan Google / lanjut tanpa akun (`js/account.js`).
+- Aturan formatnya satu tempat: `normalizeWa()` dan `formatWa()` di `js/api.js`
+  (salinannya ada di `functions/routes.mjs`). `08xx`, `+62`, `62xx`, spasi, dan tanda
+  strip semuanya jadi `62…`; nomor rumah/kantor ikut ditolak.
+- Nomor dikirim ke `POST /api/contacts` (`source: 'donasi'` atau `'akun'`) dan
+  **juga tertulis di pesan WhatsApp** yang dibuka donatur, jadi kalau tabelnya belum
+  ada nomornya tidak hilang.
+- Pencarian, penyaring status, **Salin nomor**, **Tandai sudah dihubungi**, dan hapus
+  disaring di browser; batasnya 500 kontak terbaru. Baris antrian "donatur menunggu
+  dihubungi" di Bento Dashboard dihitung dari data yang sama, tanpa permintaan ekstra.
+- Nomor tidak pernah tampil di halaman publik dan tidak ikut `/api/donors` mana pun:
+  anon hanya punya hak INSERT, SELECT/UPDATE/DELETE khusus akun admin.
+
+Blok SQL-nya ada di `supabase/schema.sql` (bagian *Kontak donatur*). Untuk database lama,
+jalankan blok ini saja di Supabase → **SQL Editor**:
+
+```sql
+create table if not exists public.donor_contacts (
+  id             uuid primary key default gen_random_uuid(),
+  whatsapp       text not null,
+  name           text not null default '',
+  email          text not null default '',
+  source         text not null default 'donasi',
+  campaign_title text not null default '',
+  amount         bigint not null default 0,
+  note           text not null default '',
+  followed_at    timestamptz,
+  created_at     timestamptz not null default now()
+);
+
+create index if not exists donor_contacts_created
+  on public.donor_contacts (created_at desc);
+
+grant insert on public.donor_contacts to anon, authenticated;
+grant select, update, delete on public.donor_contacts to authenticated;
+
+alter table public.donor_contacts enable row level security;
+
+drop policy if exists donor_contacts_add on public.donor_contacts;
+create policy donor_contacts_add on public.donor_contacts
+  for insert to anon, authenticated
+  with check (
+    source in ('donasi', 'akun')
+    and char_length(whatsapp) between 10 and 17
+    and char_length(name) <= 80
+    and char_length(email) <= 160
+    and char_length(campaign_title) <= 200
+    and char_length(note) <= 300
+    and amount >= 0
+  );
+
+drop policy if exists donor_contacts_read on public.donor_contacts;
+create policy donor_contacts_read on public.donor_contacts
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists donor_contacts_write on public.donor_contacts;
+create policy donor_contacts_write on public.donor_contacts
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists donor_contacts_remove on public.donor_contacts;
+create policy donor_contacts_remove on public.donor_contacts
+  for delete to authenticated using (public.is_admin());
+```
+
+Sama seperti banner: tanpa tabelnya panel hanya menampilkan cara membuatnya, pencatatan
+kontak gagal diam-diam, dan donasi tetap berjalan seperti biasa.
+
 ### Banner beranda
 
 Dashboard → **Banner Beranda** mengatur slide besar di paling atas beranda: gambar,
@@ -323,14 +418,19 @@ Judul boleh memakai `*satu kata*` supaya kata itu tampil berwarna seperti slide 
   tautan `https://` (dibuka di tab baru). Alamat `javascript:` dan `data:` ditolak
   `linkOk()` di `js/api.js` dan `linkProblem()` di `js/admin.js`.
 - Tidak ada tombol teks lagi di slide: seluruh banner adalah satu tautan
-  (`.m-slide-go`, dibuat `bannerMarkup()` di `js/main.js` dan ditulis manual untuk
-  tiga slide bawaan di `index.html`). Tautannya berupa lapisan `position: absolute`
-  dengan `z-index: 2`; hanya tombol **Donasi Sekarang** yang `z-index: 3` supaya
-  tetap membuka formulir donasi, bukan berpindah halaman. Kolom `cta_label` masih
-  ada di tabel dan masih diisi default oleh API, tetapi tidak dibaca beranda lagi.
-- Selama tabelnya kosong — atau semua banner disembunyikan — beranda tetap memakai
-  tiga slide bawaan di `index.html`, jadi menghapus banner tidak pernah meninggalkan
-  hero kosong.
+  (`.m-slide-go`, dibuat `bannerMarkup()` di `js/main.js`). Tautannya berupa lapisan
+  `position: absolute` dengan `z-index: 2`; hanya tombol **Donasi Sekarang** yang
+  `z-index: 3` supaya tetap membuka formulir donasi, bukan berpindah halaman. Kolom
+  `cta_label` masih ada di tabel dan masih diisi default oleh API, tetapi tidak dibaca
+  beranda lagi.
+- `#heroRail` di `index.html` sengaja **kosong** dan `js/main.js` menggambar
+  `.m-slide-skeleton` (tinggi persis slide) lebih dulu. Itu sebabnya banner lama / foto
+  bawaan tidak berkedip sebelum `/api/banners` datang. Slide cadangan sekarang tinggal
+  `FALLBACK_BANNERS` di `js/main.js`, bukan HTML statis.
+- Selama datanya kosong — tabelnya belum ada, atau semua banner disembunyikan — beranda
+  memakai `FALLBACK_BANNERS`, jadi menghapus banner tidak pernah meninggalkan hero kosong.
+  Rail baru digambar setelah `bannersReady` **dan** `campaignsReady` sama-sama true supaya
+  tautan `program?slug=…` tidak menunjuk program yang belum dimuat.
 - Pengunjung hanya melihat baris `is_active = true` (policy `banners_read`); menulis
   hanya admin (`banners_write`).
 

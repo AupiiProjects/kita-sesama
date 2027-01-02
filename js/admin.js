@@ -28,6 +28,8 @@
     testimonials: [],
     banners: [],
     bannersReady: false,
+    contacts: [],
+    contactsReady: false,
     editingId: '',
     editingQuote: '',
     editingBanner: '',
@@ -271,6 +273,7 @@
       '/api/admin/testimonials',
       '/api/admin/payments',
       '/api/admin/banners',
+      '/api/admin/contacts',
     ];
     const settled = await Promise.allSettled(paths.map((path) => DK.request(path)));
     const denied = settled.find((entry) => entry.status === 'rejected' && entry.reason?.status === 401);
@@ -295,6 +298,10 @@
        menampilkan cara membuatnya alih-alih error yang tidak jelas. */
     state.bannersReady = settled[7].status === 'fulfilled';
     state.banners = items(7);
+    /* Kontak diperlakukan sama: tanpa tabelnya, panelnya menjelaskan cara
+       membuatnya, bukan mengirim seluruh dashboard ke layar masuk ulang. */
+    state.contactsReady = settled[8].status === 'fulfilled';
+    state.contacts = items(8);
     renderAll();
     const failed = settled.slice(0, 6).find((entry) => entry.status === 'rejected');
     if (failed) toast(errorText(failed.reason), 'error');
@@ -308,6 +315,7 @@
     renderPayments();
     renderPayouts();
     renderDonors();
+    renderContacts();
     renderTestimonials();
     renderBanners();
   }
@@ -320,6 +328,7 @@
     donations: ['Donasi', 'Catat dan pantau donasi yang masuk'],
     payouts: ['Penyaluran', 'Catat dan pantau pencairan dana program'],
     donors: ['Donatur', 'Satu baris untuk satu donasi terverifikasi'],
+    contacts: ['Hubungi Donatur', 'Nomor WhatsApp donatur untuk tindak lanjut'],
     banners: ['Banner Beranda', 'Atur slide besar di paling atas beranda'],
     voices: ['Suara Kebaikan', 'Atur kutipan yang tampil di beranda'],
     settings: ['Pengaturan', 'Profil admin dan keamanan akun'],
@@ -605,6 +614,18 @@
         title: 'Belum ada banner aktif',
         note: 'Beranda masih memakai slide bawaan.',
       });
+    }
+
+    /* Antrian CRM dibaca dari data yang sudah dimuat, tanpa permintaan tambahan. */
+    if (state.contactsReady) {
+      const waiting = state.contacts.filter((item) => !item.followed_at).length;
+      if (waiting) {
+        items.push({
+          icon: 'i-wa', view: 'contacts', go: 'Hubungi',
+          title: `${numCount(waiting)} donatur menunggu dihubungi`,
+          note: 'Nomornya masuk dari formulir donasi.',
+        });
+      }
     }
 
     if (Number(t.drafts) > 0) {
@@ -1478,6 +1499,133 @@
 
   $('#donorSearch').addEventListener('input', renderDonors);
   $('#donorCampaign').addEventListener('change', renderDonors);
+
+  /* ---------- hubungi donatur (CRM) ---------- */
+
+  const CONTACT_SOURCE = { donasi: 'Formulir donasi', akun: 'Disimpan di menu Akun' };
+  const waDigits = (value) => String(value || '').replace(/\D/g, '');
+
+  function renderContacts() {
+    const body = $('#contactRows');
+    if (!body) return;
+    const rows = state.contacts;
+    const query = $('#contactSearch').value.trim().toLowerCase();
+    const filter = $('#contactFilter').value;
+
+    const shown = rows.filter((item) => {
+      if (filter === 'todo' && item.followed_at) return false;
+      if (filter === 'done' && !item.followed_at) return false;
+      if (!query) return true;
+      return `${item.name} ${item.whatsapp} ${item.email} ${item.campaign_title} ${item.note}`
+        .toLowerCase().includes(query);
+    });
+    const waiting = rows.filter((item) => !item.followed_at).length;
+
+    $('#contactNotice').hidden = state.contactsReady;
+    $('#contactSummary').textContent = rows.length
+      ? `${shown.length} dari ${rows.length} kontak · ${numCount(waiting)} belum dihubungi`
+      : 'Belum ada nomor yang masuk.';
+
+    const empty = $('#contactEmpty');
+    empty.hidden = shown.length !== 0;
+    if (!rows.length) {
+      empty.textContent = 'Belum ada nomor WhatsApp. Setiap donatur yang mengisi formulir donasi akan muncul di sini.';
+    } else if (query || filter !== 'all') {
+      empty.textContent = 'Tidak ada kontak yang cocok. Coba kata lain atau pilih "Semua kontak".';
+    } else {
+      empty.textContent = 'Semua kontak sudah ditandai selesai. Pilih "Semua kontak" untuk melihat daftarnya.';
+    }
+
+    body.innerHTML = shown.map((item) => {
+      const digits = waDigits(item.whatsapp);
+      const name = item.name || 'Teman Baik';
+      const done = Boolean(item.followed_at);
+      return `
+      <tr>
+        <td>
+          <div class="prog-cell">
+            <span class="avatar">${escape(initials(name))}</span>
+            <div>
+              <strong>${escape(name)}</strong>
+              <span>${escape(CONTACT_SOURCE[item.source] || 'Formulir donasi')}${item.email ? ` · ${escape(item.email)}` : ''}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          <a class="wa-link" href="https://wa.me/${digits}" target="_blank" rel="noopener"
+             title="Buka WhatsApp untuk ${escape(name)}">${escape(DK.formatWa(digits))}</a>
+          ${item.note ? `<span class="wa-note" title="${escape(item.note)}">${escape(item.note)}</span>` : ''}
+        </td>
+        <td class="contact-campaign">${escape(item.campaign_title || 'Belum pilih program')}<span>${escape(rupiah(item.amount))}</span></td>
+        <td class="contact-when">
+          ${escape(DK.formatDate(item.created_at))}
+          <span>${escape(donorTime(item.created_at))}</span>
+          <span class="status-pill ${done ? 'is-published' : 'is-draft'}">${done ? 'Sudah dihubungi' : 'Menunggu'}</span>
+        </td>
+        <td class="td-actions">
+          <button type="button" class="row-btn" data-contact-copy="${item.id}" title="Salin nomor" aria-label="Salin nomor ${escape(name)}">
+            <svg class="icon"><use href="#i-doc"/></svg>
+          </button>
+          <button type="button" class="row-btn${done ? ' is-done' : ''}" data-contact-follow="${item.id}" data-done="${done ? '1' : ''}"
+                  title="${done ? 'Batalkan tanda sudah dihubungi' : 'Tandai sudah dihubungi'}"
+                  aria-label="${done ? 'Batalkan tanda sudah dihubungi untuk' : 'Tandai sudah dihubungi untuk'} ${escape(name)}">
+            <svg class="icon"><use href="#i-check"/></svg>
+          </button>
+          <button type="button" class="row-btn" data-contact-delete="${item.id}" title="Hapus kontak" aria-label="Hapus kontak ${escape(name)}">
+            <svg class="icon"><use href="#i-trash"/></svg>
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  $('#contactSearch').addEventListener('input', renderContacts);
+  $('#contactFilter').addEventListener('change', renderContacts);
+
+  $('#contactRows').addEventListener('click', async (event) => {
+    const copy = event.target.closest('[data-contact-copy]');
+    if (copy) {
+      const hit = state.contacts.find((item) => item.id === copy.dataset.contactCopy);
+      const number = hit ? waDigits(hit.whatsapp) : '';
+      if (!number) return toast('Nomornya kosong, tidak ada yang bisa disalin.', 'error');
+      try {
+        await navigator.clipboard.writeText(`+${number}`);
+        toast('Nomor disalin: +' + number);
+      } catch {
+        toast('Browser memblokir papan klip. Buka tautan WhatsApp di baris itu.', 'error');
+      }
+      return;
+    }
+
+    const follow = event.target.closest('[data-contact-follow]');
+    if (follow) {
+      const action = follow.dataset.done === '1' ? 'unfollow' : 'follow';
+      follow.disabled = true;
+      try {
+        await DK.request('/api/admin/contacts', { method: 'POST', body: { action, id: follow.dataset.contactFollow } });
+        toast(action === 'follow' ? 'Ditandai sudah dihubungi.' : 'Tanda sudah dihubungi dilepas.');
+        await refreshAll();
+      } catch (error) {
+        toast(errorText(error), 'error');
+        follow.disabled = false;
+      }
+      return;
+    }
+
+    const remove = event.target.closest('[data-contact-delete]');
+    if (remove) {
+      if (!window.confirm('Hapus kontak ini dari daftar tindak lanjut? Nomor donatur hilang permanen.')) return;
+      remove.disabled = true;
+      try {
+        await DK.request('/api/admin/contacts', { method: 'POST', body: { action: 'delete', id: remove.dataset.contactDelete } });
+        toast('Kontak dihapus.');
+        await refreshAll();
+      } catch (error) {
+        toast(errorText(error), 'error');
+        remove.disabled = false;
+      }
+    }
+  });
 
   /* ---------- suara kebaikan ---------- */
 

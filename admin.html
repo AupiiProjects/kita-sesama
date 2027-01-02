@@ -40,6 +40,7 @@
     <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m6 16 4-4 3 3 2-2 3 3"/><circle cx="9" cy="9.5" r="1.3"/></symbol>
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v14"/><path d="M14 10h4a1 1 0 0 1 1 1v9"/><path d="M7 9h4M7 13h4M7 17h4M2.5 20h19"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M21 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 4.2 2 2 0 0 1 3.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
   </svg>
 
   <!-- Login / aktivasi -->
@@ -104,6 +105,9 @@
           </a>
           <a class="side-link" href="#donors" data-view="donors">
             <svg class="icon"><use href="#i-users"/></svg>Donatur
+          </a>
+          <a class="side-link" href="#contacts" data-view="contacts">
+            <svg class="icon"><use href="#i-wa"/></svg>Hubungi Donatur
           </a>
         </div>
         <div class="side-group">
@@ -445,6 +449,46 @@
             </table>
             <div class="table-empty" id="donorEmpty" hidden>
               Data donatur muncul otomatis setelah donasi dicatat.
+            </div>
+          </div>
+        </section>
+
+        <!-- Hubungi donatur (CRM) -->
+        <section class="panel" data-panel="contacts" hidden>
+          <div class="list-toolbar">
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input type="search" id="contactSearch" placeholder="Cari nama, nomor, atau program…" aria-label="Cari kontak donatur">
+            </label>
+            <select id="contactFilter" aria-label="Filter status kontak donatur">
+              <option value="todo">Belum dihubungi</option>
+              <option value="all">Semua kontak</option>
+              <option value="done">Sudah dihubungi</option>
+            </select>
+            <span class="toolbar-count" id="contactSummary">Nomor masuk otomatis dari formulir donasi.</span>
+          </div>
+
+          <div class="auth-notice" id="contactNotice" hidden>
+            <p>Tabel <code>donor_contacts</code> belum ada di Supabase, jadi nomor WhatsApp belum bisa disimpan.
+              Jalankan bagian <strong>Kontak donatur</strong> di <code>supabase/schema.sql</code> lewat Supabase → SQL Editor,
+              lalu muat ulang halaman ini. Nomor tetap terbawa di pesan WhatsApp yang dikirim donatur.</p>
+          </div>
+
+          <div class="panel-card table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Donatur</th>
+                  <th>Nomor WhatsApp</th>
+                  <th>Program &amp; nominal</th>
+                  <th>Waktu &amp; status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="contactRows"></tbody>
+            </table>
+            <div class="table-empty" id="contactEmpty" hidden>
+              Belum ada nomor WhatsApp. Setiap donatur yang mengisi formulir donasi akan muncul di sini.
             </div>
           </div>
         </section>

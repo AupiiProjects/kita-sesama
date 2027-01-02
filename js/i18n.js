@@ -181,6 +181,23 @@
     'Nama donatur': 'Donor name',
     'Pesan atau doa': 'Message or prayer',
     '(boleh dikosongkan)': '(optional)',
+    '(wajib)': '(required)',
+    /* Nomor WhatsApp: label yang sama dipakai formulir donasi dan sheet Akun. */
+    'Nomor WhatsApp': 'WhatsApp number',
+    'Dipakai admin untuk mengonfirmasi donasimu. Nomornya tidak pernah tampil di halaman publik.':
+      'Used by our team to confirm your donation. The number never appears on any public page.',
+    'Isi sekali, formulir donasi akan terisi otomatis.':
+      'Fill it in once and the donation form will complete itself.',
+    'Nomor ini otomatis mengisi formulir donasi. Ganti kalau nomormu berubah.':
+      'This number pre-fills the donation form. Change it if your number changes.',
+    'Simpan nomor': 'Save number',
+    'Simpan ulang': 'Save again',
+    'Nomor tersimpan. Formulir donasi akan terisi otomatis.':
+      'Number saved. The donation form will be filled in automatically.',
+    'Nomor WhatsApp tidak valid. Contoh: 081234567890.':
+      'That WhatsApp number is not valid. Example: 081234567890.',
+    'Nama dan email hanya tersimpan di perangkat kamu. Nomor WhatsApp dikirim ke admin supaya donasimu bisa dikonfirmasi.':
+      'Your name and email stay on this device. The WhatsApp number is sent to our team so your donation can be confirmed.',
     'Nama kamu atau Teman Baik': 'Your name or “Teman Baik”',
     'Lanjutkan ke Pembayaran': 'Continue to Payment',
     'Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.':
@@ -437,8 +454,10 @@
       'In short',
     'Kebijakan ini menjelaskan data apa yang kami catat saat kamu membuka www.kita-sesama.com atau berdonasi, untuk apa data itu dipakai, dan bagaimana kamu bisa mengelolanya. Isinya sengaja ditulis dengan bahasa sehari-hari supaya mudah dipahami tanpa harus menebak makna istilah hukum.':
       'This policy explains what we record when you open www.kita-sesama.com or make a donation, what that data is used for, and how you can manage it. It is written in everyday language on purpose, so you never have to guess what a legal term means.',
-    'Yang kami kumpulkan: nama (boleh dikosongkan), nominal, program tujuan, tanggal, serta pesan dan bukti transfer yang kamu kirim.':
-      'What we collect: your name (you may leave it blank), the amount, the chosen program, the date, plus any message and transfer proof you send.',
+    'Yang kami kumpulkan: nomor WhatsApp, nama (boleh dikosongkan), nominal, program tujuan, tanggal, serta pesan dan bukti transfer yang kamu kirim.':
+      'What we collect: your WhatsApp number, name (you may leave it blank), the amount, the chosen program, the date, plus any message and transfer proof you send.',
+    'Nomor WhatsApp: diminta di formulir donasi supaya admin bisa mengonfirmasi pembayaranmu. Nomornya hanya dibaca akun admin, tidak pernah tampil di halaman publik, dan tidak dipakai untuk promosi.':
+      'WhatsApp number: requested on the donation form so our team can confirm your payment. Only an admin account can read it, it never appears on a public page, and we do not use it for promotion.',
     'Yang kami pakai: mencatat donasi, memverifikasi pembayaran, menyusun laporan, dan menjawab pertanyaanmu.':
       'What we use it for: recording donations, verifying payments, preparing reports, and answering your questions.',
     'Yang tidak kami lakukan: menjual data, menayangkan iklan pihak ketiga, dan meminta kata sandi atau kode OTP.':
@@ -731,6 +750,8 @@
     copyGopay: ['Salin nomor GoPay', 'Copy GoPay number'],
     copied: ['Nomor tersalin', 'Number copied'],
     minAmount: ['Masukkan nominal donasi minimal Rp 1.000.', 'Please enter a donation of at least Rp 1,000.'],
+    waRequired: ['Nomor WhatsApp wajib diisi.', 'Your WhatsApp number is required.'],
+    waInvalid: ['Nomor WhatsApp tidak valid. Contoh: 081234567890.', 'That WhatsApp number is not valid. Example: 081234567890.'],
     payNoteManual: ['Pembayaran manual melalui GoPay, lalu konfirmasi lewat WhatsApp.', 'Pay manually via GoPay, then confirm through WhatsApp.'],
     payNoteQris: ['Pilih metode pembayaran yang tersedia.', 'Choose from the payment methods shown below.'],
     qrisFor: ['untuk {campaign}', 'for {campaign}'],

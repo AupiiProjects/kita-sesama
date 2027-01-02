@@ -739,6 +739,47 @@ export function application({ db, BackendError }) {
     }));
   }
 
+  /* ---------- Kontak donatur (nomor WhatsApp untuk tindak lanjut) ----------
+     Salinan dari js/api.js: nomor masuk dari formulir donasi atau sheet Akun,
+     anon hanya boleh menambah, membaca daftar ini khusus akun admin. */
+
+  const cut = (value, max) => String(value == null ? '' : value).trim().slice(0, max);
+
+  function normalizeWa(value) {
+    const digits = String(value || '').replace(/\D/g, '').replace(/^0+/, '');
+    const local = digits.startsWith('62') ? digits.slice(2) : digits;
+    return /^[89]\d{7,14}$/.test(local) ? `62${local}` : '';
+  }
+
+  async function addContact(body) {
+    const whatsapp = normalizeWa(body?.whatsapp);
+    if (!whatsapp) fail('invalid_phone', 400);
+    const email = cut(body?.email, 160);
+    const inserted = rows(await db.from('donor_contacts').insert({
+      whatsapp,
+      name: cut(body?.name, 80),
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',
+      source: body?.source === 'akun' ? 'akun' : 'donasi',
+      campaign_title: cut(body?.campaign_title, 200),
+      note: cut(body?.note, 300),
+      amount: Math.max(0, Math.floor(Number(body?.amount) || 0)),
+      created_at: new Date().toISOString(),
+    }));
+    return json(inserted?.[0] || { ok: true }, { status: 201 });
+  }
+
+  async function listContacts() {
+    return rows(await db.from('donor_contacts')
+      .select('id,whatsapp,name,email,source,campaign_title,amount,note,followed_at,created_at')
+      .order('created_at', { ascending: false })
+      .limit(500)) || [];
+  }
+
+  async function patchContact(id, fields) {
+    rows(await db.from('donor_contacts').update(fields).eq('id', id));
+    return json({ ok: true });
+  }
+
   async function listAdminDisbursements() {
     const items = rows(await db.from('disbursements')
       .select('id,campaign_id,amount,purpose,narrative,proofs,beneficiaries,status,distributed_at,created_at')
@@ -1013,6 +1054,7 @@ export function application({ db, BackendError }) {
     if (path === '/api/recap' && method === 'GET') return json(await publicRecap());
     if (path === '/api/testimonials' && method === 'GET') return json({ items: await publicTestimonials() });
     if (path === '/api/partners' && method === 'GET') return json({ items: await publicPartners() });
+    if (path === '/api/contacts' && method === 'POST') return addContact(await input(request, 4096));
 
     const publicDonationList = path.match(/^\/api\/campaigns\/([a-z0-9-]{1,120})\/donations$/);
     if (publicDonationList && method === 'GET') {
@@ -1092,6 +1134,20 @@ export function application({ db, BackendError }) {
 
     const adminDisbursement = path.match(/^\/api\/admin\/disbursements\/([0-9a-f-]{36})$/);
     if (adminDisbursement && method === 'DELETE') return json(await deleteDisbursement(adminDisbursement[1]));
+    if (path === '/api/admin/contacts' && method === 'GET') return json({ items: await listContacts() });
+    if (path === '/api/admin/contacts' && method === 'POST') {
+      const body = await input(request, 4096);
+      const action = String(body?.action || '').toLowerCase();
+      const id = String(body?.id || '');
+      if (!/^[0-9a-f-]{36}$/.test(id)) fail('invalid_input', 400);
+      if (action === 'follow') return patchContact(id, { followed_at: new Date().toISOString() });
+      if (action === 'unfollow') return patchContact(id, { followed_at: null });
+      if (action === 'delete') {
+        rows(await db.from('donor_contacts').delete().eq('id', id));
+        return json({ ok: true });
+      }
+      fail('invalid_input', 400);
+    }
     if (path === '/api/admin/media' && method === 'POST') return uploadMedia(request);
     if (path === '/api/admin/profile' && method === 'PUT') return json(await updateProfile(request, session));
     if (path === '/api/admin/password' && method === 'POST') return json(await changePassword(request, session));

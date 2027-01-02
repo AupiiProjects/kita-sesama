@@ -47,7 +47,8 @@
   /* ---------- Mount ---------- */
 
   function wrapContent() {
-    if ($('.app-frame')) return;
+    const existing = $('.app-frame');
+    if (existing) return existing;
     const frame = document.createElement('div');
     frame.className = 'app-frame';
     const keep = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'TITLE']);
@@ -207,6 +208,15 @@
     return campaignCache;
   }
 
+  /* Tombol Donasi di tengah menu bawah: di halaman yang tidak punya formulir,
+     donatur dibawa ke program mendesak paling atas — aturan yang sama dengan
+     rail "Mendesak" di beranda (urgent atau dibintang, urutan server). */
+  async function goDonate() {
+    const list = await campaigns();
+    const pick = list.find((item) => item.urgent || Number(item.featured_order) > 0);
+    window.location.href = pick && pick.slug ? `program?slug=${encodeURIComponent(pick.slug)}` : 'program';
+  }
+
   function resultCard(item) {
     const pct = DK.progressOf(item);
     const href = `program?slug=${encodeURIComponent(item.slug)}`;
@@ -364,7 +374,7 @@
 
     if (!document.getElementById('donateModal') && event.target.closest('[data-open-donate]')) {
       event.preventDefault();
-      window.location.href = 'program';
+      goDonate();
       return;
     }
 

@@ -111,6 +111,26 @@ create table if not exists public.banners (
   updated_at timestamptz not null default now()
 );
 
+/* Kontak donatur: nomor WhatsApp untuk tindak lanjut. Datang dari formulir donasi
+   (source = 'donasi') atau sheet Akun (source = 'akun'). Ini data pribadi: anon
+   hanya boleh MENAMBAH baris, membaca daftarnya khusus akun admin, dan nomornya
+   tidak pernah dipakai di halaman mana pun. */
+create table if not exists public.donor_contacts (
+  id             uuid primary key default gen_random_uuid(),
+  whatsapp       text not null,
+  name           text not null default '',
+  email          text not null default '',
+  source         text not null default 'donasi',
+  campaign_title text not null default '',
+  amount         bigint not null default 0,
+  note           text not null default '',
+  followed_at    timestamptz,
+  created_at     timestamptz not null default now()
+);
+
+create index if not exists donor_contacts_created
+  on public.donor_contacts (created_at desc);
+
 -- Penghubung akun Supabase Auth ↔ hak kelola. Bukan tempat menyimpan password.
 create table if not exists public.admins (
   user_id    uuid primary key references auth.users (id) on delete cascade,
@@ -135,6 +155,11 @@ grant select on public.campaigns, public.donations, public.disbursements,
 -- gagal walau policy campaigns_write sudah mengizinkan admin (42501 lagi).
 grant insert, update, delete on public.campaigns, public.donations, public.disbursements,
   public.partners, public.testimonials, public.banners to authenticated;
+
+-- Kontak donatur: pengunjung (anon) boleh menambahkan nomornya sendiri, tidak
+-- pernah membacanya. Daftar lengkap hanya untuk akun admin lewat panel CRM.
+grant insert on public.donor_contacts to anon, authenticated;
+grant select, update, delete on public.donor_contacts to authenticated;
 
 -- Tabel admins sengaja tidak bisa dibaca anon sama sekali; halaman login memakai
 -- fungsi admin_exists() di bawah. Admin hanya butuh select + update atas barisnya.
@@ -194,6 +219,7 @@ alter table public.disbursements enable row level security;
 alter table public.partners      enable row level security;
 alter table public.testimonials  enable row level security;
 alter table public.banners       enable row level security;
+alter table public.donor_contacts enable row level security;
 alter table public.admins        enable row level security;
 
 drop policy if exists campaigns_read on public.campaigns;
@@ -243,6 +269,35 @@ create policy banners_read on public.banners
 drop policy if exists banners_write on public.banners;
 create policy banners_write on public.banners
   for all using (public.is_admin()) with check (public.is_admin());
+
+/* Kontak donatur: pengisi formulir boleh menambah barisnya sendiri, dengan
+   panjang kolom dibatasi langsung di database (sama seperti pemotongan di
+   js/api.js) supaya tabel ini tidak menampung sembarang teks. Membaca,
+   menandai sudah dihubungi, dan menghapus khusus akun admin. */
+drop policy if exists donor_contacts_add on public.donor_contacts;
+create policy donor_contacts_add on public.donor_contacts
+  for insert to anon, authenticated
+  with check (
+    source in ('donasi', 'akun')
+    and char_length(whatsapp) between 10 and 17
+    and char_length(name) <= 80
+    and char_length(email) <= 160
+    and char_length(campaign_title) <= 200
+    and char_length(note) <= 300
+    and amount >= 0
+  );
+
+drop policy if exists donor_contacts_read on public.donor_contacts;
+create policy donor_contacts_read on public.donor_contacts
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists donor_contacts_write on public.donor_contacts;
+create policy donor_contacts_write on public.donor_contacts
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists donor_contacts_remove on public.donor_contacts;
+create policy donor_contacts_remove on public.donor_contacts
+  for delete to authenticated using (public.is_admin());
 
 -- Admin hanya boleh melihat daftar admin; promosi dilakukan lewat SQL manual.
 drop policy if exists admins_read on public.admins;

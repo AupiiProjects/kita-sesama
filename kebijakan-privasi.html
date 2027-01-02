@@ -88,6 +88,8 @@
     </div>
   </header>
 
+  <!-- Bingkai ditulis di HTML supaya halaman tidak melebar sebentar sebelum shell.js bekerja. -->
+  <div class="app-frame">
   <main id="main">
     <section class="page-hero">
       <div class="container">
@@ -103,7 +105,7 @@
             <div class="doc-a">
             <p>Kebijakan ini menjelaskan data apa yang kami catat saat kamu membuka www.kita-sesama.com atau berdonasi, untuk apa data itu dipakai, dan bagaimana kamu bisa mengelolanya. Isinya sengaja ditulis dengan bahasa sehari-hari supaya mudah dipahami tanpa harus menebak makna istilah hukum.</p>
             <ul>
-              <li>Yang kami kumpulkan: nama (boleh dikosongkan), nominal, program tujuan, tanggal, serta pesan dan bukti transfer yang kamu kirim.</li>
+              <li>Yang kami kumpulkan: nomor WhatsApp, nama (boleh dikosongkan), nominal, program tujuan, tanggal, serta pesan dan bukti transfer yang kamu kirim.</li>
               <li>Yang kami pakai: mencatat donasi, memverifikasi pembayaran, menyusun laporan, dan menjawab pertanyaanmu.</li>
               <li>Yang tidak kami lakukan: menjual data, menayangkan iklan pihak ketiga, dan meminta kata sandi atau kode OTP.</li>
             </ul>
@@ -116,6 +118,7 @@
             <p>Kami hanya meminta keterangan yang benar-benar dibutuhkan supaya sebuah donasi bisa tercatat dan dipertanggungjawabkan.</p>
             <ul>
               <li>Data donasi: nama donatur (boleh dikosongkan), nominal, program tujuan, dan tanggal donasi.</li>
+              <li>Nomor WhatsApp: diminta di formulir donasi supaya admin bisa mengonfirmasi pembayaranmu. Nomornya hanya dibaca akun admin, tidak pernah tampil di halaman publik, dan tidak dipakai untuk promosi.</li>
               <li>Data komunikasi: pesan, bukti transfer, serta nomor atau email yang kamu pakai saat menghubungi admin.</li>
               <li>Data akun: jika kamu masuk dengan Google, kami menerima nama, alamat email, dan foto profil dari Google.</li>
               <li>Data teknis: halaman yang dibuka, jenis peramban, dan perkiraan wilayah, bila analitik sedang aktif.</li>
@@ -236,6 +239,7 @@
     </div>
   </footer>
   </main>
+  </div>
 
   <script src="js/site-config.js" defer></script>
   <script src="js/analytics.js" defer></script>

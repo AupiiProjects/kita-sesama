@@ -18,6 +18,7 @@
   const errorBox = $('#formError');
   const customInput = $('#customAmount');
   const nameInput = $('#donorName');
+  const waInput = $('#donorWa');
   const messageInput = $('#donorMessage');
   const successText = $('#successText');
   const confirmWa = $('#confirmWa');
@@ -144,6 +145,52 @@
     return campaignCache;
   };
 
+  /* Program mendesak paling atas: aturan yang sama dengan rail "Mendesak" di
+     beranda (urgent atau dibintang), diambil pertama dari urutan server. */
+  let urgentCampaign = null;
+  let urgentSolved = false;
+  const topUrgent = async () => {
+    if (urgentSolved) return urgentCampaign;
+    const list = await campaignList();
+    urgentCampaign = list.find((item) => item.urgent || Number(item.featured_order) > 0) || null;
+    urgentSolved = true;
+    return urgentCampaign;
+  };
+
+  /* Nomor memakai aturan yang sama dengan dashboard: 62…, dan nomor rumah
+     ditolak. Panjang/pendek angka sudah dicek di js/api.js. */
+  const normalizeWa = window.DK.normalizeWa;
+  const waDisplay = (value) => window.DK.formatWa(value);
+
+  const accountWa = () => {
+    const acc = window.DKAccount;
+    return acc && acc.whatsapp ? String(acc.whatsapp() || '') : '';
+  };
+
+  const accountEmail = () => {
+    const profile = window.DKAccount && window.DKAccount.profile ? window.DKAccount.profile() : null;
+    return String((profile && profile.email) || '').slice(0, 160);
+  };
+
+  /* Nomor dikirim ke tabel donor_contacts. Yang boleh membacanya hanya akun
+     admin (Row Level Security), dan kegagalan kirim tidak pernah menghambat
+     donasi: nomornya tetap ikut tertulis di pesan WhatsApp donatur. */
+  const saveContact = (whatsapp, amount, name, message) => {
+    if (!whatsapp) return;
+    window.DK.request('/api/contacts', {
+      method: 'POST',
+      body: {
+        whatsapp,
+        name,
+        email: accountEmail(),
+        source: 'donasi',
+        amount,
+        campaign_title: activeCampaign,
+        note: message,
+      },
+    }).catch(() => { /* pencatatan bukan syarat sahnya donasi */ });
+  };
+
   async function resolveSlug() {
     const fromUrl = String(new URLSearchParams(window.location.search).get('slug') || '').trim().slice(0, 120);
     if (fromUrl) return fromUrl;
@@ -151,7 +198,7 @@
     if (!list.length) return '';
     const wanted = String(activeCampaign || '').trim().toLowerCase();
     const hit = list.find((item) => String(item.title || '').trim().toLowerCase() === wanted);
-    const picked = hit || list[0];
+    const picked = hit || (await topUrgent()) || list[0];
     if (!hit && modalCampaign && picked.title) modalCampaign.textContent = picked.title;
     return String(picked.slug || '');
   }
@@ -273,6 +320,7 @@
     clearAmountSelection();
     customInput.value = '';
     nameInput.value = accountName();
+    waInput.value = accountWa();
     messageInput.value = '';
     errorBox.hidden = true;
     errorBox.textContent = '';
@@ -323,15 +371,28 @@
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
   };
 
-  document.addEventListener('click', (event) => {
+  /* Tombol donasi yang tidak menyebut program — termasuk tombol Donasi di tengah
+     menu bawah — selalu membuka formulir untuk program mendesak paling atas. */
+  document.addEventListener('click', async (event) => {
     const trigger = event.target.closest('[data-open-donate]');
     if (!trigger) return;
     event.preventDefault();
-    openModal(
-      trigger.dataset.campaign,
-      Number(trigger.dataset.amount) || 0,
-      trigger.hasAttribute('data-custom-amount')
-    );
+    const preset = Number(trigger.dataset.amount) || 0;
+    const focusCustom = trigger.hasAttribute('data-custom-amount');
+    if (trigger.dataset.campaign) {
+      openModal(trigger.dataset.campaign, preset, focusCustom);
+      return;
+    }
+    /* Di halaman program, donatur sedang membaca program itu: formulir mengikuti
+       judul halaman. Program mendesak paling atas hanya jadi tujuan di halaman
+       yang tidak punya program sendiri (beranda dan kartu unggulan). */
+    const onPage = String((document.getElementById('detailTitle') || {}).textContent || '').trim();
+    if (onPage) {
+      openModal('', preset, focusCustom);
+      return;
+    }
+    const pick = await topUrgent();
+    openModal(pick ? pick.title : '', preset, focusCustom);
   });
 
   $$('[data-close-modal]', modal).forEach(el => el.addEventListener('click', closeModal));
@@ -356,6 +417,8 @@
       first.focus();
     }
   });
+
+  waInput.addEventListener('input', () => { errorBox.hidden = true; });
 
   amountButtons.forEach(btn => btn.addEventListener('click', () => {
     clearAmountSelection();
@@ -388,6 +451,14 @@
       return;
     }
 
+    const whatsapp = normalizeWa(waInput.value);
+    if (!whatsapp) {
+      errorBox.textContent = waInput.value.trim() ? tr('waInvalid') : tr('waRequired');
+      errorBox.hidden = false;
+      waInput.focus();
+      return;
+    }
+
     snapAmount = amount;
     snapSlug = '';
     setManualVisible(true);
@@ -407,6 +478,7 @@
 
     const name = nameInput.value.trim();
     const message = messageInput.value.trim();
+    saveContact(whatsapp, amount, name, message);
     const donor = name
       ? (isEn() ? ` on behalf of <strong>${escapeHtml(name)}</strong>` : ` a.n. <strong>${escapeHtml(name)}</strong>`)
       : '';
@@ -432,11 +504,12 @@
     const blessing = message
       ? (isEn() ? `\nMy message or prayer: ${message}` : `\nPesan atau doa: ${message}`)
       : '';
+    const waLine = isEn() ? `\nMy WhatsApp number: ${waDisplay(whatsapp)}` : `\nNomor WhatsApp saya: ${waDisplay(whatsapp)}`;
     const waText = isEn()
       ? `Hello, my name is ${name || 'a donor'} and I would like to confirm a donation ` +
-        `of Rp ${rupiah.format(amount)} for the program ${activeCampaign}.${blessing}\nHere is my transfer proof:`
+        `of Rp ${rupiah.format(amount)} for the program ${activeCampaign}.${blessing}${waLine}\nHere is my transfer proof:`
       : `Halo, saya ${name || 'donatur'} ingin konfirmasi donasi ` +
-        `Rp ${rupiah.format(amount)} untuk program ${activeCampaign}.${blessing}\nBerikut bukti transfer saya:`;
+        `Rp ${rupiah.format(amount)} untuk program ${activeCampaign}.${blessing}${waLine}\nBerikut bukti transfer saya:`;
     confirmWa.href = `https://wa.me/${gopayWa}?text=${encodeURIComponent(waText)}`;
 
     formStep.classList.add('is-hidden');

@@ -68,7 +68,33 @@
 
   /* Tujuan banner boleh program (program?slug=…) supaya tombol Donasi ikut nama
      programnya, atau tautan situs lain. Kalau daftarnya kosong — tabel belum ada
-     atau semua banner dimatikan — tiga slide bawaan di index.html tetap dipakai. */
+     atau semua banner dimatikan — slide cadangan di bawah ini yang dipakai.
+     Dulu ketiga slide itu ditulis di index.html sehingga foto lama sempat
+     berkedip sebelum banner dashboard tiba; sekarang rail mulai dari kerangka. */
+
+  const FALLBACK_BANNERS = [
+    {
+      badge: 'Kebaikan Kecil, Perubahan Besar',
+      title: 'Untuk Mereka yang *Sedang Berjuang*',
+      body: 'Donasimu disalurkan ke program pendidikan, kesehatan, air bersih, dan kemanusiaan — dengan laporan yang bisa kamu cek.',
+      image_url: 'assets/img/hero-anak.jpg',
+      link: '#program',
+    },
+    {
+      badge: 'Program Kemanusiaan',
+      title: 'Satu Uluran Tangan, *Seribu Harapan*',
+      body: 'Hadirkan rasa aman bagi anak-anak dan keluarga yang sedang melewati masa sulit.',
+      image_url: 'assets/img/slide-kemanusiaan.jpg',
+      link: 'laporan',
+    },
+    {
+      badge: 'Bersama Relawan',
+      title: 'Bersama, Kita Bisa *Berbuat Lebih*',
+      body: 'Dari dapur umum sampai pelosok desa, kebaikan bergerak lebih jauh saat kita bergandengan tangan.',
+      image_url: 'assets/img/slide-relawan.jpg',
+      link: 'about',
+    },
+  ];
 
   const campaignOfLink = (link) => {
     const match = /^program\?slug=(.+)$/i.exec(String(link || '').trim());
@@ -110,12 +136,26 @@
       </article>`;
   };
 
+  /* Kerangka digambar sebelum data tiba supaya tinggi hero tidak berubah;
+     slide asli baru masuk setelah banner DAN program sama-sama siap, karena
+     tombol Donasi di dalam slide butuh tahu program mana yang dituju. */
+  let bannersReady = false;
+  let campaignsReady = false;
+
+  const paintSkeleton = () => {
+    if (!rail) return;
+    rail.setAttribute('aria-busy', 'true');
+    rail.innerHTML = '<div class="m-slide-skeleton" aria-hidden="true"></div>';
+  };
+
   const paintHero = () => {
-    if (!rail || !bannerItems.length) return;
-    rail.innerHTML = bannerItems.map(bannerMarkup).join('');
+    if (!rail || !bannersReady || !campaignsReady) return;
+    const source = bannerItems.length ? bannerItems : FALLBACK_BANNERS;
+    rail.removeAttribute('aria-busy');
+    rail.innerHTML = source.map(bannerMarkup).join('');
     rail.scrollTo({ left: 0 });
     if (dotsWrap) {
-      dotsWrap.innerHTML = bannerItems.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('');
+      dotsWrap.innerHTML = source.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('');
     }
     heroPaused = false;
     syncHeroDots();
@@ -129,6 +169,7 @@
     } catch {
       bannerItems = [];
     }
+    bannersReady = true;
     paintHero();
   };
 
@@ -227,9 +268,11 @@
       items = [];
     }
     renderPrograms();
+    campaignsReady = true;
     paintHero();
   };
 
+  paintSkeleton();
   loadCampaigns();
   loadBanners();
 

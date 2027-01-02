@@ -658,6 +658,60 @@
       }));
   }
 
+  /* ---------- Kontak donatur (nomor WhatsApp untuk tindak lanjut) ----------
+     Nomor masuk dari formulir donasi atau dari sheet Akun. Pengunjung biasa
+     hanya boleh MENAMBAH baris (policy donor_contacts_add di schema), membaca
+     daftar ini hanya bisa dilakukan akun admin — jadi nomor tidak pernah
+     muncul di halaman publik maupun di /api/campaigns/…/donations. */
+
+  const CONTACT_FIELDS = 'id,whatsapp,name,email,source,campaign_title,amount,note,followed_at,created_at';
+
+  async function addContact(body) {
+    const whatsapp = normalizeWa(body?.whatsapp);
+    if (!whatsapp) fail('invalid_phone', 400);
+    const email = clamp(body?.email, 160);
+    await rest('donor_contacts', [], {
+      method: 'POST',
+      jsonBody: true,
+      body: {
+        whatsapp,
+        name: clamp(body?.name, 80),
+        email: EMAIL.test(email) ? email : '',
+        source: body?.source === 'akun' ? 'akun' : 'donasi',
+        campaign_title: clamp(body?.campaign_title, 200),
+        note: clamp(body?.note, 300),
+        amount: Math.max(0, Math.floor(Number(body?.amount) || 0)),
+      },
+    });
+    return { ok: true };
+  }
+
+  async function listContacts() {
+    const items = await rest('donor_contacts', [
+      ['select', CONTACT_FIELDS],
+      ['order', 'created_at.desc'],
+      ['limit', '500'],
+    ]) || [];
+    return items.map((item) => ({
+      id: item.id,
+      whatsapp: String(item.whatsapp || ''),
+      name: String(item.name || ''),
+      email: String(item.email || ''),
+      source: item.source === 'akun' ? 'akun' : 'donasi',
+      campaign_title: String(item.campaign_title || ''),
+      amount: Number(item.amount || 0),
+      note: String(item.note || ''),
+      followed_at: item.followed_at || null,
+      created_at: item.created_at,
+    }));
+  }
+
+  async function patchContact(id, fields) {
+    if (!UUID.test(String(id || ''))) fail('invalid_input', 400);
+    await rest('donor_contacts', [['id', `eq.${id}`]], { method: 'PATCH', jsonBody: true, body: fields });
+    return { ok: true };
+  }
+
   async function createDisbursement(body) {
     const campaignId = String(body?.campaign_id || '');
     const amount = num(body?.amount);
@@ -941,6 +995,7 @@
     if (routePath === '/api/banners' && method === 'GET') {
       return { items: await rest('banners', [['select', BANNER_FIELDS], ['is_active', 'eq.true'], ['order', 'sort_order.asc'], ['limit', '8']]) || [] };
     }
+    if (routePath === '/api/contacts' && method === 'POST') return await addContact(body);
 
     const donationList = routePath.match(/^\/api\/campaigns\/([^/]+)\/donations$/);
     if (donationList && method === 'GET') {
@@ -1032,6 +1087,21 @@
     }
     if (routePath === '/api/admin/banners' && method === 'POST') {
       return await createRecord('banners', bannerFields(body), body);
+    }
+
+    /* Kontak donatur: nomor WhatsApp yang masuk lewat formulir donasi atau
+       sheet Akun. Hanya admin yang boleh membaca dan menandai tindak lanjut. */
+    if (routePath === '/api/admin/contacts' && method === 'GET') return { items: await listContacts() };
+    if (routePath === '/api/admin/contacts' && method === 'POST') {
+      const action = String(body?.action || '').toLowerCase();
+      if (action === 'follow') return await patchContact(body?.id, { followed_at: stamp() });
+      if (action === 'unfollow') return await patchContact(body?.id, { followed_at: null });
+      if (action === 'delete') {
+        if (!UUID.test(String(body?.id || ''))) fail('invalid_input', 400);
+        await rest('donor_contacts', [['id', `eq.${body.id}`]], { method: 'DELETE' });
+        return { ok: true };
+      }
+      fail('invalid_input', 400);
     }
 
     const adminBanner = routePath.match(/^\/api\/admin\/banners\/([^/]+)$/);
@@ -1151,9 +1221,27 @@
     return value;
   }
 
+  /* Nomor WhatsApp Indonesia disimpan sebagai 62… supaya tombol follow-up di
+     dashboard bisa langsung membuka wa.me. 08xx, +62, 62xx, spasi, dan strip
+     dianggap sama; nomor rumah dan angka di luar panjang ponsel ditolak. */
+  function normalizeWa(value) {
+    const digits = String(value || '').replace(/\D/g, '').replace(/^0+/, '');
+    const local = digits.startsWith('62') ? digits.slice(2) : digits;
+    return /^[89]\d{7,14}$/.test(local) ? `62${local}` : '';
+  }
+
+  function formatWa(value) {
+    const digits = normalizeWa(value) || String(value || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (!digits.startsWith('62') || digits.length < 10) return `+${digits}`;
+    const local = digits.slice(2);
+    return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+  }
+
   window.DK = {
     BASE, request, escapeHtml, formatRupiah, formatCompact, formatDate, imageUrl,
     categoryLabel, daysLeft, progressOf, CATEGORY_LABELS, setSessionToken,
+    normalizeWa, formatWa,
     supabaseReady: READY,
   };
 })();
