@@ -712,6 +712,9 @@
     'Daftar program donasi': 'Donation program list',
     'Filter bidang program': 'Filter programs by field',
     'Cari program': 'Search programs',
+    'Lihat program': 'View programs',
+    'Lihat laporan': 'View reports',
+    'Tentang kami': 'About us',
   };
 
   const DYN = {

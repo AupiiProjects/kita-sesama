@@ -265,6 +265,12 @@ Judul boleh memakai `*satu kata*` supaya kata itu tampil berwarna seperti slide 
 - Tujuan boleh program di situs ini (`program?slug=…`), halaman lain (`laporan`), atau
   tautan `https://` (dibuka di tab baru). Alamat `javascript:` dan `data:` ditolak
   `linkOk()` di `js/api.js` dan `linkProblem()` di `js/admin.js`.
+- Tidak ada tombol teks lagi di slide: seluruh banner adalah satu tautan
+  (`.m-slide-go`, dibuat `bannerMarkup()` di `js/main.js` dan ditulis manual untuk
+  tiga slide bawaan di `index.html`). Tautannya berupa lapisan `position: absolute`
+  dengan `z-index: 2`; hanya tombol **Donasi Sekarang** yang `z-index: 3` supaya
+  tetap membuka formulir donasi, bukan berpindah halaman. Kolom `cta_label` masih
+  ada di tabel dan masih diisi default oleh API, tetapi tidak dibaca beranda lagi.
 - Selama tabelnya kosong — atau semua banner disembunyikan — beranda tetap memakai
   tiga slide bawaan di `index.html`, jadi menghapus banner tidak pernah meninggalkan
   hero kosong.

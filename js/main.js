@@ -82,23 +82,29 @@
     return items.find((item) => item.slug === slug) || null;
   };
 
+  /* Seluruh slide jadi area klik menuju tujuan banner. Tautannya dibuat lapisan
+     di atas gambar dan teks, sedangkan tombol Donasi berada satu level di atasnya
+     supaya tetap membuka formulir, bukan berpindah halaman. */
   const bannerMarkup = (item, index) => {
     const campaign = campaignOfLink(item.link);
     const link = String(item.link || '').trim();
     const external = /^https?:\/\//i.test(link);
     const plain = String(item.title || '').replace(/\*/g, '');
     const heading = DK.escapeHtml(item.title || '').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    const target = link
+      ? `<a class="m-slide-go" href="${DK.escapeHtml(link)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${DK.escapeHtml(plain)}"></a>`
+      : '';
     return `
       <article class="m-slide">
         <img src="${DK.escapeHtml(DK.imageUrl(item.image_url))}" alt="${DK.escapeHtml(plain)}"${index ? ' loading="lazy"' : ' fetchpriority="high"'}>
         <div class="m-slide-shade"></div>
+        ${target}
         <div class="m-slide-body">
           ${item.badge ? `<span class="badge">${DK.escapeHtml(item.badge)}</span>` : ''}
           <h2>${heading}</h2>
           ${item.body ? `<p>${DK.escapeHtml(item.body)}</p>` : ''}
           <div class="m-slide-actions">
             <button type="button" class="btn btn-accent" data-open-donate${campaign ? ` data-campaign="${DK.escapeHtml(campaign.title)}"` : ''}>Donasi Sekarang</button>
-            ${link ? `<a class="btn btn-ghost" href="${DK.escapeHtml(link)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${DK.escapeHtml(item.cta_label || 'Lihat program')}</a>` : ''}
           </div>
         </div>
       </article>`;

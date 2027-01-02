@@ -1549,7 +1549,6 @@
     clearError(bannerError);
     state.editingBanner = item?.id || '';
     $('#bBadge').value = item?.badge || '';
-    $('#bCta').value = item?.cta_label || '';
     $('#bTitle').value = item?.title || '';
     $('#bBody').value = item?.body || '';
     $('#bImageUrl').value = item?.image_url || '';
@@ -1627,7 +1626,6 @@
       body: $('#bBody').value.trim(),
       image_url: image,
       link,
-      cta_label: $('#bCta').value.trim(),
       sort_order: Number($('#bOrder').value) || 0,
       is_active: $('#bActive').value === '1',
     };

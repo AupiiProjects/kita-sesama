@@ -756,7 +756,7 @@
       <div class="admin-modal-head">
         <div>
           <h2 id="bannerModalTitle">Tambah banner</h2>
-          <p>Gambar menentukan tampilan slide, judul dan teks menentukan pesannya. Semua kata boleh ditulis sendiri.</p>
+          <p>Gambar menentukan tampilan slide, judul dan teks menentukan pesannya. Seluruh banner bisa diklik dan pengunjung langsung dibawa ke tujuannya.</p>
         </div>
         <button type="button" class="icon-btn" data-close-banner aria-label="Tutup form banner">
           <svg class="icon"><use href="#i-close"/></svg>
@@ -764,10 +764,7 @@
       </div>
 
       <form id="bannerForm" class="admin-modal-body">
-        <div class="form-grid">
-          <label>Label kecil<input type="text" id="bBadge" maxlength="40" placeholder="Contoh: Program Kemanusiaan"></label>
-          <label>Teks tombol<input type="text" id="bCta" maxlength="30" placeholder="Lihat program"></label>
-        </div>
+        <label>Label kecil<input type="text" id="bBadge" maxlength="40" placeholder="Contoh: Program Kemanusiaan"></label>
         <label>Judul banner<input type="text" id="bTitle" maxlength="120" required placeholder="Contoh: Untuk Mereka yang Sedang Berjuang"></label>
         <p class="field-hint">Bungkus satu kata dengan tanda bintang supaya tampil berwarna, contoh: <code>Untuk Mereka yang *Berjuang*</code>.</p>
         <label>Teks pendek<textarea id="bBody" rows="2" maxlength="200" placeholder="Satu kalimat penjelas di bawah judul. Boleh dikosongkan."></textarea></label>
@@ -794,7 +791,7 @@
           </select>
         </label>
         <label>Alamat link<input type="text" id="bLink" maxlength="300" placeholder="program?slug=nama-program, laporan, atau https://…"></label>
-        <p class="field-hint">Dibiarkan kosong juga boleh: slide tetap tampil, hanya tombolnya yang tidak ke mana-mana. Alamat yang boleh dipakai hanya program di situs ini, halaman situs, atau tautan <strong>https://</strong>.</p>
+        <p class="field-hint">Ini tujuan saat banner diklik — tidak ada tombol terpisah lagi. Dibiarkan kosong juga boleh: slide tetap tampil, hanya tidak bisa diklik. Alamat yang boleh dipakai hanya program di situs ini, halaman situs, atau tautan <strong>https://</strong>.</p>
 
         <div class="form-grid">
           <label>Urutan tampil<input type="number" id="bOrder" min="0" max="999" step="1" value="0"></label>
